@@ -489,6 +489,7 @@ multi_node = false
         let ctx = LaunchContext {
             node: 2,
             node_dir: PathBuf::from("/tmp"),
+            drop_dir: "/tmp/".into(),
             drop_files: Vec::new(),
             user: "BOB".into(),
             seconds_left: 60,
@@ -542,6 +543,7 @@ BBSDROP {{drop_dir}}
             user: "ALICE".into(),
             seconds_left: 600,
             ansi: true,
+            utf8: false,
             width: 80,
             height: 24,
         };
