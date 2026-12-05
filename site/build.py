@@ -289,8 +289,9 @@ def catalog_page() -> str:
         runnable = bool(d.get("file")) and any(p in ("linux", "dos") for p in plats)
         recipe = recipes.get(d.get("recipe") or d["id"])
         has_key = bool(d.get("key")) or bool(d.get("free_key"))
-        tri = triage.get(d["id"], {}).get("verdict", "")
-        counts["linux"] += "linux" in plats
+        # A recipe replaces whatever triage found.
+        tri = "" if recipe else triage.get(d["id"], {}).get("verdict", "")
+        counts["linux"] += "linux" in plats or "source" in plats
         counts["dos"] += "dos" in plats
         counts["auto"] += recipe is not None
         counts["key"] += has_key
@@ -370,7 +371,7 @@ def catalog_page() -> str:
     <input id="f-q" type="search" placeholder="Search titles, authors, descriptions…" aria-label="Search the catalog">
     <label>Platform <select id="f-plat">
       <option value="run">runs on Lantern</option><option value="">any</option>
-      <option value="linux">native Linux</option><option value="dos">DOS</option>
+      <option value="linux">native Linux (incl. from source)</option><option value="dos">DOS</option>
       <option value="other">Windows / OS/2 only</option></select></label>
     <label class="chk"><input type="checkbox" id="f-auto"> installs automatically</label>
     <label class="chk"><input type="checkbox" id="f-key"> key available</label>

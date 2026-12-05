@@ -49,7 +49,9 @@ const NOT_THE_GAME: &[&str] = &[
     "clean", "purge", "util",
 ];
 
-/// A self-extracting ZIP (PKSFX and friends): an archive to unpack, not a door.
+/// A PKWARE self-extracting ZIP: an archive to unpack, not a door. Only PKSFX's own
+/// marker counts: door installers (INSTALL.EXE) often carry archive data too, but they
+/// are programs to run, not archives Info-ZIP can open.
 pub fn is_self_extracting(path: &Path) -> bool {
     let mut buf = vec![0u8; 64 * 1024];
     let Ok(mut f) = std::fs::File::open(path) else {
@@ -59,7 +61,7 @@ pub fn is_self_extracting(path: &Path) -> bool {
         return false;
     };
     let buf = &buf[..n];
-    buf.starts_with(b"MZ") && (contains(buf, b"PKSFX") || contains(buf, b"PK\x03\x04"))
+    buf.starts_with(b"MZ") && contains(buf, b"PKSFX")
 }
 
 fn contains(hay: &[u8], needle: &[u8]) -> bool {

@@ -61,6 +61,7 @@ with `BIGBANG` and defines its node in `TEDIT`.
 lantern-server door browse --auto          # doors that install with no questions
 sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
 sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
+sudo -u lantern lantern-server door install sre       # Solar Realms Elite (native Linux)
 ```
 
 Short names like `lord` and `tw2002` work as well as the full id.
@@ -288,14 +289,17 @@ it handles the original's Y2K limit by running its clock 44 years behind
 (`SRE_DATE_SHIFT`).
 
 ```bash
-tools/doors/sre-setup.sh /var/lib/lantern/doors/sre --bbs "My BBS" --sysop "My Name"
+sudo -u lantern lantern-server door install sre
 ```
 
-This builds the program from a pinned commit (needs `git`, `make`, `build-essential`),
-sets up the game directory, creates the galaxy, and prints the door config to save as
-`sre.toml` in the doors directory. Run it as the `lantern` user so the game files belong
-to it. Running it again rebuilds the program and leaves the galaxy alone; `--reset`
-starts a new galaxy.
+That builds the program from a pinned commit (needs `git`, `make` and a C++ compiler:
+`build-essential`), sets up the game directory, creates the galaxy (with your board and
+sysop names), adds the door to the menu, and checks it answers a caller. It is listed
+under Linux in `door browse --linux` and the website's catalog. The original DOS release
+isn't offered: it won't start on a clock past 1999 (see the notes below).
+
+To set it up by hand instead, `tools/doors/sre-setup.sh` does the same steps and prints
+the door config (`--reset` starts a new galaxy).
 
 One caller plays at a time (`multi_node = false`). The game keeps its own `InUse.SR`
 lock; the door command clears a stale one before each run, which is safe because

@@ -28,6 +28,7 @@ import io
 import json
 import re
 import sys
+import tomllib
 import time
 import urllib.parse
 import urllib.request
@@ -290,7 +291,7 @@ def file_record(url: str, cache: Path, offline: bool) -> dict | None:
     }
 
 
-def build(cache: Path, offline: bool, recipes: set[str]) -> list[dict]:
+def build(cache: Path, offline: bool, recipes: dict[str, set[str]]) -> list[dict]:
     fq = fools_quarter(cache, offline)
     bic = break_into_chat(cache, offline)
     doors: dict[str, dict] = {}
@@ -367,6 +368,10 @@ def build(cache: Path, offline: bool, recipes: set[str]) -> list[dict]:
         used.add(s)
         d["id"] = s
         d["recipe"] = s if s in recipes else None
+        if d["recipe"]:
+            # A recipe's builds are ways to run the door too (e.g. a Linux build from
+            # source for a door whose archive is DOS-only).
+            d["platforms"] |= recipes[s]
         result.append(d)
     return sorted(result, key=lambda d: d["title"].lower())
 
@@ -439,7 +444,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "assets" / "doors" / "catalog.toml")
     ap.add_argument("--offline", action="store_true", help="use only cached pages and files")
     a = ap.parse_args()
-    recipes = {p.stem for p in (ROOT / "assets" / "doors" / "recipes").glob("*.toml")}
+    recipes = {}
+    for p in (ROOT / "assets" / "doors" / "recipes").glob("*.toml"):
+        r = tomllib.loads(p.read_text(encoding="utf-8"))
+        recipes[r.get("id", p.stem)] = {b.get("platform") for b in r.get("build", []) if b.get("platform")}
     doors = build(a.cache, a.offline, recipes)
     write_toml(doors, a.out)
     with_files = sum(1 for d in doors if d["files"])
