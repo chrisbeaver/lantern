@@ -147,7 +147,198 @@ shutdown = "{error}The board is shutting down. Please call back later."
 # chrono strftime formats
 datetime = "%a, %m-%d-%Y, %-I:%M %P"
 date = "%a %m-%d-%Y"
+short_date = "%m-%d-%Y"
+# message header date
+msg_date = "%a %m-%d-%Y, %l:%M %P"
 time = "%l:%M %P"
 
 [error]
 internal = "{error}Something went wrong on our end. Please call back later."
+
+# ---- Phase 2: messages, mail, editor, files ----------------------------------------
+
+[pager]
+more = "{command}More... "
+continue = "Continue"
+continue_desc = "Show the next page"
+stop = "Stop"
+stop_desc = "Stop the listing"
+tag = "Tag"
+tag_desc = "Mark files on this page"
+
+[area]
+list_title = "Message Areas"
+list_header = " Message area                                       Msgs "
+total = "Total"
+prompt = "{prompt}Area name [? to list]: "
+not_found = "{error}There's no area by that name open to you."
+# {desc}
+entered = "Now in: {command}{desc}"
+# {count} {new}
+counts = "    {alternate}{count}{normal} messages, {alternate}{new}{normal} new"
+none = "{error}No message areas are open to you."
+
+[scan]
+title = "Message Subjects"
+forward = "Forward"
+forward_desc = "List subjects oldest first"
+reverse = "Reverse"
+reverse_desc = "List subjects newest first"
+search = "Search"
+search_desc = "Find messages containing some text"
+personal = "Personal"
+personal_desc = "Only messages addressed to you"
+quit = "Quit"
+quit_desc = "Back to the command prompt"
+search_prompt = "Text to look for (ENTER to stop): "
+none = "{error}No matching messages."
+
+[read]
+title = "Read Messages"
+# {low} {high}
+number_prompt = "Start at message [{command}{low}{normal}-{command}{high}{normal}]: "
+pause_prompt = "Stop after each message? "
+empty = "{error}No messages here yet."
+label_msg = "Msg #"
+label_of = "of"
+label_date = "Date:"
+label_from = "From:"
+label_read = "Read:"
+# {count}
+times = "{count} times"
+one_reply = "[1 reply]"
+# {count}
+replies = "[{count} replies]"
+label_to = "To:"
+label_subject = "Subject:"
+again = "Again"
+again_desc = "Show this message again"
+reply = "Reply"
+reply_desc = "Answer this message in public"
+mail = "Mail"
+mail_desc = "Answer the writer privately"
+prev = "Prev"
+prev_desc = "Back to the previous message"
+next = "Next"
+next_desc = "On to the next message"
+goto = "Goto"
+goto_desc = "Jump to a message number"
+kill = "Kill"
+kill_desc = "Remove this message"
+quit = "Quit"
+quit_desc = "Stop reading"
+goto_prompt = "Message number: "
+kill_confirm = "Remove this message for good? "
+killed = "{special}Message removed."
+cant_kill = "{error}Only the writer or the sysop can remove a message."
+end = "{command}No more messages."
+next_step = "Then: "
+continue = "coNtinue"
+continue_desc = "Carry on, counting these as read"
+post = "Post"
+post_desc = "Write a new message here"
+unmark = "Unmark"
+unmark_desc = "Leave these messages marked new"
+
+[post]
+title = "Write a Message"
+reply_title = "Reply"
+private_title = "Private Reply"
+to_label = "     To : "
+subject_label = "Subject : "
+to_all = "All"
+no_access = "{error}This area is read-only for you."
+no_subject = "{error}No subject, so nothing was posted."
+saving = "{special}Saving your message..."
+aborted = "{error}Message thrown away."
+# {name}
+unknown_user = "{error}There's no caller named {name}."
+
+[newscan]
+title = "New Messages"
+all = "All"
+all_desc = "Every area you can read"
+current = "Current"
+current_desc = "Just this area"
+quit = "Quit"
+quit_desc = "Back to the command prompt"
+# {count}
+area_count = "{command}{count} {normal}new"
+read = "Read"
+read_desc = "Read from the first new message"
+skip = "Skip"
+skip_desc = "Leave this area for now"
+none = "Nothing new since your last visit."
+offer = "Look for new messages now? "
+
+[mail]
+title = "Private Mail"
+read = "Read"
+read_desc = "Read the mail sent to you"
+send = "Send"
+send_desc = "Write a private letter"
+list = "List"
+list_desc = "List the letters in your mailbox"
+quit = "Quit"
+quit_desc = "Back to the command prompt"
+checking = "Checking your mailbox..."
+# {total} {new}
+count = "{alternate}You have {command}{total}{alternate} letter(s), {command}{new}{alternate} unread"
+read_now = "Read your new mail now? "
+empty = "Your mailbox is empty."
+no_new = "No unread mail. Read all of it? "
+to_prompt = "Send to: "
+unread_mark = "*"
+
+[editor]
+key_bar = "  ESC/^Z Finish  |  F1/^J Keys  F4/^KG Quote reply  F5/^KS Save  ^Y Kill line   "
+insert = "Ins"
+overwrite = "Ovr"
+help_next = "F1/^J: more keys"
+help1 = """Left/^S  Cursor left       ^A  Word left        DEL/^G  Delete character
+Right/^D Cursor right      ^F  Word right          ^T  Delete word
+Up/^E    Cursor up     INS/^V  Insert/overwrite    ^Y  Delete line
+Down/^X  Cursor down    CR/^N  New line            ^B  Reform paragraph"""
+help2 = """PgUp/^R  Page up          ^QR  Top of message     ^QY  Erase to end of line
+PgDn/^C  Page down        ^QC  End of message      ^L  Redraw line
+Home/^QS Start of line  F4/^KG Quote the original  ^W  Redraw screen
+End/^QD  End of line    F5/^KS Save and finish"""
+command_prompt = "Editor: "
+continue = "Continue"
+continue_desc = "Keep writing"
+abort = "Abort"
+abort_desc = "Throw this message away"
+save = "Save"
+save_desc = "Save and finish"
+abort_confirm = "Throw this message away? "
+quote_title = "Mark the lines to quote from the original"
+quote_bar = " Space: mark/unmark line    F4/F5: mark/unmark all    ENTER when done "
+end_of_listing = "<end of message>"
+no_quote = "There's nothing to quote."
+not_available = "That key isn't available here."
+# {lines}
+line_intro = "Type your message. A line with just a period (.) finishes. Up to {lines} lines."
+line_prompt = "Done: "
+
+[files]
+# {bbs}
+title = "{bbs} File Libraries"
+# {desc}
+active = "Current library: {command}{desc}"
+# {count}
+count = "    {command}{count} {normal}files"
+none = "{error}No file libraries are open to you."
+list_prompt = "First file name to show (ENTER for all):"
+# {tagged}
+header = "Tag Filename         Size  Dl   Date     Description       {tagged}k tagged"
+empty = "{error}No files to show."
+tag_prompt = "Tag which (letters): "
+search_prompt = "Text to look for (ENTER to stop):"
+search_all = "Look in every library? "
+# {area}
+searching = "{command}Searching {normal}{area}"
+transfers_later = "{error}Downloading and uploading arrive in a later update."
+area_title = "File Libraries"
+area_header = " Library                                          Files "
+area_prompt = "{prompt}Library name [? to list]: "
+area_not_found = "{error}There's no library by that name open to you."

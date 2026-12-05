@@ -1,11 +1,11 @@
-//! The main command prompt and the commands Phase 1 implements.
+//! Menu command prompts (main and files) and the general commands.
 
 use chrono::Utc;
 use lantern_core::NodeActivity;
 use lantern_term::markup;
 use lantern_term::widgets::{self, CommandAction, LineOpts};
 
-use super::{Caller, Flow, FlowResult};
+use super::{files, mail, messages, Caller, Flow, FlowResult};
 use crate::app::VERSION;
 use crate::menu::{layout, Menu, MenuCommand};
 
@@ -14,28 +14,51 @@ const RULE_WIDTH: usize = 69;
 
 enum Next {
     Continue,
+    /// Leave this menu (back to the one that called it).
+    Back,
     LogOff,
 }
 
 pub async fn run(c: &mut Caller) -> FlowResult<()> {
+    c.set_activity(NodeActivity::MainMenu);
+    run_menu(c, "main").await?;
+    Ok(())
+}
+
+/// Name shown in a menu's prompt and screen headers: the current message area for the
+/// main menu, the current library for the files menu.
+fn area_for(c: &Caller, menu_name: &str, menu: &Menu) -> String {
+    match menu_name {
+        "files" => files::area_name(c, &menu.area),
+        _ => messages::area_name(c, &menu.area),
+    }
+}
+
+/// Run a menu's command prompt until the caller leaves it. Returns true if they logged off.
+async fn run_menu(c: &mut Caller, name: &str) -> FlowResult<bool> {
     let app = c.app.clone();
     let theme = app.theme.clone();
-    let menu = app.main_menu();
+    let menu = app
+        .menu(name)
+        .ok_or_else(|| Flow::Internal(format!("menu {name} missing")))?;
     let user = c
         .user
         .clone()
-        .ok_or_else(|| Flow::Internal("main menu without a user".into()))?;
+        .ok_or_else(|| Flow::Internal("menu without a user".into()))?;
     let commands: Vec<&MenuCommand> = menu.visible(user.access.bbs);
     let items = Menu::bar_items(&commands);
-    c.set_activity(NodeActivity::MainMenu);
-
+    if name == "main" {
+        // Make sure there's a current area for the prompt.
+        messages::current_area(c).await?;
+    }
     c.term.newline();
     if menu.auto_display(user.help_level) {
         show_menu(c, menu, &commands);
     }
-    let prompt = c.f("menu.prompt", &[("area_name", &menu.area)]);
     let mut sel = 0;
     loop {
+        let area = area_for(c, name, menu);
+        let prompt = c.f("menu.prompt", &[("area_name", &area)]);
         c.term.newline();
         match widgets::command_line(&mut c.term, &theme, &prompt, &items, sel).await? {
             CommandAction::Help(i) => {
@@ -44,9 +67,10 @@ pub async fn run(c: &mut Caller) -> FlowResult<()> {
             }
             CommandAction::Run(i) => {
                 sel = i;
-                match dispatch(c, menu, &commands, commands[i]).await? {
+                match dispatch(c, name, menu, &commands, commands[i]).await? {
                     Next::Continue => {}
-                    Next::LogOff => return Ok(()),
+                    Next::Back => return Ok(false),
+                    Next::LogOff => return Ok(true),
                 }
             }
         }
@@ -55,20 +79,53 @@ pub async fn run(c: &mut Caller) -> FlowResult<()> {
 
 async fn dispatch(
     c: &mut Caller,
+    menu_name: &str,
     menu: &Menu,
     commands: &[&MenuCommand],
     cmd: &MenuCommand,
 ) -> FlowResult<Next> {
     tracing::debug!(action = %cmd.action, node = %c.lease.number(), "command");
+    let area = area_for(c, menu_name, menu);
     match cmd.action.as_str() {
         "menu.show" => show_menu(c, menu, commands),
-        "time" => time_info(c, &menu.area),
-        "who" => who(c, &menu.area).await,
+        "menu.back" => return Ok(Next::Back),
+        "time" => time_info(c, &area),
+        "who" => who(c, &area).await,
         "version" => version(c),
         "logoff" => {
-            if goodbye(c, &menu.area).await? {
+            if goodbye(c, &area).await? {
                 return Ok(Next::LogOff);
             }
+        }
+        "messages.list" => messages::list(c).await?,
+        "messages.jump" => {
+            c.term.newline();
+            messages::jump(c).await?
+        }
+        "messages.scan" => messages::scan(c).await?,
+        "messages.read" => messages::read(c).await?,
+        "messages.post" => messages::post_command(c).await?,
+        "messages.new" => messages::new_scan(c, true).await?,
+        "messages.kill" => {
+            c.term.newline();
+            messages::kill(c).await?
+        }
+        "mail" => mail::command(c).await?,
+        "files" => {
+            if files::enter(c).await? && Box::pin(run_menu(c, "files")).await? {
+                return Ok(Next::LogOff);
+            }
+        }
+        "files.list" => files::list(c).await?,
+        "files.search" => files::search(c).await?,
+        "files.areas" => files::areas(c).await?,
+        "files.jump" => {
+            c.term.newline();
+            files::jump(c).await?
+        }
+        "files.download" | "files.upload" => {
+            c.term.newline();
+            files::transfers_later(c)
         }
         _ => {
             let msg = c.s("common.not_available");

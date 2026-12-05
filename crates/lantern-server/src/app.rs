@@ -59,6 +59,7 @@ impl App {
             shutdown,
         };
         app.ensure_guest().await?;
+        app.sync_areas().await?;
         Ok(Arc::new(app))
     }
 
@@ -89,6 +90,51 @@ impl App {
             })
             .await?;
         Ok(())
+    }
+
+    /// Apply the configured message and file areas to the database and pick up files
+    /// already on disk.
+    async fn sync_areas(&self) -> anyhow::Result<()> {
+        let areas: Vec<_> = self
+            .config
+            .message_areas
+            .iter()
+            .map(|a| lantern_store::AreaConfig {
+                name: a.name.to_uppercase(),
+                description: a.description.clone(),
+                read_access: a.read_access,
+                post_access: a.post_access,
+            })
+            .collect();
+        self.store.sync_message_areas(&areas).await?;
+        let file_areas: Vec<_> = self
+            .config
+            .file_areas
+            .iter()
+            .map(|a| lantern_store::FileAreaConfig {
+                name: a.name.to_uppercase(),
+                description: a.description.clone(),
+                path: self.config.resolve(&a.path).display().to_string(),
+                access: a.access,
+            })
+            .collect();
+        self.store.sync_file_areas(&file_areas).await?;
+        for area in self.store.file_areas(255).await? {
+            self.rescan_files(&area.area).await?;
+        }
+        Ok(())
+    }
+
+    /// Re-read a file area's directory into the database.
+    pub async fn rescan_files(&self, area: &lantern_core::FileArea) -> anyhow::Result<()> {
+        let path = std::path::PathBuf::from(&area.path);
+        let files = tokio::task::spawn_blocking(move || crate::filescan::scan(&path)).await?;
+        self.store.sync_files(area.id, &files).await?;
+        Ok(())
+    }
+
+    pub fn menu(&self, name: &str) -> Option<&Menu> {
+        self.menus.get(name)
     }
 
     pub fn main_menu(&self) -> &Menu {

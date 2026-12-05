@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO messages (area_id, number, from_user_id, from_name, to_name, to_user_id,\n                                   subject, body, posted_at, reply_to)\n             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 10
+    },
+    "nullable": []
+  },
+  "hash": "d1e0684c2456c641c7c87d9dc6906e7ee75ba81c1570ab9d0c0e17c153071cb8"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO message_areas (name, description, read_access, post_access, sort_order, active)\n                 VALUES (?, ?, ?, ?, ?, 1)\n                 ON CONFLICT(name) DO UPDATE SET description = excluded.description,\n                     read_access = excluded.read_access, post_access = excluded.post_access,\n                     sort_order = excluded.sort_order, active = 1\n                 WHERE message_areas.is_mail = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "6e70afb0ce3517456a49b74373b73da5b665f6bf9cc78bca6e3c639f8ea96a7d"
+}

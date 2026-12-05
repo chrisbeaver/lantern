@@ -128,17 +128,17 @@ item has a capture or a logged reason why not; `captures/index.html` opens and s
 
 Goal: a caller can connect, sign up, log in, see a main menu, and log off.
 
-- Cargo workspace, `rust-toolchain.toml`, CI-style `make check` (fmt, clippy, test)
-- `lantern-telnet`: IAC parsing/escaping, negotiate ECHO, SGA, BINARY, NAWS, TTYPE
-- `lantern-term`: ANSI color/cursor helpers, CP437 output, `.ans` file display, lightbar menu widget
-- `lantern-store`: initial migration (users, nodes, call log), argon2 password hashing
-- `lantern-server`: TOML config, telnet listener, SSH listener (`russh`, host key generated on
+- [x] Cargo workspace, `rust-toolchain.toml`, CI-style `make check` (fmt, clippy, test)
+- [x] `lantern-telnet`: IAC parsing/escaping, negotiate ECHO, SGA, BINARY, NAWS, TTYPE
+- [x] `lantern-term`: ANSI color/cursor helpers, CP437 output, `.ans` file display, lightbar menu widget
+- [x] `lantern-store`: initial migration (users, nodes, call log), argon2 password hashing
+- [x] `lantern-server`: TOML config, telnet listener, SSH listener (`russh`, host key generated on
   first run under the data dir; password auth checked against the user table, and an optional
   "login at the BBS prompt" mode for anonymous `ssh new@host`), node allocation (max nodes
   from config),
   inactivity timeout, graceful shutdown on SIGTERM
-- Screens: welcome/login, new-user application, main menu, goodbye
-- `dev/` config and sample data
+- [x] Screens: welcome/login, new-user application, main menu, goodbye
+- [x] `dev/` config and sample data
 
 **Acceptance:** welcome, login, new-user, main menu, and goodbye screens pass a side-by-side
 check against their Phase 0 captures (`tools/capture` against our server, compared with the
@@ -150,11 +150,15 @@ register, log off, log back in; idle caller is disconnected after the configured
 
 ## Phase 2 — Messages and files
 
-- Message bases (subboards) with access levels, read/scan new, reply, private mail
-- `lantern-editor`: full-screen editor (insert/overwrite, word wrap, quote, save/abort),
+**Status: done.** Acceptance covered by `crates/lantern-server/tests/messages.rs`
+(post/reply/read across two nodes, new-scan after relogin, unmark, mail, access, files).
+Side-by-side scripts: `tools/capture/scripts/lantern/02-messages.keys`, `05-files.keys`.
+
+- [x] Message bases (subboards) with access levels, read/scan new, reply, private mail
+- [x] `lantern-editor`: full-screen editor (insert/overwrite, word wrap, quote, save/abort),
   line editor fallback for non-ANSI terminals
-- File areas: list, search, description display; uploads/downloads stubbed until Phase 4
-- Per-user "last read" pointers and new-message scan at login
+- [x] File areas: list, search, description display; uploads/downloads stubbed until Phase 4
+- [x] Per-user "last read" pointers and new-message scan at login
 
 **Acceptance:** post, reply, and read across two nodes; new-message scan is correct after relogin.
 

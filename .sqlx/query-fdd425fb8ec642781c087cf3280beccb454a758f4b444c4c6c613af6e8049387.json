@@ -1,0 +1,81 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id AS \"id!\", a.name AS \"name!\", a.description AS \"description!\",\n                      a.path AS \"path!\", a.access AS \"access!\", COUNT(f.id) AS \"count!: i64\"\n               FROM file_areas a LEFT JOIN files f ON f.area_id = a.id\n               WHERE a.active = 1 AND a.access <= ?\n               GROUP BY a.id ORDER BY a.sort_order, a.name",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "description!",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "name": "path!",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "path"
+          }
+        }
+      },
+      {
+        "name": "access!",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "access"
+          }
+        }
+      },
+      {
+        "name": "count!: i64",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "fdd425fb8ec642781c087cf3280beccb454a758f4b444c4c6c613af6e8049387"
+}

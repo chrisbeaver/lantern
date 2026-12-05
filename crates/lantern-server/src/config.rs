@@ -23,6 +23,66 @@ pub struct Config {
     pub new_users: NewUsersConfig,
     #[serde(default)]
     pub guest: GuestConfig,
+    #[serde(default)]
+    pub messages: MessagesConfig,
+    /// Public message areas, in display order. Defaults to a single GENERAL area.
+    #[serde(default = "default_message_areas", rename = "message_area")]
+    pub message_areas: Vec<MessageAreaConfig>,
+    /// File areas, in display order.
+    #[serde(default, rename = "file_area")]
+    pub file_areas: Vec<FileAreaConfig>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MessagesConfig {
+    /// Longest message, in lines.
+    #[serde(default = "default_max_lines")]
+    pub max_lines: usize,
+}
+
+impl Default for MessagesConfig {
+    fn default() -> MessagesConfig {
+        MessagesConfig {
+            max_lines: default_max_lines(),
+        }
+    }
+}
+
+fn default_max_lines() -> usize {
+    200
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MessageAreaConfig {
+    /// Short name shown in prompts (letters, digits, - and _; up to 12 characters).
+    pub name: String,
+    pub description: String,
+    #[serde(default)]
+    pub read_access: u8,
+    #[serde(default)]
+    pub post_access: u8,
+}
+
+fn default_message_areas() -> Vec<MessageAreaConfig> {
+    vec![MessageAreaConfig {
+        name: "GENERAL".into(),
+        description: "General Messages".into(),
+        read_access: 0,
+        post_access: 0,
+    }]
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FileAreaConfig {
+    pub name: String,
+    pub description: String,
+    /// Directory with the files; relative paths are under `paths.data_dir`.
+    pub path: PathBuf,
+    #[serde(default)]
+    pub access: u8,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -300,11 +360,77 @@ impl Config {
         if !self.telnet.enabled && !self.ssh.enabled {
             return Err(ConfigError::Invalid("enable telnet, ssh or both".into()));
         }
+        if self.message_areas.is_empty() {
+            return Err(ConfigError::Invalid(
+                "configure at least one [[message_area]]".into(),
+            ));
+        }
+        let names = self
+            .message_areas
+            .iter()
+            .map(|a| ("message_area", a.name.as_str()))
+            .chain(
+                self.file_areas
+                    .iter()
+                    .map(|a| ("file_area", a.name.as_str())),
+            );
+        for (kind, name) in names {
+            let ok = !name.is_empty()
+                && name.len() <= 12
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+            if !ok {
+                return Err(ConfigError::Invalid(format!(
+                    "{kind} name {name:?}: use 1-12 letters, digits, - or _"
+                )));
+            }
+            if name.eq_ignore_ascii_case("MAIL") {
+                return Err(ConfigError::Invalid(
+                    "MAIL is reserved for private mail".into(),
+                ));
+            }
+        }
+        for (i, a) in self.message_areas.iter().enumerate() {
+            if self.message_areas[..i]
+                .iter()
+                .any(|b| b.name.eq_ignore_ascii_case(&a.name))
+            {
+                return Err(ConfigError::Invalid(format!(
+                    "duplicate message_area {:?}",
+                    a.name
+                )));
+            }
+        }
+        for (i, a) in self.file_areas.iter().enumerate() {
+            if self.file_areas[..i]
+                .iter()
+                .any(|b| b.name.eq_ignore_ascii_case(&a.name))
+            {
+                return Err(ConfigError::Invalid(format!(
+                    "duplicate file_area {:?}",
+                    a.name
+                )));
+            }
+        }
+        if self.messages.max_lines == 0 {
+            return Err(ConfigError::Invalid(
+                "messages.max_lines must be at least 1".into(),
+            ));
+        }
         Ok(())
     }
 
     pub fn database_path(&self) -> PathBuf {
         self.paths.data_dir.join("lantern.db")
+    }
+
+    pub fn resolve(&self, path: &Path) -> PathBuf {
+        if path.is_absolute() {
+            path.to_owned()
+        } else {
+            self.paths.data_dir.join(path)
+        }
     }
 
     pub fn host_key_path(&self) -> PathBuf {

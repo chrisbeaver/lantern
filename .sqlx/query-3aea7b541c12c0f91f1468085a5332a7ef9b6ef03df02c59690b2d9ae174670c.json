@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT last_number FROM last_read WHERE user_id = ? AND area_id = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "last_number",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "last_read",
+            "name": "last_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3aea7b541c12c0f91f1468085a5332a7ef9b6ef03df02c59690b2d9ae174670c"
+}

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "DELETE FROM files WHERE area_id = ? AND filename = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "ea38934cbc32ff81d35afacde25d70c8dc777be68ed4738cbffe8f92f392d188"
+}

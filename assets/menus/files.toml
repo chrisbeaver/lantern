@@ -1,0 +1,69 @@
+# File libraries menu. Actions: files.list, files.search, files.areas, files.jump,
+# files.download, files.upload, menu.show, menu.back, logoff.
+
+title = "File Libraries"
+area = "FILES"
+display_for = ["novice"]
+
+[[command]]
+key = "H"
+label = "Help"
+desc = "Show this menu"
+action = "menu.show"
+help = "Draws the list of file commands."
+
+[[command]]
+key = "D"
+label = "Download"
+desc = "Get files from the board"
+action = "files.download"
+help = "Sends tagged files to you with your file transfer program."
+
+[[command]]
+key = "F"
+label = "Files"
+desc = "List files here"
+action = "files.list"
+help = "Lists the files in the current library, a page at a time. Tag files to download from the More prompt."
+
+[[command]]
+key = "G"
+label = "Goodbye"
+desc = "Log off"
+action = "logoff"
+help = "Ends your call."
+
+[[command]]
+key = "J"
+label = "Jump"
+desc = "Change library"
+action = "files.jump"
+help = "Switches to another file library."
+
+[[command]]
+key = "L"
+label = "List"
+desc = "List libraries"
+action = "files.areas"
+help = "Lists the file libraries you can use."
+
+[[command]]
+key = "Q"
+label = "Quit"
+desc = "Back to main menu"
+action = "menu.back"
+help = "Returns to the main menu."
+
+[[command]]
+key = "U"
+label = "Upload"
+desc = "Send files to the board"
+action = "files.upload"
+help = "Receives files from you with your file transfer program."
+
+[[command]]
+key = "Z"
+label = "Zippy"
+desc = "Quick file search"
+action = "files.search"
+help = "Finds files whose name or description contains some text."

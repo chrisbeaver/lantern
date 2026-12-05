@@ -2,6 +2,7 @@
 
 mod app;
 mod config;
+mod filescan;
 mod menu;
 mod nodes;
 mod session;

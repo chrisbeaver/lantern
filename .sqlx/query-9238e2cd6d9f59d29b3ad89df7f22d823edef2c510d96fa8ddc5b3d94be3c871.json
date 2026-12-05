@@ -1,0 +1,100 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.id AS \"id!\", a.name AS \"name!\", a.description AS \"description!\",\n                      a.read_access AS \"read_access!\", a.post_access AS \"post_access!\",\n                      a.is_mail AS \"is_mail!\",\n                      COALESCE(lr.last_number, 0) AS \"last!: i64\",\n                      (SELECT COUNT(*) FROM messages m\n                       WHERE m.area_id = a.id AND m.deleted = 0\n                         AND m.number > COALESCE(lr.last_number, 0)) AS \"new!: i64\"\n               FROM message_areas a\n               LEFT JOIN last_read lr ON lr.area_id = a.id AND lr.user_id = ?\n               WHERE a.active = 1 AND a.is_mail = 0 AND a.read_access <= ?\n               ORDER BY a.sort_order, a.name",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "name": "name!",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "description!",
+        "ordinal": 2,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "name": "read_access!",
+        "ordinal": 3,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "read_access"
+          }
+        }
+      },
+      {
+        "name": "post_access!",
+        "ordinal": 4,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "post_access"
+          }
+        }
+      },
+      {
+        "name": "is_mail!",
+        "ordinal": 5,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "message_areas",
+            "name": "is_mail"
+          }
+        }
+      },
+      {
+        "name": "last!: i64",
+        "ordinal": 6,
+        "type_info": "Null",
+        "origin": "Expression"
+      },
+      {
+        "name": "new!: i64",
+        "ordinal": 7,
+        "type_info": "Null",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "9238e2cd6d9f59d29b3ad89df7f22d823edef2c510d96fa8ddc5b3d94be3c871"
+}

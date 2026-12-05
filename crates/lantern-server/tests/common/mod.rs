@@ -187,6 +187,31 @@ impl Caller {
         }
     }
 
+    /// Wait for whichever of `texts` appears first; returns its index.
+    pub async fn expect_any(&mut self, texts: &[&str]) -> usize {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            let plain = strip_ansi(&self.seen);
+            let from = self.cursor.min(plain.len());
+            let hits: Vec<(usize, usize)> = texts
+                .iter()
+                .enumerate()
+                .filter_map(|(i, t)| find(&plain[from..], t.as_bytes()).map(|p| (p, i)))
+                .collect();
+            if let Some(&(pos, i)) = hits.iter().min() {
+                self.cursor = from + pos + texts[i].len();
+                return i;
+            }
+            if self.closed || Instant::now() >= deadline {
+                panic!(
+                    "expected one of {texts:?}; got:\n{}",
+                    String::from_utf8_lossy(&plain[from..])
+                );
+            }
+            self.pump(deadline).await;
+        }
+    }
+
     pub async fn send(&mut self, s: &str) {
         self.stream.write_all(s.as_bytes()).await.unwrap();
     }

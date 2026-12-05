@@ -1,14 +1,18 @@
 //! One caller's session, from connect to hang-up.
 
+mod files;
 mod login;
+mod mail;
 mod main_menu;
+mod messages;
 mod register;
+mod ui;
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use chrono::{DateTime, Local, Utc};
-use lantern_core::{NodeActivity, User};
+use lantern_core::{FileArea, FileEntry, MessageArea, NodeActivity, User};
 use lantern_store::{CallId, StoreError};
 use lantern_term::widgets::{self, YesNoLabels};
 use lantern_term::{markup, Interrupt, Session, TermError, Terminal};
@@ -47,6 +51,12 @@ pub struct Caller {
     pub user: Option<User>,
     pub call: Option<CallId>,
     pub logged_in_at: Option<(Instant, DateTime<Utc>)>,
+    /// Current message area.
+    pub area: Option<MessageArea>,
+    /// Current file library.
+    pub file_area: Option<FileArea>,
+    /// Files tagged for download this call.
+    pub tagged: Vec<FileEntry>,
     /// When the current call must end.
     deadline: watch::Sender<Instant>,
 }
@@ -191,6 +201,9 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
         user: None,
         call: None,
         logged_in_at: None,
+        area: None,
+        file_area: None,
+        tagged: Vec::new(),
         deadline: deadline_tx,
     };
 

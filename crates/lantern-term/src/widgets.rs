@@ -68,15 +68,24 @@ pub struct LineOpts {
     pub uppercase: bool,
     /// Colour of the echoed text.
     pub attr: Attr,
+    /// Text already in the field (shown and editable).
+    pub initial: String,
 }
 
 impl LineOpts {
+    /// Start with `initial` in the field.
+    pub fn with_initial(mut self, initial: impl Into<String>) -> LineOpts {
+        self.initial = initial.into();
+        self
+    }
+
     pub fn text(theme: &Theme, max_len: usize) -> LineOpts {
         LineOpts {
             max_len,
             mask: None,
             uppercase: false,
             attr: theme.input,
+            initial: String::new(),
         }
     }
 
@@ -86,6 +95,7 @@ impl LineOpts {
             mask: Some('.'),
             uppercase: false,
             attr: theme.alternate,
+            initial: String::new(),
         }
     }
 }
@@ -93,8 +103,15 @@ impl LineOpts {
 /// Read a line of text at the cursor. Enter finishes; Backspace edits; Ctrl-X/Ctrl-Y
 /// clear the line. Returns what was typed (untrimmed).
 pub async fn read_line(term: &mut Terminal, opts: &LineOpts) -> TermResult<String> {
-    let mut s = String::new();
+    let mut s: String = opts.initial.chars().take(opts.max_len).collect();
     term.color(opts.attr);
+    if !s.is_empty() {
+        let shown: String = match opts.mask {
+            Some(m) => std::iter::repeat_n(m, s.chars().count()).collect(),
+            None => s.clone(),
+        };
+        term.print(&shown);
+    }
     loop {
         match term.read_key().await? {
             Key::Enter => return Ok(s),

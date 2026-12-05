@@ -19,3 +19,16 @@ assets_dir = "./assets"
 
 [limits]
 idle_timeout_secs = 300
+
+[[message_area]]
+name = "GENERAL"
+description = "General Messages"
+
+[[message_area]]
+name = "TECHTALK"
+description = "Technical Discussion"
+
+[[file_area]]
+name = "UPLOADS"
+description = "New Uploads"
+path = "files/uploads"

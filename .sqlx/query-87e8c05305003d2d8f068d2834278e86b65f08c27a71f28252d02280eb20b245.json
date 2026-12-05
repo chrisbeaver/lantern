@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO file_areas (name, description, path, access, sort_order, active)\n                 VALUES (?, ?, ?, ?, ?, 1)\n                 ON CONFLICT(name) DO UPDATE SET description = excluded.description,\n                     path = excluded.path, access = excluded.access,\n                     sort_order = excluded.sort_order, active = 1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "87e8c05305003d2d8f068d2834278e86b65f08c27a71f28252d02280eb20b245"
+}

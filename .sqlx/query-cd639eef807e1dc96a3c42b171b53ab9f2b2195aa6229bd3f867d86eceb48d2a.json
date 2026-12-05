@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE messages SET times_read = times_read + 1 WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "cd639eef807e1dc96a3c42b171b53ab9f2b2195aa6229bd3f867d86eceb48d2a"
+}

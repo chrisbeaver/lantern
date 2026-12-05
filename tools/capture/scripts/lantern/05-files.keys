@@ -1,0 +1,27 @@
+# Lantern counterpart of scripts/searchlight/05-files.keys (screens that exist in Phase 2;
+# transfers arrive in Phase 4). Expects the dev UPLOADS library with sample files.
+<EXPECT to sign up>SYSOP<ENTER><EXPECT Password:>devpass1<ENTER><EXPECT to go on><ENTER><EXPECT Command:>
+f<ENTER><EXPECT Current library>
+<MARK files-enter>
+<ENTER><EXPECT File Libraries ]>
+<MARK files-menu>
+f<ENTER><EXPECT First file name>
+<MARK file-list-prompt>
+<ENTER><EXPECT More...>
+<MARK file-list>
+t<EXPECT Tag which>
+<MARK file-tag-prompt>
+b<ENTER><EXPECT More...>
+<ESC><EXPECT Command:>
+<MARK file-tagged>
+z<ENTER><EXPECT Text to look for>
+<MARK file-search-prompt>
+read<ENTER><EXPECT every library>
+<MARK file-search-scope>
+y<EXPECT More...>
+<MARK file-search-results>
+<ESC><EXPECT Command:>
+d<ENTER><EXPECT later update>
+<MARK files-download-stub>
+q<ENTER><EXPECT Command:>
+g<ENTER><EXPECT Log off now>y<EXPECT next caller><ENTER><EXPECT Call again>

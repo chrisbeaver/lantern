@@ -1,0 +1,15 @@
+[package]
+name = "lantern-editor"
+description = "Full-screen message editor (and line-editor fallback) for Lantern BBS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lantern-term.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

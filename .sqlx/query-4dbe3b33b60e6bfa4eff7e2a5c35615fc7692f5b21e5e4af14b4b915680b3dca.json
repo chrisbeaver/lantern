@@ -1,0 +1,98 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT area_id, filename, size, description, uploaded_by, added_at, downloads\n             FROM files WHERE area_id = ? AND filename >= ? COLLATE NOCASE\n             ORDER BY filename COLLATE NOCASE",
+  "describe": {
+    "columns": [
+      {
+        "name": "area_id",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "area_id"
+          }
+        }
+      },
+      {
+        "name": "filename",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "filename"
+          }
+        }
+      },
+      {
+        "name": "size",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "name": "description",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "name": "uploaded_by",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "uploaded_by"
+          }
+        }
+      },
+      {
+        "name": "added_at",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "added_at"
+          }
+        }
+      },
+      {
+        "name": "downloads",
+        "ordinal": 6,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "files",
+            "name": "downloads"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4dbe3b33b60e6bfa4eff7e2a5c35615fc7692f5b21e5e4af14b4b915680b3dca"
+}

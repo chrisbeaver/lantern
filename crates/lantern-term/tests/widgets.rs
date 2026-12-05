@@ -183,3 +183,17 @@ async fn ans_files_convert_for_utf8() {
     let out = drain(&mut h.remote).await;
     assert_eq!(String::from_utf8(out).unwrap(), "\x1b[1;33m█░\x1b[0m\r\n");
 }
+
+#[tokio::test]
+async fn read_line_with_initial_text() {
+    let mut h = harness(Charset::Cp437);
+    let theme = Theme::default();
+    h.remote.write_all(b"\x08xt\r").await.unwrap();
+    let s = widgets::read_line(
+        &mut h.term,
+        &LineOpts::text(&theme, 30).with_initial("Re: tes"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(s, "Re: text");
+}

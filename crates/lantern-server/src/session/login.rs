@@ -278,7 +278,10 @@ pub async fn logon(c: &mut Caller, user: User) -> FlowResult<()> {
     c.set_activity(NodeActivity::LoggingIn);
     tracing::info!(user = %user.name, node = %c.lease.number(), call = call.0, "logged in");
 
-    let area = app.main_menu().area.clone();
+    let area = super::messages::current_area(c)
+        .await?
+        .map(|a| a.name)
+        .unwrap_or_else(|| app.main_menu().area.clone());
     c.header("", &area);
     let now = c.fmt_time(Utc::now(), "format.datetime");
     let welcome = c.f(
@@ -334,5 +337,26 @@ pub async fn logon(c: &mut Caller, user: User) -> FlowResult<()> {
     c.term.newline();
     c.press_enter().await?;
     c.term.color(theme.normal);
+
+    // Mailbox check, then (if anything is new) offer a new-message scan.
+    super::mail::logon_check(c).await?;
+    let u = c
+        .user
+        .clone()
+        .ok_or_else(|| Flow::Internal("logon without user".into()))?;
+    let new_total: u32 = app
+        .store
+        .new_counts(u.id, u.access.bbs)
+        .await?
+        .iter()
+        .map(|n| n.new)
+        .sum();
+    if new_total > 0 {
+        c.term.newline();
+        let prompt = c.s("newscan.offer");
+        if super::ui::yes_no(c, &prompt, theme.normal, true).await? {
+            super::messages::new_scan(c, false).await?;
+        }
+    }
     Ok(())
 }

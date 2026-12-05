@@ -12,6 +12,7 @@ lantern-core = { path = "crates/lantern-core" }
 lantern-telnet = { path = "crates/lantern-telnet" }
 lantern-term = { path = "crates/lantern-term" }
 lantern-store = { path = "crates/lantern-store" }
+lantern-editor = { path = "crates/lantern-editor" }
 
 anyhow = "1"
 argon2 = "0.6"

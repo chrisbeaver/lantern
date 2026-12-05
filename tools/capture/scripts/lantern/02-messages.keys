@@ -1,0 +1,59 @@
+# Lantern counterpart of scripts/searchlight/02-messages.keys. Seeds one message in
+# TECHTALK (posted by SYSOP, so it doesn't count as new to them), then follows the same
+# path with the same marks.
+<EXPECT to sign up>SYSOP<ENTER><EXPECT Password:>devpass1<ENTER><EXPECT to go on><ENTER><EXPECT Command:>
+j<ENTER><EXPECT Area name>TECHTALK<ENTER><EXPECT Now in><WAIT 300>
+p<ENTER><EXPECT To :><ENTER><EXPECT Subject :>Modem init strings<ENTER><EXPECT Ins>
+What init string works best with a 28.8 modem?<ESC><EXPECT Editor:>s<EXPECT Command:>
+l<ENTER><EXPECT Area name>
+<MARK subboard-list>
+<ENTER><WAIT 800>
+j<ENTER><EXPECT Area name>?<ENTER><WAIT 1000>
+<MARK jump-list>
+TECHTALK<ENTER><EXPECT Now in>
+<MARK jump-enter>
+s<ENTER><EXPECT Forward>
+<MARK scan-prompt>
+f<EXPECT Command:>
+<MARK scan-list>
+r<ENTER><EXPECT Start at message>
+<MARK read-prompt>
+1<ENTER><EXPECT Stop after each>
+<MARK read-pause-prompt>
+<ENTER><EXPECT Subject:>
+<MARK read-message>
+<RIGHT><WAIT 400>
+<MARK read-lightbar-moved>
+r<EXPECT To :>
+<MARK reply-to>
+<ENTER><EXPECT Subject :>
+<MARK reply-subject>
+<ENTER><EXPECT Ins>
+<MARK editor-empty>
+<F4><EXPECT Mark the lines>
+<MARK quote-select>
+<SPACE><WAIT 500>
+<MARK quote-marked>
+<ENTER><WAIT 1000>
+<MARK editor-quoted>
+This is a reply typed by the capture script. It runs long on purpose so the editor has to wrap this sentence onto the next line.<ENTER><ENTER>Second paragraph.<WAIT 500>
+<MARK editor-text>
+<F1><WAIT 800>
+<MARK editor-help-1>
+<F1><WAIT 800>
+<MARK editor-help-2>
+<ESC><EXPECT Editor:>
+<MARK editor-command>
+a<EXPECT Throw this message away>
+<MARK editor-abort-confirm>
+y<EXPECT to go on>
+<ENTER><WAIT 1500>
+<MARK read-after-abort>
+q<EXPECT Then:>
+<MARK conference-disposition>
+<ENTER><EXPECT Command:>
+n<ENTER><EXPECT Every area>
+<MARK newscan-prompt>
+a<WAIT 1500>
+<MARK newscan-subboard>
+g<ENTER><EXPECT Log off now>y<EXPECT next caller><ENTER><EXPECT Call again>

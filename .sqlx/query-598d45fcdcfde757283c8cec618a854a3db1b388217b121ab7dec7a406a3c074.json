@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE message_areas SET active = 0 WHERE is_mail = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "598d45fcdcfde757283c8cec618a854a3db1b388217b121ab7dec7a406a3c074"
+}

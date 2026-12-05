@@ -3,6 +3,8 @@
 //! Queries are compile-time checked against the migrations; offline metadata lives in
 //! `.sqlx/` at the workspace root (regenerate with `make sqlx-prepare`).
 
+mod files;
+mod messages;
 mod password;
 
 use std::path::Path;
@@ -13,6 +15,8 @@ use lantern_core::{AccessLevel, AnsiCompat, HelpLevel, NewUser, NodeNumber, User
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::SqlitePool;
 
+pub use files::{DiskFile, FileAreaConfig};
+pub use messages::{AreaConfig, NewCount};
 pub use password::{hash_password, verify_password};
 
 #[derive(Debug, thiserror::Error)]

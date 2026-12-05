@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO files (area_id, filename, size, description, added_at) VALUES (?, ?, ?, ?, ?)\n                 ON CONFLICT(area_id, filename) DO UPDATE SET size = excluded.size,\n                     description = CASE WHEN excluded.description != '' THEN excluded.description\n                                        ELSE files.description END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "6107359de13c6b5e8d51e8248af0cb1bcabad3f82c3ff478439f5487ee7124c0"
+}

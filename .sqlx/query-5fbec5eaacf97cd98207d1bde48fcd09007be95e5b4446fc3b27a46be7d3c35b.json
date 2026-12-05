@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE file_areas SET active = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": []
+  },
+  "hash": "5fbec5eaacf97cd98207d1bde48fcd09007be95e5b4446fc3b27a46be7d3c35b"
+}
