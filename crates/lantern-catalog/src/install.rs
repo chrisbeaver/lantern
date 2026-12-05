@@ -483,6 +483,7 @@ fn run_steps(
                 script,
                 per_node,
                 timeout_secs,
+                creates,
             } => {
                 for node in nodes_for(*per_node, paths.nodes) {
                     let mut v = base.clone();
@@ -501,6 +502,7 @@ fn run_steps(
                         Duration::from_secs(*timeout_secs),
                         &stage.scratch,
                     )?;
+                    check_creates(&stage.tmp, run, creates, &v)?;
                 }
             }
             Step::Shell {
@@ -508,6 +510,7 @@ fn run_steps(
                 script,
                 per_node,
                 timeout_secs,
+                creates,
             } => {
                 for node in nodes_for(*per_node, paths.nodes) {
                     let mut v = base.clone();
@@ -519,8 +522,22 @@ fn run_steps(
                     let script: Vec<_> = script.iter().map(|s| s.fill(&v)).collect();
                     let t = Duration::from_secs(*timeout_secs);
                     run_shell(&stage.tmp, &cmd, &script, t, t)?;
+                    check_creates(&stage.tmp, run, creates, &v)?;
                 }
             }
+        }
+    }
+    Ok(())
+}
+
+/// A step's `creates` list: each file must now exist in the door directory.
+fn check_creates(dir: &Path, run: &str, creates: &[String], v: &[(&str, String)]) -> Result<()> {
+    for f in creates {
+        let name = fill(f, v);
+        if find_file(dir, &name)?.is_none() {
+            return Err(CatalogError::Step(format!(
+                "{run} finished but didn't create {name}"
+            )));
         }
     }
     Ok(())

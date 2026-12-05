@@ -29,6 +29,7 @@
 //!   { expect = "Create a NEW", send = "A" },
 //!   { expect = "Save changes", send = "Y" },
 //! ]
+//! creates = ["LORD.DAT"]     # files the step must leave behind
 //!
 //! [build.door]               # the door config to write (lantern-doors format);
 //! name = "..."               # working_dir is filled in
@@ -127,6 +128,10 @@ pub enum Step {
         per_node: bool,
         #[serde(default = "default_timeout")]
         timeout_secs: u64,
+        /// Files the step must leave in the door directory (case ignored): the surest
+        /// sign a setup program did its job.
+        #[serde(default)]
+        creates: Vec<String>,
     },
     /// A shell command in the door directory (for source builds).
     Shell {
@@ -137,6 +142,8 @@ pub enum Step {
         per_node: bool,
         #[serde(default = "default_timeout")]
         timeout_secs: u64,
+        #[serde(default)]
+        creates: Vec<String>,
     },
     /// Clone a git repository at a pinned commit into `into` (under the door directory).
     Git {

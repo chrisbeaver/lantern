@@ -154,7 +154,29 @@ impl Driver {
         }
     }
 
-    /// Wait up to `timeout` for `text`.
+    /// Take one chunk of output (waiting until `until` at most). False if none came.
+    fn pump_one(&mut self, until: Instant) -> bool {
+        if self.closed {
+            return false;
+        }
+        let left = until.saturating_duration_since(Instant::now());
+        match self.rx.recv_timeout(left.min(Duration::from_millis(200))) {
+            Ok(d) => {
+                self.screen.process(&d);
+                self.transcript.extend_from_slice(&d);
+                true
+            }
+            Err(RecvTimeoutError::Timeout) => false,
+            Err(RecvTimeoutError::Disconnected) => {
+                self.closed = true;
+                false
+            }
+        }
+    }
+
+    /// Wait up to `timeout` for `text`. The output and the screen are checked after every
+    /// chunk the program sends, so text that is on screen only for a moment (a message
+    /// just before a program exits) still counts.
     pub fn expect(&mut self, text: &str, timeout: Duration) -> Result<()> {
         let want = text.to_lowercase();
         let end = Instant::now() + timeout;
@@ -178,7 +200,13 @@ impl Driver {
                 };
                 let shown = self.screen_text();
                 let shown = if shown.trim().is_empty() {
-                    p.chars().rev().take(300).collect::<Vec<_>>().into_iter().rev().collect()
+                    p.chars()
+                        .rev()
+                        .take(300)
+                        .collect::<Vec<_>>()
+                        .into_iter()
+                        .rev()
+                        .collect()
                 } else {
                     shown
                 };
@@ -187,7 +215,7 @@ impl Driver {
                     shown.split_whitespace().collect::<Vec<_>>().join(" ")
                 )));
             }
-            self.pump((Instant::now() + Duration::from_millis(250)).min(end));
+            self.pump_one(end);
         }
     }
 
@@ -404,7 +432,8 @@ mod tests {
         let (tx, rx) = mpsc::channel();
         let mut d = Driver::new(rx, |_| Ok(()));
         // "Node editor" drawn in two pieces, as a screen-diffing terminal would.
-        tx.send(b"\x1b[5;6Heditor: [X]\x1b[5;1HNode ".to_vec()).unwrap();
+        tx.send(b"\x1b[5;6Heditor: [X]\x1b[5;1HNode ".to_vec())
+            .unwrap();
         d.expect("node editor", Duration::from_secs(2)).unwrap();
         // Still on screen, but nothing new since: no match.
         d.send("B").unwrap();

@@ -43,6 +43,7 @@ script = [
   { expect = "universe is done" },
   { expect = "All Done!" },
 ]
+creates = ["TWSECT.DAT", "TW2002.EXE"]
 
 # Define TW node 1. Unregistered copies refuse any other node ("Only registered versions
 # support more than one node"), but one is enough: whichever Lantern node the caller is

@@ -39,8 +39,9 @@ script = [
   { expect = "Create a NEW", send = "A" },
   { expect = "Exit the program", wait_secs = 1, send = "\u001b" },
   { expect = "Save changes", send = "Y" },
-  { expect = "Changes saved" },
 ]
+# LORDCFG says "Changes saved" and exits at once; the file is the reliable sign.
+creates = ["LORD.DAT"]
 
 [build.door]
 name = "Legend of the Red Dragon"
