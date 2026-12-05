@@ -188,9 +188,8 @@ online; service survives a reboot.
 tests in `lantern-xfer/tests/roundtrip.rs` and `lantern-server/tests/transfers.rs`).
 Native doors done (`crates/lantern-doors`, `session/doors.rs`, `tests/doors.rs`, sysop
 docs in `docs/doors.md`). DOS door launcher written (DOSEMU2, COM1 on a pseudo-terminal,
-FOSSIL; tested with a stand-in emulator); LORD 4.06 plays over COM1 by hand, two nodes
-at once with shared data. Still to check: TradeWars, and a real-DOSEMU run through
-Lantern.
+FOSSIL; tested with a stand-in emulator); LORD 4.06 runs through Lantern, two nodes at
+once with shared data, hang-up kills the emulator. Still to check: TradeWars.
 
 - [x] ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
       (also Xmodem, Xmodem/CRC, Xmodem/1K; telnet BINARY now passes CR/NUL through untouched)
@@ -248,7 +247,7 @@ dropping carrier mid-door kills the emulator and frees the node within 5 seconds
 - [x] A native Linux door works (`tests/doors.rs`)
 - [ ] Two classic DOS doors end to end; two nodes in the multi-player one at once
 - [x] Dropping carrier mid-door kills it and frees the node within 5 s (native door,
-      `tests/doors.rs`; still to check with the DOS emulator)
+      `tests/doors.rs`; LORD under DOSEMU2 checked by hand: no dosemu left afterwards)
 
 ## Phase 5 — Heritage and networks
 
