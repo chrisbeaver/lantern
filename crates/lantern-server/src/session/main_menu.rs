@@ -5,7 +5,7 @@ use lantern_core::NodeActivity;
 use lantern_term::widgets::{self, CommandAction, LineOpts};
 use lantern_term::{markup, TermError};
 
-use super::{chat, files, mail, messages, transfer, Caller, Flow, FlowResult};
+use super::{chat, doors, files, mail, messages, transfer, Caller, Flow, FlowResult};
 use crate::app::VERSION;
 use crate::menu::{layout, Menu, MenuCommand};
 
@@ -126,6 +126,10 @@ async fn dispatch(
         }
         "mail" => mail::command(c).await?,
         "chat" => chat::command(c).await?,
+        "doors" => {
+            c.term.newline();
+            doors::run(c, &area).await?
+        }
         "files" => {
             if files::enter(c).await? && Box::pin(run_menu(c, "files")).await? {
                 return Ok(Next::LogOff);
@@ -156,7 +160,7 @@ async fn dispatch(
 }
 
 /// Two-column menu between dashed rules, printed below the prompt (no screen clear).
-fn show_menu(c: &mut Caller, menu: &Menu, commands: &[&MenuCommand]) {
+pub(super) fn show_menu(c: &mut Caller, menu: &Menu, commands: &[&MenuCommand]) {
     let theme = c.app.theme.clone();
     c.term.newline();
     print_rule(c, &format!("[ {} ]", menu.title));

@@ -68,6 +68,10 @@ if [[ ! -e $CONF_DIR/lantern.toml ]]; then
   echo "Wrote $CONF_DIR/lantern.toml - edit the board name and areas."
 fi
 
+# Door configs (docs/doors.md) and the doors' own files.
+install -d -m 0750 -o root -g lantern "$CONF_DIR/doors"
+install -d -m 0750 -o lantern -g lantern /var/lib/lantern/doors
+
 # Directory for the example config's UPLOADS library.
 install -d -m 0750 -o lantern -g lantern /var/lib/lantern /var/lib/lantern/files /var/lib/lantern/files/uploads
 

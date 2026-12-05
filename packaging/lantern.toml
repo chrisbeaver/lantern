@@ -22,6 +22,8 @@ assets_dir = "/usr/local/share/lantern"
 sysop_socket = "/run/lantern/sysop.sock"
 # Per-node scratch: uploads in progress, door drop files.
 run_dir = "/run/lantern"
+# One TOML file per door; see docs/doors.md.
+doors_dir = "/etc/lantern/doors"
 
 [limits]
 idle_timeout_secs = 300

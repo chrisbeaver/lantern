@@ -1,0 +1,21 @@
+[package]
+name = "lantern-doors"
+description = "Lantern BBS doors: drop files, door configuration, and launching"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+lantern-term.workspace = true
+nix.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

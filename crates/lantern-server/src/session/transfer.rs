@@ -6,13 +6,12 @@ use std::time::Duration;
 
 use lantern_core::{size_k, FileArea, FileEntry, NodeActivity};
 use lantern_term::widgets::{self, BarOpts};
-use lantern_term::TermError;
-use lantern_xfer::{End, Job, Limits, Programs, Protocol, Report};
+use lantern_xfer::{Job, Limits, Programs, Protocol, Report};
 
 use super::files::{self, current_area};
 use super::messages::user;
 use super::ui::{self, item};
-use super::{Caller, Flow, FlowResult};
+use super::{Caller, FlowResult};
 
 /// After a transfer, wait for the caller to go quiet this long before reading keys.
 const SETTLE_QUIET: Duration = Duration::from_millis(700);
@@ -119,13 +118,7 @@ fn begin_transfer(
         idle: Duration::from_secs(c.app.config.transfers.idle_timeout_secs),
         max_input: None,
     };
-    let mut interrupts = c.term.interrupt_watch();
-    let cancel = async move {
-        if interrupts.wait_for(|i| i.is_some()).await.is_err() {
-            std::future::pending::<()>().await;
-        }
-    };
-    (limits, cancel)
+    (limits, c.interrupted())
 }
 
 /// Log the transfer and take the session back. Ends the call (as an error) if the
@@ -155,15 +148,8 @@ async fn finish_transfer(
         secs = report.elapsed.as_secs(),
         "{label}"
     );
-    match report.end {
-        End::Disconnected => return Err(Flow::Term(TermError::Disconnected)),
-        End::Cancelled => {
-            let interrupt = c.term.interrupt_watch().borrow().clone();
-            if let Some(i) = interrupt {
-                return Err(Flow::Term(TermError::Interrupted(i)));
-            }
-        }
-        _ => {}
+    if let Some(e) = c.raw_end_error(report.end) {
+        return Err(e);
     }
     c.term.end_raw(SETTLE_QUIET, SETTLE_MAX).await;
     c.term.newline();

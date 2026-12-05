@@ -32,13 +32,20 @@ pub struct Server {
 impl Server {
     /// Start a server with a fresh data directory. `extra` is appended to the config.
     pub fn start(extra: &str) -> Server {
+        Server::start_with(extra, |_| {})
+    }
+
+    /// Like [`Server::start`], first running `setup` on the data directory (for files
+    /// the server reads at startup, such as door configs).
+    pub fn start_with(extra: &str, setup: impl FnOnce(&Path)) -> Server {
         let dir = tempfile::tempdir().unwrap();
+        setup(dir.path());
         let telnet = free_port();
         let ssh = free_port();
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let config = format!(
             "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n\n\
-             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\n\n{extra}",
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\ndoors_dir = \"doors\"\n\n{extra}",
             dir.path().display(),
             assets.display()
         );

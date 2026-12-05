@@ -1605,6 +1605,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lantern-doors"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "lantern-term",
+ "nix 0.32.0",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml",
+]
+
+[[package]]
 name = "lantern-editor"
 version = "0.1.0"
 dependencies = [
@@ -1620,6 +1634,7 @@ dependencies = [
  "chrono",
  "clap",
  "lantern-core",
+ "lantern-doors",
  "lantern-editor",
  "lantern-store",
  "lantern-telnet",

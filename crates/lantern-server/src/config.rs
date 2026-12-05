@@ -94,6 +94,13 @@ pub struct FileAreaConfig {
 #[serde(deny_unknown_fields)]
 pub struct BbsConfig {
     pub name: String,
+    /// The sysop's name, as written into door drop files.
+    #[serde(default = "default_sysop_name")]
+    pub sysop: String,
+}
+
+fn default_sysop_name() -> String {
+    "Sysop".into()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -194,6 +201,14 @@ pub struct PathsConfig {
     /// paths are under `data_dir`. Emptied as each node is used.
     #[serde(default = "default_run_dir")]
     pub run_dir: PathBuf,
+    /// One `<door>.toml` per door. Relative paths are under `data_dir`. A missing
+    /// directory means no doors.
+    #[serde(default = "default_doors_dir")]
+    pub doors_dir: PathBuf,
+}
+
+fn default_doors_dir() -> PathBuf {
+    PathBuf::from("/etc/lantern/doors")
 }
 
 fn default_run_dir() -> PathBuf {
@@ -212,6 +227,7 @@ impl Default for PathsConfig {
             strings: None,
             sysop_socket: default_sysop_socket(),
             run_dir: default_run_dir(),
+            doors_dir: default_doors_dir(),
         }
     }
 }

@@ -1,6 +1,7 @@
 //! One caller's session, from connect to hang-up.
 
 mod chat;
+mod doors;
 mod files;
 mod login;
 mod mail;
@@ -146,6 +147,32 @@ impl Caller {
 
     pub fn set_deadline(&self, from_now: Duration) {
         self.deadline.send_replace(Instant::now() + from_now);
+    }
+
+    /// Completes when the server interrupts this call (shutdown, kick, time up): the
+    /// cancel signal for work done in raw mode (transfers, doors).
+    pub fn interrupted(&self) -> impl std::future::Future<Output = ()> + Send + 'static {
+        let mut interrupts = self.term.interrupt_watch();
+        async move {
+            if interrupts.wait_for(|i| i.is_some()).await.is_err() {
+                std::future::pending::<()>().await;
+            }
+        }
+    }
+
+    /// The error that ends the call after raw-mode work stopped early because the
+    /// caller hung up or the server interrupted it; `None` if the call goes on.
+    pub fn raw_end_error(&self, end: lantern_xfer::End) -> Option<Flow> {
+        match end {
+            lantern_xfer::End::Disconnected => Some(Flow::Term(TermError::Disconnected)),
+            lantern_xfer::End::Cancelled => self
+                .term
+                .interrupt_watch()
+                .borrow()
+                .clone()
+                .map(|i| Flow::Term(TermError::Interrupted(i))),
+            _ => None,
+        }
     }
 
     pub fn set_activity(&self, activity: NodeActivity) {

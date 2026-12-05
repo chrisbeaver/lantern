@@ -411,6 +411,22 @@ no_description = "No description given."
 upload_done = "{command}Thanks! {count} file(s) added to this library."
 error = "{error}The transfer couldn't start. The sysop has been told."
 
+[doors]
+title = "Door Games"
+prompt = "Which door? "
+quit = "Quit"
+quit_desc = "Back to the previous menu"
+none = "{error}No doors are set up on this board yet."
+# {name}
+busy = "{error}{name} is being played on another node. Try again shortly."
+# {name}
+dos_unavailable = "{error}{name} needs the DOS runtime, which isn't set up on this board yet."
+# {name}
+failed = "{error}{name} couldn't be started. The sysop has been told."
+# {name}
+time_up = "{error}Your time in {name} is up."
+pause = "Press any key to go on ..."
+
 # ---- Phase 3: pages and chat -------------------------------------------------------
 
 [chat]
