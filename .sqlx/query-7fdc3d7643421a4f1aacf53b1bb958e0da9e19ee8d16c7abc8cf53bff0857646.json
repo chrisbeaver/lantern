@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE users SET total_calls = total_calls + 1, last_call = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "7fdc3d7643421a4f1aacf53b1bb958e0da9e19ee8d16c7abc8cf53bff0857646"
+}

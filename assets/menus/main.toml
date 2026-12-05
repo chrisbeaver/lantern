@@ -1,0 +1,192 @@
+# Main menu. Menus are data: layout, hotkeys, wording and access levels live here; the
+# server implements the actions they name.
+#
+# action names: menu.show, logoff, time, who, version. Anything else (or an action that
+# isn't built yet) tells the caller the feature isn't open.
+
+title = "Lantern Main Menu"
+# Name shown in the command prompt and top-right of each screen until message areas exist.
+area = "MAIN"
+# Draw the full menu automatically for these help levels.
+display_for = ["novice"]
+
+[[command]]
+key = "H"
+label = "Help"
+desc = "Show this menu"
+action = "menu.show"
+help = """
+{command}Help{normal} draws the full list of commands. Callers at the novice help level see
+it automatically; others can use Help whenever they want a reminder.
+
+At the command prompt, the arrow keys step through the commands one at a time. Typing a
+letter jumps to the command that starts with it; press {command}ENTER{normal} to run it."""
+
+[[command]]
+key = "A"
+label = "Ansi"
+desc = "Colour/ANSI on or off"
+action = "ansi"
+help = "Switches colour and cursor graphics on or off for this call."
+
+[[command]]
+key = "B"
+label = "Bulletin"
+desc = "Board announcements"
+action = "bulletins"
+help = "Lists announcements from the sysop."
+
+[[command]]
+key = "C"
+label = "Chat"
+desc = "Talk to other callers"
+action = "chat"
+help = "Page the sysop or start a conversation with someone on another node."
+
+[[command]]
+key = "D"
+label = "Doors"
+desc = "Games and programs"
+action = "doors"
+help = "Runs online games and other external programs."
+
+[[command]]
+key = "E"
+label = "Edit"
+desc = "Change a message"
+action = "messages.edit"
+help = "Edit a public message you posted."
+
+[[command]]
+key = "F"
+label = "Files"
+desc = "File libraries"
+action = "files"
+help = "Browse, search, download and upload files."
+
+[[command]]
+key = "G"
+label = "Goodbye"
+desc = "Log off"
+action = "logoff"
+help = "Ends your call. You can leave a short note for the next caller."
+
+[[command]]
+key = "I"
+label = "Info"
+desc = "About this board"
+action = "info"
+help = "Shows information about this board and its rules."
+
+[[command]]
+key = "J"
+label = "Jump"
+desc = "Change message area"
+action = "messages.jump"
+help = "Switches to a different message area."
+
+[[command]]
+key = "K"
+label = "Kill"
+desc = "Remove a message"
+action = "messages.kill"
+help = "Deletes a message you posted."
+
+[[command]]
+key = "L"
+label = "List"
+desc = "List message areas"
+action = "messages.list"
+help = "Lists the message areas you can use."
+
+[[command]]
+key = "M"
+label = "Mail"
+desc = "Private mail"
+action = "mail"
+help = "Read and send private mail."
+
+[[command]]
+key = "N"
+label = "New"
+desc = "Scan for new messages"
+action = "messages.new"
+help = "Shows messages posted since your last visit."
+
+[[command]]
+key = "O"
+label = "Options"
+desc = "Your settings and stats"
+action = "options"
+help = "Change your settings, password and terminal options."
+
+[[command]]
+key = "P"
+label = "Post"
+desc = "Write a public message"
+action = "messages.post"
+help = "Writes a new message in the current area."
+
+[[command]]
+key = "Q"
+label = "Quotes"
+desc = "Callers' parting notes"
+action = "quotes"
+help = "Shows the notes recent callers left when they logged off."
+
+[[command]]
+key = "R"
+label = "Read"
+desc = "Read public messages"
+action = "messages.read"
+help = "Reads messages in the current area."
+
+[[command]]
+key = "S"
+label = "Scan"
+desc = "List message subjects"
+action = "messages.scan"
+help = "Lists message subjects without reading them."
+
+[[command]]
+key = "T"
+label = "Time"
+desc = "Time used and left"
+action = "time"
+help = "Shows how long you've been on and how much time is left."
+
+[[command]]
+key = "U"
+label = "User"
+desc = "Look up callers"
+action = "users"
+help = "Lists callers and recent calls."
+
+[[command]]
+key = "V"
+label = "Version"
+desc = "Software version"
+action = "version"
+help = "Shows which version of Lantern this board runs."
+
+[[command]]
+key = "W"
+label = "Who"
+desc = "Who's online now"
+action = "who"
+help = "Lists the callers on every node."
+
+[[command]]
+key = "1"
+label = "1-Member"
+desc = "Area membership"
+action = "messages.membership"
+help = "Join or leave message areas for new-message scans."
+
+[[command]]
+key = "2"
+label = "2-Sysop"
+desc = "Sysop commands"
+action = "sysop"
+access = 255
+help = "Board maintenance commands for the sysop."

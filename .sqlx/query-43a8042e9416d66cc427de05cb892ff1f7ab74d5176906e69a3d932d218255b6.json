@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT user_name, quote FROM call_log WHERE id != ? ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "user_name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "call_log",
+            "name": "user_name"
+          }
+        }
+      },
+      {
+        "name": "quote",
+        "ordinal": 1,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "call_log",
+            "name": "quote"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "43a8042e9416d66cc427de05cb892ff1f7ab74d5176906e69a3d932d218255b6"
+}

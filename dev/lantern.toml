@@ -1,0 +1,21 @@
+# Development config: data under ./dev/data, assets from the repo.
+# cargo run -p lantern-server -- --config ./dev/lantern.toml
+
+[bbs]
+name = "Lantern Dev BBS"
+
+[telnet]
+listen = "127.0.0.1:2323"
+
+[ssh]
+listen = "127.0.0.1:2222"
+
+[nodes]
+max = 4
+
+[paths]
+data_dir = "./dev/data"
+assets_dir = "./assets"
+
+[limits]
+idle_timeout_secs = 300

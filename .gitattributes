@@ -1,0 +1,2 @@
+# ANSI art is raw CP437 bytes with CR/LF and escape codes: never convert or diff as text.
+*.ans binary

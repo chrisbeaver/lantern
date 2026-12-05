@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO call_log (user_id, user_name, node, transport, login_at) VALUES (?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": []
+  },
+  "hash": "23a1bae0e8b770d62007dc694d3127a5990dab8ea183b36d7de9ab42feb3aa95"
+}

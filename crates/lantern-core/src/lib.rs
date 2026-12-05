@@ -1,0 +1,13 @@
+//! Domain types shared across Lantern crates.
+//!
+//! Nothing here performs I/O. Persistence lives in `lantern-store`, terminal handling in
+//! `lantern-term`, and session flow in `lantern-server`.
+
+pub mod node;
+pub mod user;
+
+pub use node::{NodeActivity, NodeNumber, NodeSummary};
+pub use user::{
+    normalize_user_name, validate_user_name, AccessLevel, AnsiCompat, HelpLevel, NameError,
+    NewUser, User, UserId, MAX_NAME_LEN, RESERVED_NAMES,
+};

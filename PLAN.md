@@ -5,6 +5,10 @@ previous one's acceptance checks pass.
 
 ## Phase 0 — Capture the original
 
+**Status: done.** Classic DOSBox 0.74 replaced DOSBox-X. Remote dial-in stalls after the
+connect banner, so screens are captured from the sysop console with `tools/capture/local.py`
+(see `docs/open-questions.md`).
+
 Goal: a local, running copy of real Searchlight BBS and a complete reference set of captures,
 so every later phase builds against what Searchlight actually looked like.
 
@@ -64,42 +68,45 @@ Also capture the sysop's local console with `xdotool` + DOSBox-X's screenshot ke
 
 ### 0.4 Screens to capture (checklist)
 
+`[x]` captured, `[~]` partly captured with the reason in `docs/open-questions.md`.
+Capture-to-file map: `docs/reference/CHECKLIST.md`.
+
 Login and account
-- [ ] Connect banner / welcome screen
-- [ ] Login prompt, password prompt, bad password
-- [ ] New-user application, every prompt in order
-- [ ] Logon sequence after login (bulletins, new mail notice, last callers, etc.)
+- [x] Connect banner / welcome screen
+- [x] Login prompt, password prompt, bad password
+- [~] New-user application, every prompt in order — new-user menu only; registration hangs on the demo (open-questions)
+- [x] Logon sequence after login (bulletins, new mail notice, last callers, etc.)
 
 Main and navigation
-- [ ] Main menu (lightbar idle, each item highlighted, hotkey use)
-- [ ] Help screen for the main menu
-- [ ] Status line / time remaining display
-- [ ] "More" / pause prompts
-- [ ] Logoff confirmation and goodbye
+- [x] Main menu (lightbar idle, each item highlighted, hotkey use)
+- [x] Help screen for the main menu
+- [x] Status line / time remaining display
+- [x] "More" / pause prompts
+- [x] Logoff confirmation and goodbye
 
 Messages
-- [ ] Subboard list / selection
-- [ ] Message index / thread list
-- [ ] Reading a message (header layout, body, end-of-message prompt)
-- [ ] New-message scan
-- [ ] Full-screen editor: empty, with text, quoting, help, save/abort prompts
-- [ ] Private mail: inbox, send
+- [x] Subboard list / selection
+- [x] Message index / thread list
+- [x] Reading a message (header layout, body, end-of-message prompt)
+- [x] New-message scan
+- [x] Full-screen editor: empty, with text, quoting, help, save/abort prompts
+- [x] Private mail: inbox, send
 
 Files
-- [ ] File area list
-- [ ] File listing (with descriptions, tagging)
-- [ ] File search
-- [ ] Download/upload prompts and protocol selection
-- [ ] Archive (ZIP) contents viewer
+- [x] File area list
+- [x] File listing (with descriptions, tagging)
+- [x] File search
+- [~] Download/upload prompts and protocol selection — remote transfer start not observable (console shows a local dialog)
+- [x] Archive (ZIP) contents viewer
 
 Multi-node and misc
-- [ ] Who's online
-- [ ] Page sysop / page another node, incoming page notice
-- [ ] Node-to-node chat
-- [ ] User list / user profile display
-- [ ] Door menu and door launch/return
-- [ ] User settings (terminal, colors, editor choice, password change)
-- [ ] Sysop console screens (local)
+- [x] Who's online
+- [~] Page sysop / page another node, incoming page notice — sysop paging and notice captured; node-to-node needs two nodes
+- [~] Node-to-node chat — sysop↔caller split screen captured; node↔node needs two nodes
+- [x] User list / user profile display
+- [x] Door menu and door launch/return
+- [x] User settings (terminal, colors, editor choice, password change)
+- [x] Sysop console screens (local)
 
 ### 0.5 Write the reference notes
 
@@ -114,6 +121,10 @@ item has a capture or a logged reason why not; `captures/index.html` opens and s
 `behavior.md` and `palette.md` cover every captured screen.
 
 ## Phase 1 — Answer the call
+
+**Status: done.** All acceptance points are covered by integration tests in
+`crates/lantern-server/tests/` (telnet and SSH); side-by-side pages are built with
+`tools/capture/compare.py`. The systemd unit stays in Phase 3.
 
 Goal: a caller can connect, sign up, log in, see a main menu, and log off.
 

@@ -1,0 +1,237 @@
+//! Helpers for running a real lantern-server and talking to it as a caller.
+
+#![allow(dead_code, clippy::unwrap_used, clippy::expect_used)] // shared test helpers may panic
+
+use std::net::TcpListener as StdListener;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+
+pub fn free_port() -> u16 {
+    StdListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port()
+}
+
+pub struct Server {
+    pub child: Child,
+    pub telnet: u16,
+    pub ssh: u16,
+    pub dir: tempfile::TempDir,
+}
+
+impl Server {
+    /// Start a server with a fresh data directory. `extra` is appended to the config.
+    pub fn start(extra: &str) -> Server {
+        let dir = tempfile::tempdir().unwrap();
+        let telnet = free_port();
+        let ssh = free_port();
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let config = format!(
+            "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n\n\
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\n\n{extra}",
+            dir.path().display(),
+            assets.display()
+        );
+        let cfg_path = dir.path().join("lantern.toml");
+        std::fs::write(&cfg_path, config).unwrap();
+        let child = Command::new(env!("CARGO_BIN_EXE_lantern-server"))
+            .arg("--config")
+            .arg(&cfg_path)
+            .env("RUST_LOG", "warn")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let server = Server {
+            child,
+            telnet,
+            ssh,
+            dir,
+        };
+        server.wait_listening();
+        server
+    }
+
+    pub fn config_path(&self) -> PathBuf {
+        self.dir.path().join("lantern.toml")
+    }
+
+    fn wait_listening(&self) {
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while Instant::now() < deadline {
+            if std::net::TcpStream::connect(("127.0.0.1", self.telnet)).is_ok() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        panic!("server didn't start listening");
+    }
+
+    /// Create an account with the CLI (as a sysop would).
+    pub fn adduser(&self, name: &str, password: &str, sysop: bool) {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_lantern-server"));
+        cmd.arg("--config")
+            .arg(self.config_path())
+            .arg("adduser")
+            .arg(name);
+        if sysop {
+            cmd.arg("--sysop");
+        }
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        {
+            use std::io::Write;
+            let mut stdin = child.stdin.take().unwrap();
+            writeln!(stdin, "{password}").unwrap();
+        }
+        assert!(child.wait().unwrap().success(), "adduser failed");
+    }
+
+    pub fn sigterm(&self) {
+        let _ = Command::new("kill")
+            .arg("-TERM")
+            .arg(self.child.id().to_string())
+            .status();
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+/// A caller on a raw TCP connection that answers the server's ANSI probe like a real
+/// terminal and strips telnet negotiation from what it sees.
+pub struct Caller {
+    stream: TcpStream,
+    /// Everything received so far (telnet commands removed).
+    pub seen: Vec<u8>,
+    /// Where the next `expect` starts looking, in the ANSI-stripped text.
+    cursor: usize,
+    pub closed: bool,
+    probes_answered: usize,
+}
+
+impl Caller {
+    pub async fn connect(port: u16) -> Caller {
+        let stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        Caller {
+            stream,
+            seen: Vec::new(),
+            cursor: 0,
+            closed: false,
+            probes_answered: 0,
+        }
+    }
+
+    async fn pump(&mut self, until: Instant) {
+        let mut buf = [0u8; 4096];
+        let left = until.saturating_duration_since(Instant::now());
+        match tokio::time::timeout(left, self.stream.read(&mut buf)).await {
+            Ok(Ok(0)) | Ok(Err(_)) => self.closed = true,
+            Ok(Ok(n)) => {
+                let mut i = 0;
+                while i < n {
+                    if buf[i] == 255 && i + 2 < n && (251..=254).contains(&buf[i + 1]) {
+                        i += 3; // ignore negotiation; the server copes with raw clients
+                        continue;
+                    }
+                    self.seen.push(buf[i]);
+                    i += 1;
+                }
+                // Answer each cursor-position probe once, like a real ANSI terminal.
+                while self.probes_answered < count(&self.seen, b"\x1b[6n") {
+                    self.stream.write_all(b"\x1b[24;80R").await.unwrap();
+                    self.probes_answered += 1;
+                }
+            }
+            Err(_) => {}
+        }
+    }
+
+    /// Wait for `text` to appear after the previous match. Panics with what was seen.
+    pub async fn expect(&mut self, text: &str) {
+        self.expect_within(text, Duration::from_secs(10)).await;
+    }
+
+    pub async fn expect_within(&mut self, text: &str, wait: Duration) {
+        let needle = text.as_bytes();
+        let deadline = Instant::now() + wait;
+        loop {
+            // Match against visible text: colour codes can sit inside a phrase.
+            let plain = strip_ansi(&self.seen);
+            let from = self.cursor.min(plain.len());
+            if let Some(pos) = find(&plain[from..], needle) {
+                self.cursor = from + pos + needle.len();
+                return;
+            }
+            if self.closed || Instant::now() >= deadline {
+                panic!(
+                    "expected {text:?}; got (after last match):\n{}",
+                    String::from_utf8_lossy(&plain[from..])
+                );
+            }
+            self.pump(deadline).await;
+        }
+    }
+
+    pub async fn send(&mut self, s: &str) {
+        self.stream.write_all(s.as_bytes()).await.unwrap();
+    }
+
+    /// Wait until the server hangs up.
+    pub async fn expect_closed(&mut self, wait: Duration) {
+        let deadline = Instant::now() + wait;
+        while !self.closed {
+            if Instant::now() >= deadline {
+                panic!("server didn't hang up");
+            }
+            self.pump(deadline).await;
+        }
+    }
+
+    /// Text seen so far with escape sequences removed.
+    pub fn text(&self) -> String {
+        String::from_utf8_lossy(&strip_ansi(&self.seen)).into_owned()
+    }
+}
+
+fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    hay.windows(needle.len()).position(|w| w == needle)
+}
+
+fn count(hay: &[u8], needle: &[u8]) -> usize {
+    hay.windows(needle.len()).filter(|w| *w == needle).count()
+}
+
+pub fn strip_ansi(b: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == 0x1b && i + 1 < b.len() && b[i + 1] == b'[' {
+            i += 2;
+            while i < b.len() && !(0x40..=0x7e).contains(&b[i]) {
+                i += 1;
+            }
+            i += 1;
+        } else {
+            if b[i] != 0 {
+                out.push(b[i]);
+            }
+            i += 1;
+        }
+    }
+    out
+}

@@ -1,0 +1,345 @@
+//! Server configuration (`/etc/lantern/lantern.toml`). Every path comes from here.
+
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    pub bbs: BbsConfig,
+    #[serde(default)]
+    pub telnet: TelnetConfig,
+    #[serde(default)]
+    pub ssh: SshConfig,
+    #[serde(default)]
+    pub nodes: NodesConfig,
+    #[serde(default)]
+    pub paths: PathsConfig,
+    #[serde(default)]
+    pub limits: LimitsConfig,
+    #[serde(default)]
+    pub new_users: NewUsersConfig,
+    #[serde(default)]
+    pub guest: GuestConfig,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BbsConfig {
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TelnetConfig {
+    #[serde(default = "yes")]
+    pub enabled: bool,
+    #[serde(default = "default_telnet_listen")]
+    pub listen: SocketAddr,
+}
+
+impl Default for TelnetConfig {
+    fn default() -> TelnetConfig {
+        TelnetConfig {
+            enabled: true,
+            listen: default_telnet_listen(),
+        }
+    }
+}
+
+fn default_telnet_listen() -> SocketAddr {
+    SocketAddr::from(([0, 0, 0, 0], 2323))
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SshConfig {
+    #[serde(default = "yes")]
+    pub enabled: bool,
+    #[serde(default = "default_ssh_listen")]
+    pub listen: SocketAddr,
+    /// Host key file; relative paths are under `paths.data_dir`. Generated if missing.
+    #[serde(default = "default_host_key")]
+    pub host_key: PathBuf,
+    /// SSH user names that are let in without a password and get the BBS login prompt
+    /// (for callers without an account yet). Compared case-insensitively.
+    #[serde(default = "default_anonymous")]
+    pub anonymous_users: Vec<String>,
+}
+
+impl Default for SshConfig {
+    fn default() -> SshConfig {
+        SshConfig {
+            enabled: true,
+            listen: default_ssh_listen(),
+            host_key: default_host_key(),
+            anonymous_users: default_anonymous(),
+        }
+    }
+}
+
+fn default_ssh_listen() -> SocketAddr {
+    SocketAddr::from(([0, 0, 0, 0], 2222))
+}
+
+fn default_host_key() -> PathBuf {
+    PathBuf::from("ssh_host_ed25519_key")
+}
+
+fn default_anonymous() -> Vec<String> {
+    vec!["new".into(), "bbs".into(), "guest".into()]
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NodesConfig {
+    #[serde(default = "default_max_nodes")]
+    pub max: u16,
+}
+
+impl Default for NodesConfig {
+    fn default() -> NodesConfig {
+        NodesConfig {
+            max: default_max_nodes(),
+        }
+    }
+}
+
+fn default_max_nodes() -> u16 {
+    4
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PathsConfig {
+    #[serde(default = "default_data_dir")]
+    pub data_dir: PathBuf,
+    #[serde(default = "default_assets_dir")]
+    pub assets_dir: PathBuf,
+    /// Optional strings file overriding entries of `assets/strings.toml`.
+    #[serde(default)]
+    pub strings: Option<PathBuf>,
+}
+
+impl Default for PathsConfig {
+    fn default() -> PathsConfig {
+        PathsConfig {
+            data_dir: default_data_dir(),
+            assets_dir: default_assets_dir(),
+            strings: None,
+        }
+    }
+}
+
+fn default_data_dir() -> PathBuf {
+    PathBuf::from("/var/lib/lantern")
+}
+
+fn default_assets_dir() -> PathBuf {
+    PathBuf::from("/usr/share/lantern")
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LimitsConfig {
+    /// Disconnect a caller after this long without input.
+    #[serde(default = "default_idle")]
+    pub idle_timeout_secs: u64,
+    /// Wrong passwords allowed before hanging up.
+    #[serde(default = "default_attempts")]
+    pub login_attempts: u32,
+    /// Time allowed at the login prompt before a caller is logged in.
+    #[serde(default = "default_login_limit")]
+    pub login_time_limit_secs: u64,
+    /// How long to wait for callers to be told about a shutdown.
+    #[serde(default = "default_shutdown_grace")]
+    pub shutdown_grace_secs: u64,
+}
+
+impl Default for LimitsConfig {
+    fn default() -> LimitsConfig {
+        LimitsConfig {
+            idle_timeout_secs: default_idle(),
+            login_attempts: default_attempts(),
+            login_time_limit_secs: default_login_limit(),
+            shutdown_grace_secs: default_shutdown_grace(),
+        }
+    }
+}
+
+fn default_idle() -> u64 {
+    300
+}
+
+fn default_attempts() -> u32 {
+    3
+}
+
+fn default_login_limit() -> u64 {
+    600
+}
+
+fn default_shutdown_grace() -> u64 {
+    5
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NewUsersConfig {
+    #[serde(default = "yes")]
+    pub allow: bool,
+    #[serde(default = "default_new_access")]
+    pub bbs_access: u8,
+    #[serde(default = "default_new_access")]
+    pub files_access: u8,
+    #[serde(default = "default_new_time")]
+    pub time_limit_minutes: u32,
+}
+
+impl Default for NewUsersConfig {
+    fn default() -> NewUsersConfig {
+        NewUsersConfig {
+            allow: true,
+            bbs_access: default_new_access(),
+            files_access: default_new_access(),
+            time_limit_minutes: default_new_time(),
+        }
+    }
+}
+
+fn default_new_access() -> u8 {
+    10
+}
+
+fn default_new_time() -> u32 {
+    60
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GuestConfig {
+    #[serde(default = "yes")]
+    pub enabled: bool,
+    #[serde(default = "default_guest_name")]
+    pub name: String,
+    #[serde(default = "default_guest_time")]
+    pub time_limit_minutes: u32,
+}
+
+impl Default for GuestConfig {
+    fn default() -> GuestConfig {
+        GuestConfig {
+            enabled: true,
+            name: default_guest_name(),
+            time_limit_minutes: default_guest_time(),
+        }
+    }
+}
+
+fn default_guest_name() -> String {
+    "GUEST".into()
+}
+
+fn default_guest_time() -> u32 {
+    30
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum ConfigError {
+    #[error("can't read {path}: {source}")]
+    Read {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    #[error("invalid config {path}: {source}")]
+    Parse {
+        path: PathBuf,
+        source: Box<toml::de::Error>,
+    },
+    #[error("invalid config: {0}")]
+    Invalid(String),
+}
+
+impl Config {
+    pub fn load(path: &Path) -> Result<Config, ConfigError> {
+        let text = std::fs::read_to_string(path).map_err(|source| ConfigError::Read {
+            path: path.to_owned(),
+            source,
+        })?;
+        Config::parse(&text).map_err(|e| match e {
+            ConfigError::Parse { source, .. } => ConfigError::Parse {
+                path: path.to_owned(),
+                source,
+            },
+            other => other,
+        })
+    }
+
+    pub fn parse(text: &str) -> Result<Config, ConfigError> {
+        let cfg: Config = toml::from_str(text).map_err(|e| ConfigError::Parse {
+            path: PathBuf::new(),
+            source: Box::new(e),
+        })?;
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    fn validate(&self) -> Result<(), ConfigError> {
+        if self.nodes.max == 0 {
+            return Err(ConfigError::Invalid("nodes.max must be at least 1".into()));
+        }
+        if self.bbs.name.trim().is_empty() {
+            return Err(ConfigError::Invalid("bbs.name must not be empty".into()));
+        }
+        if !self.telnet.enabled && !self.ssh.enabled {
+            return Err(ConfigError::Invalid("enable telnet, ssh or both".into()));
+        }
+        Ok(())
+    }
+
+    pub fn database_path(&self) -> PathBuf {
+        self.paths.data_dir.join("lantern.db")
+    }
+
+    pub fn host_key_path(&self) -> PathBuf {
+        if self.ssh.host_key.is_absolute() {
+            self.ssh.host_key.clone()
+        } else {
+            self.paths.data_dir.join(&self.ssh.host_key)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn minimal_config_gets_defaults() {
+        let c = Config::parse("[bbs]\nname = \"Test BBS\"\n").unwrap();
+        assert_eq!(c.telnet.listen.port(), 2323);
+        assert_eq!(c.ssh.listen.port(), 2222);
+        assert_eq!(c.nodes.max, 4);
+        assert_eq!(c.paths.data_dir, PathBuf::from("/var/lib/lantern"));
+        assert_eq!(
+            c.host_key_path(),
+            PathBuf::from("/var/lib/lantern/ssh_host_ed25519_key")
+        );
+    }
+
+    #[test]
+    fn bad_configs_are_rejected() {
+        assert!(Config::parse("[bbs]\nname = \"x\"\n[nodes]\nmax = 0\n").is_err());
+        assert!(Config::parse("[bbs]\nname = \"x\"\nbogus = 1\n").is_err());
+        assert!(Config::parse(
+            "[bbs]\nname = \"x\"\n[telnet]\nenabled=false\n[ssh]\nenabled=false\n"
+        )
+        .is_err());
+    }
+}

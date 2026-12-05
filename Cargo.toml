@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+lantern-core = { path = "crates/lantern-core" }
+lantern-telnet = { path = "crates/lantern-telnet" }
+lantern-term = { path = "crates/lantern-term" }
+lantern-store = { path = "crates/lantern-store" }
+
+anyhow = "1"
+argon2 = "0.6"
+clap = { version = "4.6", features = ["derive"] }
+rand = "0.10"
+russh = "0.66"
+serde = { version = "1", features = ["derive"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "chrono"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1.54", features = ["full"] }
+toml = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

@@ -1,0 +1,15 @@
+[package]
+name = "lantern-telnet"
+description = "Telnet option negotiation and IAC handling for Lantern BBS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lantern-term.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

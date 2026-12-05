@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE call_log SET logout_at = ?, quote = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "391a2d2a38195024cffad0382fc0afd8765a9d6cf9dc67076bcdcf4fb8f464f0"
+}

@@ -27,6 +27,10 @@ Script syntax (one file per call flow, see scripts/*.keys):
 
 Every segment is rendered to OUT/name.png with `ansilove -c 80` and listed in OUT/index.html.
 The full byte stream of each run is also kept as OUT/_session-<script>.ans.
+
+With --screen, each MARK instead saves the whole 80x24 screen as it looks at that moment
+(the session so far, replayed through tools/capture/vt.py) — the same form as the
+reference captures, so the two can be compared side by side.
 """
 from __future__ import annotations
 
@@ -196,6 +200,7 @@ def connect(args: argparse.Namespace) -> Conn:
 def run_script(conn: Conn, steps: list[tuple[str, str]], args: argparse.Namespace,
                log) -> tuple[list[tuple[str, bytes]], bytes]:
     segments: list[tuple[str, bytearray]] = []
+    snapshots: list[tuple[str, bytes]] = []
     session = bytearray()
     closed = False
 
@@ -222,9 +227,10 @@ def run_script(conn: Conn, steps: list[tuple[str, str]], args: argparse.Namespac
                         conn.send(b"\x1b[24;80R")
 
     for op, arg in steps:
-        if closed:
-            log(f"  connection closed before step {op} {arg!r}")
-            break
+        if closed and op != "mark":
+            # The final screen after a hang-up is still worth a MARK; nothing else is.
+            log(f"  connection closed; skipping {op} {arg!r}")
+            continue
         if op == "send":
             for ch in arg.encode("cp437", errors="replace"):
                 conn.send(bytes([ch]))
@@ -261,8 +267,22 @@ def run_script(conn: Conn, steps: list[tuple[str, str]], args: argparse.Namespac
         elif op == "mark":
             pump(args.settle)
             segments.append((arg, bytearray()))
+            if args.screen:
+                snapshots.append((arg, bytes(session)))
     pump(args.settle)
+    if args.screen:
+        return [(n, screen_ans(data, args.utf8)) for n, data in snapshots], bytes(session)
     return [(n, bytes(b)) for n, b in segments], bytes(session)
+
+
+def screen_ans(data: bytes, utf8: bool) -> bytes:
+    """The screen after `data`, as an .ans file (24 rows)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import screen as screen_mod
+    import vt
+    s = vt.Screen(utf8=utf8)
+    s.feed(data)
+    return screen_mod.to_ans(s.grid25(), 24)
 
 
 def render(ans: Path) -> Path | None:
@@ -309,6 +329,9 @@ def main() -> int:
     ap.add_argument("--no-answer-cpr", dest="answer_cpr", action="store_false",
                     help="don't reply to ESC[6n cursor-position queries")
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--screen", action="store_true",
+                    help="save the full screen at each MARK instead of the bytes since it")
+    ap.add_argument("--utf8", action="store_true", help="the server sends UTF-8 (for --screen)")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)

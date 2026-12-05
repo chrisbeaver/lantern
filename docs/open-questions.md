@@ -64,3 +64,16 @@ number. Captured so far: paging the sysop and the sysop↔caller split-screen ch
 ### Door launch / return (resolved locally)
 Captured with our own TESTDOOR.COM added via CONFIG → Menu Editor. A .BAT door does not work
 under DOSBox 0.74: its built-in shell starts interactively instead of running the batch.
+
+## Phase 1
+
+### What a remote caller saw between connect and the welcome screen
+Only the console side was observable. The language file has "ANSI Auto-Detected. (Press D
+to disable ANSI or Enter for RIP)." and "Do you have a Color Screen (Yes/No/Disable)?",
+so a detected caller was probably asked about colour. Lantern detects with `ESC[6n` and
+goes straight to colour; revisit if a remote session can be captured.
+
+### The new-user application form
+Not observed (registration hangs on the demo). Lantern uses the options-editor form style
+for it. Field order follows the language file: name, location, system type, phone,
+password, password again, terminal type.

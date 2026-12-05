@@ -1,0 +1,30 @@
+# Lantern counterpart of scripts/searchlight/01-login.keys (same marks, same order where
+# both systems have the screen). Expects the dev sysop account SYSOP / devpass1.
+<EXPECT to sign up>
+<MARK welcome-login>
+SYSOP<ENTER><EXPECT Password:>
+<MARK login-password>
+WRONG<ENTER><EXPECT isn't right>
+<MARK login-bad-password>
+SYSOP<ENTER><EXPECT Password:>devpass1<ENTER><EXPECT to go on>
+<MARK logon-welcome>
+<ENTER><EXPECT Command:>
+<MARK main-prompt>
+h<WAIT 400>
+<MARK main-lightbar-hotkey>
+<ENTER><EXPECT Main Menu>
+<MARK main-menu>
+<RIGHT><WAIT 400>
+<MARK main-lightbar-next>
+<DOWN><DOWN><WAIT 400>
+<MARK main-lightbar-down>
+?<EXPECT <help>>
+<MARK main-item-help>
+t<ENTER><EXPECT Today>
+<MARK time-info>
+g<ENTER><EXPECT Log off now>
+<MARK logoff-confirm>
+y<EXPECT next caller>
+<MARK logoff-quote>
+<ENTER><EXPECT Call again>
+<MARK goodbye>

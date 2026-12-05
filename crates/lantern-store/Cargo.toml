@@ -1,0 +1,20 @@
+[package]
+name = "lantern-store"
+description = "SQLite persistence for Lantern BBS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+argon2.workspace = true
+chrono.workspace = true
+lantern-core.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+
+[lints]
+workspace = true

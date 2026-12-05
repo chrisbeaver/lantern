@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE users SET bbs_access = ?, files_access = ?, time_limit_minutes = ? WHERE id = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "1af057a5c12eba166bc8e626a32ed2f55a19bbab93969506aabb32419b13348c"
+}

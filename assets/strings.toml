@@ -1,0 +1,153 @@
+# Lantern BBS strings table.
+#
+# Every user-visible string lives here so the sysop can reword the board. Override any
+# entry by pointing `paths.strings` in lantern.toml at a file with the same keys.
+#
+# Colour markup: {normal} {inverse} {command} {highlight} {heading} {input} {special}
+# {error} {alternate} {prompt} {area}. Literal braces: {{ and }}.
+# Placeholders like {name} are filled in by the server (listed beside each entry).
+
+[common]
+yes = "Yes"
+no = "No"
+press_enter = "Press [{alternate}ENTER{normal}] to go on:"
+not_available = "{error}That part of the board isn't open yet."
+input_marker = ">"
+
+[connect]
+# {bbs} {version} {node}
+banner = "{heading}{bbs}{normal}  -  Lantern BBS {version}  -  node {node}"
+all_busy = "Every line is busy right now. Please try again in a few minutes."
+# Shown when the terminal didn't answer the ANSI check.
+graphics_prompt = "Couldn't detect ANSI. [C] colour ANSI, or [N] plain text? "
+
+[login]
+name_prompt = "Your name, or {command}NEW{normal} to sign up:"
+password_prompt = "Password: "
+bad_password = "That password isn't right."
+too_many_tries = "Too many tries. Goodbye for now."
+# {name}
+not_on_file = "No account named {name}. Sign up as a new caller? "
+# {reason}
+bad_name = "{error}That name can't be used ({reason})."
+reason_empty = "it's blank"
+reason_too_long = "it's too long"
+reason_characters = "use letters, digits, spaces and . - ' only"
+reason_reserved = "it's reserved"
+guest_by_name = "{error}Use NEW and choose the guest option to look around."
+
+[newuser]
+# {bbs}
+title = "{heading}{bbs} - New Callers"
+choose = "Choose one:"
+register = " [{command}R{normal}] ..... Register an account"
+guest = " [{command}G{normal}] ..... Look around as a guest"
+chat = " [{command}C{normal}] ..... Page the sysop"
+reenter = " [{command}E{normal}] ..... Enter a different name"
+disconnect = " [{command}D{normal}] ..... Hang up"
+prompt = "Your choice --> "
+closed = "{error}This board isn't taking new accounts right now."
+guest_closed = "{error}Guest access is turned off."
+chat_unavailable = "{error}The sysop can't be paged right now."
+
+[register]
+title = "{heading}Create Your Account"
+intro = "Fill in each line. Other callers never see your phone number or password."
+field_name = "Your name"
+field_location = "Calling from (city, state)"
+field_system = "Computer you're using"
+field_phone = "Phone number"
+field_password = "Password"
+field_password2 = "Password again"
+field_terminal = "Terminal"
+terminal_full = "Full ANSI"
+terminal_generic = "Basic ANSI"
+terminal_none = "No ANSI"
+hidden = "(hidden)"
+help_bar = "  ESC when finished    Up/Down: next field    Space: change choice  "
+password_empty = "{error}Please choose a password."
+password_mismatch = "{error}The two passwords don't match."
+password_short = "{error}Passwords need at least 4 characters."
+name_taken = "{error}Someone already uses that name."
+retry = "Go back and fix it? "
+created = "{special}Your account is ready. Welcome aboard!"
+
+[logon]
+# {bbs} {name} {date}
+welcome = "{heading}{bbs} is glad to see you, {name}  -  {date}"
+# {date}
+last_call = " {alternate}Your last visit was {date}"
+first_call = " {alternate}This is your first visit. Make yourself at home."
+# {number} {count}
+caller_number = " {alternate}Caller number {command}{number}{alternate} overall, your visit number {command}{count}"
+signing_in = "{heading}Signing you in..."
+# {name}
+last_caller = "{heading}Last caller: {name}."
+# {name}
+last_caller_quote = "{heading}Last caller: {name}, who left this note:"
+# {quote}
+quote_line = "{normal}  \"{quote}\""
+# {minutes}
+time_left = "{normal}You have {command}{minutes}{normal} minutes for this call."
+
+[menu]
+# {area_name} (note: {area} by itself is the colour role)
+prompt = "{command}[{area}{area_name}{command}] {normal}Command: "
+help_tag = "  {prompt}<help>"
+footer = "[ F1 or ? for help on a command ]"
+
+[time]
+title = "Time Check"
+now = "Clock         : {time}"
+logged_on = "Signed in at  : {time}"
+# {minutes}
+elapsed = "Time used     : {command}{minutes} {normal}minutes"
+left = "Time left     : {command}{minutes} {normal}minutes"
+date = "Today         : {date}"
+
+[who]
+title = "Who's On"
+# {count}
+active = "{normal}Nodes in use: {alternate}{count}"
+# {node} {name} {activity}
+line = "{normal}Node {highlight}{node}{normal}: {heading}{name}{normal}  -  {activity}"
+# {node}
+waiting = "{normal}Node {highlight}{node}{normal}: waiting for a caller"
+no_name = "(signing in)"
+
+[activity]
+logging_in = "Signing in"
+main_menu = "At the main menu"
+logging_off = "Signing off"
+
+[version]
+# {version}
+line1 = "{heading}Lantern BBS {version}"
+line2 = "{normal}Free software for running a dial-up style bulletin board on Linux."
+
+[goodbye]
+title = "Log Off"
+confirm = "{prompt}Log off now?"
+quote_prompt = "Leave a line for the next caller (or just press ENTER):"
+# {date}
+logged_off = "Signed off {date}"
+# {minutes}
+elapsed = "{alternate}Time online: {command}{minutes} {alternate}minutes"
+# {bbs}
+thanks = "{special}Thanks for visiting {bbs}. Call again soon!"
+
+[session]
+# {minutes}
+idle = "{error}No keys for {minutes} minutes, so we're hanging up. Call back any time."
+time_up = "{error}That's all the time you have for this call. Goodbye!"
+login_time_up = "{error}Took too long to sign in. Goodbye."
+shutdown = "{error}The board is shutting down. Please call back later."
+
+[format]
+# chrono strftime formats
+datetime = "%a, %m-%d-%Y, %-I:%M %P"
+date = "%a %m-%d-%Y"
+time = "%l:%M %P"
+
+[error]
+internal = "{error}Something went wrong on our end. Please call back later."
