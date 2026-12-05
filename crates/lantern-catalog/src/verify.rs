@@ -82,6 +82,8 @@ pub async fn verify(
         ansi: true,
         width: 80,
         height: 24,
+        // The check plays a classic CP437 ANSI terminal.
+        utf8: false,
     };
     let limits = bridge::Limits {
         wall: Duration::from_secs(600),
