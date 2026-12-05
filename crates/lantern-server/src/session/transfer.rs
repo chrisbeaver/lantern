@@ -117,6 +117,7 @@ fn begin_transfer(
         wall: c.time_left().max(Duration::from_secs(60)),
         idle: Duration::from_secs(c.app.config.transfers.idle_timeout_secs),
         max_input: None,
+        output_map: None,
     };
     (limits, c.interrupted())
 }

@@ -17,6 +17,7 @@ fn limits() -> Limits {
         wall: Duration::from_secs(30),
         idle: Duration::from_secs(10),
         max_input: None,
+        output_map: None,
     }
 }
 
@@ -323,4 +324,31 @@ async fn serial_hangup_kills_the_emulator() {
     );
     assert_eq!(r.unwrap().end, End::Disconnected);
     assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[tokio::test]
+async fn output_map_rewrites_child_output() {
+    fn upper(b: &[u8]) -> Vec<u8> {
+        b.to_ascii_uppercase()
+    }
+    let mut cmd = tokio::process::Command::new("printf");
+    cmd.arg("door \\304 text");
+    let (bbs, remote) = tokio::io::duplex(1024);
+    let (mut br, mut bw) = tokio::io::split(bbs);
+    let (mut rr, _rw) = tokio::io::split(remote);
+    let l = Limits {
+        output_map: Some(upper),
+        ..limits()
+    };
+    let r = bridge::run(cmd, "printf", &mut br, &mut bw, &l, std::future::pending())
+        .await
+        .unwrap();
+    assert_eq!(r.end, End::Exited(Some(0)));
+    drop(bw);
+    let mut got = Vec::new();
+    use tokio::io::AsyncReadExt;
+    let mut buf = [0u8; 64];
+    let n = rr.read(&mut buf).await.unwrap();
+    got.extend_from_slice(&buf[..n]);
+    assert_eq!(got, b"DOOR \xc4 TEXT");
 }

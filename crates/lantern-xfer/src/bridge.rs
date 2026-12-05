@@ -23,6 +23,9 @@ const TERM_GRACE: Duration = Duration::from_secs(1);
 /// How long to keep forwarding output after the child exits (data still in the pipe).
 const DRAIN_TIME: Duration = Duration::from_secs(2);
 
+/// Rewrites a chunk of the child's output for the caller.
+pub type OutputMap = fn(&[u8]) -> Vec<u8>;
+
 /// Limits for one bridged run.
 #[derive(Debug, Clone)]
 pub struct Limits {
@@ -32,6 +35,9 @@ pub struct Limits {
     pub idle: Duration,
     /// End the run if the caller sends more than this many bytes.
     pub max_input: Option<u64>,
+    /// Rewrite the child's output before it reaches the caller (e.g. CP437 to UTF-8
+    /// for a door on a UTF-8 terminal). Must be stateless: it sees arbitrary chunks.
+    pub output_map: Option<OutputMap>,
 }
 
 /// Why a bridged run ended.
@@ -280,7 +286,7 @@ where
     let counters = Counters::new(start);
     let end = tokio::select! {
         e = pump_in(reader, link_w, &counters, limits.max_input) => e,
-        () = pump_out(link_r, writer, &counters, false) => End::Disconnected,
+        () = pump_out(link_r, writer, &counters, false, limits.output_map) => End::Disconnected,
         status = child.wait() => End::Exited(status.ok().and_then(|s: ExitStatus| s.code())),
         () = tokio::time::sleep_until(start + limits.wall) => End::TimedOut,
         () = counters.idle(limits.idle) => End::Idle,
@@ -290,8 +296,11 @@ where
     match end {
         End::Exited(_) => {
             // Forward whatever the child wrote just before exiting.
-            let _ =
-                tokio::time::timeout(DRAIN_TIME, pump_out(link_r, writer, &counters, true)).await;
+            let _ = tokio::time::timeout(
+                DRAIN_TIME,
+                pump_out(link_r, writer, &counters, true, limits.output_map),
+            )
+            .await;
             // Anything the child left running in its group goes too.
             guard.signal(Signal::SIGKILL);
         }
@@ -389,8 +398,13 @@ where
 /// Child → caller. Returns if the caller's side can't be written (hung up). At end of
 /// stdout it returns if `stop_at_eof`, otherwise it just stops forwarding and waits
 /// (the child's exit ends the run).
-async fn pump_out<L, W>(stdout: &mut L, writer: &mut W, counters: &Counters, stop_at_eof: bool)
-where
+async fn pump_out<L, W>(
+    stdout: &mut L,
+    writer: &mut W,
+    counters: &Counters,
+    stop_at_eof: bool,
+    map: Option<OutputMap>,
+) where
     L: AsyncRead + Unpin,
     W: AsyncWrite + Unpin + ?Sized,
 {
@@ -403,7 +417,15 @@ where
         };
         counters.touch();
         counters.bytes_out.fetch_add(n as u64, Ordering::Relaxed);
-        if writer.write_all(&buf[..n]).await.is_err() || writer.flush().await.is_err() {
+        let mapped;
+        let out = match map {
+            Some(f) => {
+                mapped = f(&buf[..n]);
+                &mapped[..]
+            }
+            None => &buf[..n],
+        };
+        if writer.write_all(out).await.is_err() || writer.flush().await.is_err() {
             return;
         }
     }

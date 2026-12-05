@@ -36,6 +36,7 @@ fn limits() -> Limits {
         wall: Duration::from_secs(30),
         idle: Duration::from_secs(10),
         max_input: None,
+        output_map: None,
     }
 }
 

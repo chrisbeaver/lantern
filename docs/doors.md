@@ -21,6 +21,7 @@ drop_files = ["door.sys"]          # any of "door.sys", "dorinfo", "chain.txt"
 max_minutes = 30                   # optional cap per visit
 multi_node = true                  # false: one node at a time ("in use on another node")
 pause_after = true                 # "Press any key" before returning to the menu
+charset = "cp437"                  # what the door writes: "cp437" (default) or "utf8"
 ```
 
 Placeholders in `command` and `node_file`: `{node}`, `{node_dir}`, `{drop_dir}` (where the
@@ -36,8 +37,9 @@ drop files are, as the door sees it), `{dropfile}` (path of the first drop file)
    `LANTERN_NODE_DIR`, `LANTERN_USER`, `LANTERN_SECONDS_LEFT`, `LANTERN_DROPFILE`.
 3. **Native doors** talk to the caller on stdin/stdout. There is no terminal (no PTY):
    the door gets the caller's keys as raw bytes (Enter is CR) and must send CRLF line
-   ends and ANSI itself. Output goes to the caller unchanged, so CP437 art reaches
-   CP437 terminals as-is.
+   ends and ANSI itself. CP437 terminals get the door's output unchanged; on UTF-8
+   terminals (e.g. a Linux `telnet` reporting xterm) a `cp437` door's characters are
+   translated to UTF-8 on the way out, escape sequences untouched.
 4. The door ends when it exits, when the caller's time runs out (or `max_minutes`),
    after the board's idle timeout with no input or output, or when the caller hangs up.
    Lantern then kills the door's whole process group (SIGTERM, then SIGKILL after a
@@ -165,5 +167,9 @@ allow one node, so it is the single-player door (`multi_node = false`). Install 
 self-extracting archives and BIGBANG, then TEDIT for node settings (drop file path and
 type, FOSSIL on port 1); launch with `TW2002 TWNODE=<n>`. Not yet installed.
 
-**Still to do:** two LORD nodes at once (DOS file locking on DOSEMU's host-filesystem
-drives); TradeWars installed and run; a run through Lantern itself with real DOSEMU.
+**Two nodes at once:** two LORD 4.06 callers (nodes 1 and 2, one DOSEMU each, both with
+the LORD directory as `H:`) played at the same time; each saw the other in the player
+list, with no sharing errors. DOSEMU's host-filesystem drives need no separate SHARE.
+
+**Still to do:** TradeWars installed and run; a run through Lantern itself with real
+DOSEMU.

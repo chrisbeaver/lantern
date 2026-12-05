@@ -85,6 +85,18 @@ pub struct DoorConfig {
     /// "Press any key" before returning to the doors menu.
     #[serde(default = "yes")]
     pub pause_after: bool,
+    /// What the door writes: "cp437" (DOS and classic BBS doors; translated for UTF-8
+    /// terminals) or "utf8" (passed through as is).
+    #[serde(default)]
+    pub charset: DoorCharset,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DoorCharset {
+    #[default]
+    Cp437,
+    Utf8,
 }
 
 fn yes() -> bool {

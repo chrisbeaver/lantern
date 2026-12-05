@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use chrono::Local;
 use lantern_core::{HelpLevel, NodeActivity};
-use lantern_doors::{DoorConfig, DoorKind, DropInfo, LaunchContext};
+use lantern_doors::{DoorCharset, DoorConfig, DoorKind, DropInfo, LaunchContext};
 use lantern_term::{Key, TermError};
 use lantern_xfer::{bridge, End, Limits};
 
@@ -220,6 +220,10 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
         wall: time_left.min(door_limit),
         idle: Duration::from_secs(c.app.config.limits.idle_timeout_secs),
         max_input: None,
+        // CP437 doors on UTF-8 terminals: translate box and block characters.
+        output_map: (door.charset == DoorCharset::Cp437
+            && info.charset == lantern_term::Charset::Utf8)
+            .then_some(lantern_term::cp437::stream_to_utf8 as lantern_xfer::bridge::OutputMap),
     };
 
     c.term.clear_screen();
