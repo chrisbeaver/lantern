@@ -44,7 +44,7 @@ Doors with a recipe (`assets/doors/recipes/`) install with no questions at all. 
 knows where to download the game (several mirrors, each file checked against a pinned
 SHA-256), how to unpack it, and which keys to press in its setup programs. For example,
 it creates LORD's data file with `LORDCFG`, and for Trade Wars 2002 it builds the universe
-with `BIGBANG` and defines every node in `TEDIT`.
+with `BIGBANG` and defines its node in `TEDIT`.
 
 ```bash
 lantern-server door browse --auto          # doors that install with no questions
@@ -318,7 +318,13 @@ COM1 as soon as DOSEMU creates it, before DOS has booted.
 **TradeWars 2002 v3.09** (`2002V309.ZIP`, the door build, not TWGS). Unregistered copies
 allow one node, so it is the single-player door (`multi_node = false`). Install runs
 self-extracting archives and BIGBANG, then TEDIT for node settings (drop file path and
-type, FOSSIL on port 1); launch with `TW2002 TWNODE=<n>`. Not yet installed.
+type, FOSSIL on port 1). Unregistered TEDIT refuses any node but 1 ("Only registered
+versions support more than one node"), so Lantern defines TW node 1 and always launches
+`TW2002 TWNODE=1`: the caller's drop file is on `G:` whatever Lantern node they're on.
+`door install tw2002` does all of this (see its recipe). Two quirks found while
+automating it: the BigBang menu reads a whole line (Z needs Enter), and in DOSEMU's
+terminal mode prompts must be matched on the rendered screen, since only changed
+characters are redrawn.
 
 **Through Lantern:** LORD 4.06 runs from the doors menu over telnet, in colour. On a
 UTF-8 terminal the CP437 art is translated. Its ANSI screens assume exactly 80 columns

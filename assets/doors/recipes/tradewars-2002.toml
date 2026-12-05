@@ -44,15 +44,17 @@ script = [
   { expect = "All Done!" },
 ]
 
-# One node definition per Lantern node. Single-key menu choices take no Enter: an extra
-# Enter is read as the node editor's default command (X, exit).
+# Define TW node 1. Unregistered copies refuse any other node ("Only registered versions
+# support more than one node"), but one is enough: whichever Lantern node the caller is
+# on, its drop file is on G:, and multi_node = false keeps it to one player at a time.
+# Single-key menu choices take no Enter: an extra Enter is read as the node editor's
+# default command (X, exit).
 [[build.step]]
 action = "dos"
 run = "TEDIT"
-per_node = true
 script = [
   { expect = "Editor (?=Help)", send = "O" },
-  { expect = "Node ID", send = "{node}\r" },
+  { expect = "Node ID", send = "1\r" },
   { expect = "Node editor", send = "B" },
   { expect = "Path:", send = "G:\\\r" },
   { expect = "Node editor", send = "C" },
@@ -68,7 +70,7 @@ name = "Trade Wars 2002"
 key = "T"
 description = "Trade, fight and colonize across the galaxy"
 kind = "dos"
-command = ["TW2002 TWNODE={node}"]
+command = ["TW2002 TWNODE=1"]
 drop_files = ["door.sys"]
 multi_node = false
 
