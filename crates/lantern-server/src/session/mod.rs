@@ -1,12 +1,14 @@
 //! One caller's session, from connect to hang-up.
 
 mod chat;
+mod doors;
 mod files;
 mod login;
 mod mail;
 mod main_menu;
 mod messages;
 mod register;
+mod transfer;
 mod ui;
 
 use std::sync::Arc;
@@ -58,6 +60,8 @@ pub struct Caller {
     pub file_area: Option<FileArea>,
     /// Files tagged for download this call.
     pub tagged: Vec<FileEntry>,
+    /// Transfer protocol picked this call (asked once, then reused).
+    pub protocol: Option<lantern_xfer::Protocol>,
     /// Pages and chat requests for this node.
     pub inbox: tokio::sync::mpsc::UnboundedReceiver<NodeEvent>,
     /// When the current call must end.
@@ -127,6 +131,12 @@ impl Caller {
             .unwrap_or(0)
     }
 
+    pub fn time_left(&self) -> Duration {
+        self.deadline
+            .borrow()
+            .saturating_duration_since(Instant::now())
+    }
+
     pub fn minutes_left(&self) -> u64 {
         self.deadline
             .borrow()
@@ -137,6 +147,32 @@ impl Caller {
 
     pub fn set_deadline(&self, from_now: Duration) {
         self.deadline.send_replace(Instant::now() + from_now);
+    }
+
+    /// Completes when the server interrupts this call (shutdown, kick, time up): the
+    /// cancel signal for work done in raw mode (transfers, doors).
+    pub fn interrupted(&self) -> impl std::future::Future<Output = ()> + Send + 'static {
+        let mut interrupts = self.term.interrupt_watch();
+        async move {
+            if interrupts.wait_for(|i| i.is_some()).await.is_err() {
+                std::future::pending::<()>().await;
+            }
+        }
+    }
+
+    /// The error that ends the call after raw-mode work stopped early because the
+    /// caller hung up or the server interrupted it; `None` if the call goes on.
+    pub fn raw_end_error(&self, end: lantern_xfer::End) -> Option<Flow> {
+        match end {
+            lantern_xfer::End::Disconnected => Some(Flow::Term(TermError::Disconnected)),
+            lantern_xfer::End::Cancelled => self
+                .term
+                .interrupt_watch()
+                .borrow()
+                .clone()
+                .map(|i| Flow::Term(TermError::Interrupted(i))),
+            _ => None,
+        }
     }
 
     pub fn set_activity(&self, activity: NodeActivity) {
@@ -234,6 +270,7 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
         area: None,
         file_area: None,
         tagged: Vec::new(),
+        protocol: None,
         inbox: channels.inbox,
         deadline: deadline_tx,
     };

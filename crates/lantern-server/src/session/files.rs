@@ -1,5 +1,5 @@
-//! File libraries: area list/jump, file listing with tagging, search. Transfers are
-//! stubbed until Phase 4.
+//! File libraries: area list/jump, file listing with tagging, search. Transfers are in
+//! `transfer.rs`.
 
 use lantern_core::{size_k, FileArea, FileEntry};
 
@@ -259,9 +259,4 @@ pub async fn jump(c: &mut Caller) -> FlowResult<()> {
             }
         }
     }
-}
-
-pub fn transfers_later(c: &mut Caller) {
-    let msg = c.s("files.transfers_later");
-    c.sayln(&msg);
 }

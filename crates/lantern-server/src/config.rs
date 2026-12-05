@@ -25,6 +25,10 @@ pub struct Config {
     pub guest: GuestConfig,
     #[serde(default)]
     pub messages: MessagesConfig,
+    #[serde(default)]
+    pub transfers: TransfersConfig,
+    #[serde(default)]
+    pub dos: DosConfig,
     /// Public message areas, in display order. Defaults to a single GENERAL area.
     #[serde(default = "default_message_areas", rename = "message_area")]
     pub message_areas: Vec<MessageAreaConfig>,
@@ -83,12 +87,22 @@ pub struct FileAreaConfig {
     pub path: PathBuf,
     #[serde(default)]
     pub access: u8,
+    /// Whether callers may upload into this area.
+    #[serde(default = "yes")]
+    pub uploads: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BbsConfig {
     pub name: String,
+    /// The sysop's name, as written into door drop files.
+    #[serde(default = "default_sysop_name")]
+    pub sysop: String,
+}
+
+fn default_sysop_name() -> String {
+    "Sysop".into()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -185,6 +199,22 @@ pub struct PathsConfig {
     /// `data_dir`.
     #[serde(default = "default_sysop_socket")]
     pub sysop_socket: PathBuf,
+    /// Per-node scratch space (`node<N>/`: incoming uploads, door drop files). Relative
+    /// paths are under `data_dir`. Emptied as each node is used.
+    #[serde(default = "default_run_dir")]
+    pub run_dir: PathBuf,
+    /// One `<door>.toml` per door. Relative paths are under `data_dir`. A missing
+    /// directory means no doors.
+    #[serde(default = "default_doors_dir")]
+    pub doors_dir: PathBuf,
+}
+
+fn default_doors_dir() -> PathBuf {
+    PathBuf::from("/etc/lantern/doors")
+}
+
+fn default_run_dir() -> PathBuf {
+    PathBuf::from("/run/lantern")
 }
 
 fn default_sysop_socket() -> PathBuf {
@@ -198,6 +228,8 @@ impl Default for PathsConfig {
             assets_dir: default_assets_dir(),
             strings: None,
             sysop_socket: default_sysop_socket(),
+            run_dir: default_run_dir(),
+            doors_dir: default_doors_dir(),
         }
     }
 }
@@ -208,6 +240,86 @@ fn default_data_dir() -> PathBuf {
 
 fn default_assets_dir() -> PathBuf {
     PathBuf::from("/usr/share/lantern")
+}
+
+/// DOS doors (DOSEMU2).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DosConfig {
+    /// The `dosemu` launcher; relative paths are under `paths.data_dir`.
+    #[serde(default = "default_dosemu")]
+    pub dosemu: PathBuf,
+    /// How long DOSEMU gets to start and bring up COM1.
+    #[serde(default = "default_port_wait")]
+    pub port_wait_secs: u64,
+}
+
+impl Default for DosConfig {
+    fn default() -> DosConfig {
+        DosConfig {
+            dosemu: default_dosemu(),
+            port_wait_secs: default_port_wait(),
+        }
+    }
+}
+
+fn default_dosemu() -> PathBuf {
+    PathBuf::from("/usr/bin/dosemu")
+}
+
+fn default_port_wait() -> u64 {
+    30
+}
+
+/// File transfers (lrzsz).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TransfersConfig {
+    #[serde(default = "default_sz")]
+    pub sz: PathBuf,
+    #[serde(default = "default_rz")]
+    pub rz: PathBuf,
+    /// Largest single upload accepted, in kilobytes; bigger files are discarded.
+    #[serde(default = "default_max_upload_k")]
+    pub max_upload_k: u64,
+    /// Most files one Download or Upload command may name.
+    #[serde(default = "default_max_batch")]
+    pub max_batch: usize,
+    /// Abandon a transfer when nothing moves for this long.
+    #[serde(default = "default_xfer_idle")]
+    pub idle_timeout_secs: u64,
+}
+
+impl Default for TransfersConfig {
+    fn default() -> TransfersConfig {
+        TransfersConfig {
+            sz: default_sz(),
+            rz: default_rz(),
+            max_upload_k: default_max_upload_k(),
+            max_batch: default_max_batch(),
+            idle_timeout_secs: default_xfer_idle(),
+        }
+    }
+}
+
+fn default_sz() -> PathBuf {
+    PathBuf::from("/usr/bin/sz")
+}
+
+fn default_rz() -> PathBuf {
+    PathBuf::from("/usr/bin/rz")
+}
+
+fn default_max_upload_k() -> u64 {
+    100 * 1024
+}
+
+fn default_max_batch() -> usize {
+    40
+}
+
+fn default_xfer_idle() -> u64 {
+    60
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -422,6 +534,11 @@ impl Config {
                 )));
             }
         }
+        if self.transfers.max_batch == 0 || self.transfers.max_upload_k == 0 {
+            return Err(ConfigError::Invalid(
+                "transfers.max_batch and transfers.max_upload_k must be at least 1".into(),
+            ));
+        }
         if self.messages.max_lines == 0 {
             return Err(ConfigError::Invalid(
                 "messages.max_lines must be at least 1".into(),
@@ -432,6 +549,19 @@ impl Config {
 
     pub fn database_path(&self) -> PathBuf {
         self.paths.data_dir.join("lantern.db")
+    }
+
+    /// Scratch directory for one node (uploads in progress, door drop files).
+    pub fn node_dir(&self, node: u16) -> PathBuf {
+        self.resolve(&self.paths.run_dir)
+            .join(format!("node{node}"))
+    }
+
+    /// The configuration of a file area, by name.
+    pub fn file_area(&self, name: &str) -> Option<&FileAreaConfig> {
+        self.file_areas
+            .iter()
+            .find(|a| a.name.eq_ignore_ascii_case(name))
     }
 
     pub fn resolve(&self, path: &Path) -> PathBuf {

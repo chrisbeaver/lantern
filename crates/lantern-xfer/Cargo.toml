@@ -1,0 +1,18 @@
+[package]
+name = "lantern-xfer"
+description = "Lantern BBS file transfers: XMODEM/ZMODEM via lrzsz, and the process bridge doors share"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+nix.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

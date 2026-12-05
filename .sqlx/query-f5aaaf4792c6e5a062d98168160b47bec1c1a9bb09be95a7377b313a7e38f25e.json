@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE files SET downloads = downloads + 1 WHERE area_id = ? AND filename = ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "f5aaaf4792c6e5a062d98168160b47bec1c1a9bb09be95a7377b313a7e38f25e"
+}

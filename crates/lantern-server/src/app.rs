@@ -23,6 +23,8 @@ pub struct App {
     pub menus: HashMap<String, Menu>,
     pub theme: Theme,
     pub nodes: NodeManager,
+    /// Doors, sorted by hotkey.
+    pub doors: Vec<lantern_doors::DoorConfig>,
     /// Welcome screen art (CP437 ANSI), if present.
     pub welcome_ans: Option<Vec<u8>>,
     /// Set to `Some(Shutdown(..))` when the server is stopping.
@@ -47,8 +49,13 @@ impl App {
         if welcome_ans.is_none() {
             tracing::warn!(path = %welcome_path.display(), "no welcome screen; using text only");
         }
+        let doors_dir = config.resolve(&config.paths.doors_dir);
+        let doors = lantern_doors::load_doors(&doors_dir)
+            .with_context(|| format!("loading doors from {}", doors_dir.display()))?;
+        tracing::info!(count = doors.len(), dir = %doors_dir.display(), "doors loaded");
         let nodes = NodeManager::spawn(config.nodes.max);
         let app = App {
+            doors,
             config,
             store,
             strings,

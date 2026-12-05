@@ -372,4 +372,50 @@ impl Terminal {
     pub fn discard_input(&mut self) {
         while self.decoder.next_key().is_some() {}
     }
+
+    // ---- raw mode (file transfers, doors) -------------------------------------------
+
+    /// Flush pending output and give up the byte stream to something else (a transfer
+    /// program or door). Keys typed ahead are dropped. Nothing is mirrored to the output
+    /// tap while in raw mode; call [`Terminal::end_raw`] afterwards.
+    pub async fn begin_raw(&mut self) -> TermResult<(&mut BoxedReader, &mut BoxedWriter)> {
+        self.flush().await?;
+        self.decoder.flush_pending();
+        self.discard_input();
+        Ok((&mut self.reader, &mut self.writer))
+    }
+
+    /// Take the stream back after raw mode. Waits until the caller has been quiet for
+    /// `quiet` (at most `max`), discarding what arrives: the tail of a transfer (ZMODEM's
+    /// "OO", stray CANs) must not be read as keys. The screen's colour state is unknown
+    /// afterwards, so the next output sets it again.
+    pub async fn end_raw(&mut self, quiet: Duration, max: Duration) {
+        self.attr = None;
+        self.last_input = Instant::now();
+        let until = Instant::now() + max;
+        let mut buf = [0u8; 1024];
+        loop {
+            let now = Instant::now();
+            if now >= until {
+                break;
+            }
+            let wait = quiet.min(until - now);
+            match tokio::time::timeout(wait, self.reader.read(&mut buf)).await {
+                Err(_) => break,
+                Ok(Ok(0)) | Ok(Err(_)) => {
+                    self.eof = true;
+                    break;
+                }
+                Ok(Ok(_)) => {}
+            }
+        }
+        self.decoder.flush_pending();
+        self.discard_input();
+    }
+
+    /// A handle that sees server interrupts (shutdown, kick, time up), for raw-mode work
+    /// that must stop when the session is interrupted.
+    pub fn interrupt_watch(&self) -> watch::Receiver<Option<Interrupt>> {
+        self.interrupt.clone()
+    }
 }

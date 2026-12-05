@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO files (area_id, filename, size, description, uploaded_by, added_at)\n             VALUES (?, ?, ?, ?, ?, ?)\n             ON CONFLICT(area_id, filename) DO UPDATE SET size = excluded.size,\n                 description = excluded.description, uploaded_by = excluded.uploaded_by,\n                 added_at = excluded.added_at, downloads = 0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": []
+  },
+  "hash": "f39b060cbe634d2a3278b6ceacdb0b5b3155b615f47fb59f99c8d8c6d4b177c9"
+}

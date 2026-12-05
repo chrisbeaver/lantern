@@ -1,0 +1,73 @@
+<p align="center">
+  <img src="site/assets/lantern.svg" alt="" width="96">
+</p>
+
+<h1 align="center">Lantern BBS</h1>
+
+<p align="center">
+  <em>A light left on for late-night callers.</em><br>
+  <a href="https://blog.chrisbeaver.net/lantern/"><strong>Website &amp; documentation</strong></a>
+  ·
+  <a href="https://blog.chrisbeaver.net/lantern/install.html">Install</a>
+  ·
+  <a href="https://blog.chrisbeaver.net/lantern/roadmap.html">Roadmap</a>
+  ·
+  <a href="https://blog.chrisbeaver.net/lantern/doors.html">Doors</a>
+</p>
+
+Lantern is a multi-node bulletin board system for telnet and SSH, written in Rust. It is built
+so that anyone who called a Searchlight BBS in the 1990s feels at home within ten seconds:
+lightbar menus, a full-screen message editor, node-to-node chat, file libraries with Zmodem,
+and classic DOS doors. It runs as an ordinary systemd service on a modern Linux box.
+
+It is a clean-room reimplementation inspired by Searchlight BBS (Frank LaRosa, 1987–1999). It
+recreates the experience, not the code: no original code, text or artwork ships with Lantern.
+
+## Features
+
+- **Telnet and SSH** on one board, with full telnet option negotiation (NAWS, TTYPE, ECHO, SGA, BINARY)
+- **Lightbar menus defined as data** in TOML; every caller-facing string is in one editable table
+- **Message areas and private mail**, new-message scans and a full-screen editor with quoting
+- **File libraries** with search, plus Xmodem and Zmodem transfers through `lrzsz`
+- **Doors**: native Linux programs, or DOS doors under DOSEMU2 with FOSSIL on COM1 and
+  DOOR.SYS / DORINFO / CHAIN.TXT drop files
+- **Multi-node**: who's online, paging and split-screen chat
+- **Sysop console**: a local terminal UI to watch nodes, chat, kick and edit users
+- **Runs like a modern service**: unprivileged user, FHS paths, journald logging, SQLite and argon2
+
+## Quick start
+
+```bash
+git clone https://github.com/chrisbeaver/lantern.git
+cd lantern
+cargo run -p lantern-server -- --config ./dev/lantern.toml
+
+# in another terminal
+syncterm telnet://localhost:2323     # or: ssh -p 2222 new@localhost
+```
+
+To install it as a service, run `sudo packaging/install.sh`. The
+[install guide](https://blog.chrisbeaver.net/lantern/install.html) covers the details.
+
+## Status
+
+Phases 0–3 are done: reference captures, login and menus, messages and files, and multi-node chat
+with the sysop console and systemd packaging. Phase 4 (transfers and doors) is in progress. See the
+[roadmap](https://blog.chrisbeaver.net/lantern/roadmap.html).
+
+## Contributing
+
+`make check` runs `cargo fmt`, `clippy -D warnings` and the full test suite. Read the
+[design and architecture notes](https://blog.chrisbeaver.net/lantern/design.html) before
+building a screen.
+
+The website lives in `site/`. To build and preview it locally:
+
+```bash
+uv run --no-project --with-requirements site/requirements.txt python3 site/build.py
+python3 -m http.server -d _site 8123
+```
+
+## License
+
+Dual-licensed under MIT or Apache-2.0, at your option.

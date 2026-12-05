@@ -184,10 +184,18 @@ online; service survives a reboot.
 
 ## Phase 4 — Transfers and doors
 
-- ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
-- File area upload processing (size limits, duplicate check, description prompt)
-- Door menu config, time-limit handoff, cleanup on carrier loss
-- Native Linux doors via stdio (simple case, build first to prove the door plumbing)
+**Status: in progress.** Transfers done (`crates/lantern-xfer`, `session/transfer.rs`,
+tests in `lantern-xfer/tests/roundtrip.rs` and `lantern-server/tests/transfers.rs`).
+Native doors done (`crates/lantern-doors`, `session/doors.rs`, `tests/doors.rs`, sysop
+docs in `docs/doors.md`). DOS door launcher written (DOSEMU2, COM1 on a pseudo-terminal,
+FOSSIL; tested with a stand-in emulator); LORD 4.06 runs through Lantern, two nodes at
+once with shared data, hang-up kills the emulator. Still to check: TradeWars.
+
+- [x] ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
+      (also Xmodem, Xmodem/CRC, Xmodem/1K; telnet BINARY now passes CR/NUL through untouched)
+- [x] File area upload processing (size limits, duplicate check, description prompt)
+- [x] Door menu config, time-limit handoff, cleanup on carrier loss
+- [x] Native Linux doors via stdio (simple case, build first to prove the door plumbing)
 
 ### DOS doors (required feature)
 
@@ -233,6 +241,13 @@ door before automating.
 at least two classic DOS doors (one single-player, one multi-player with shared data) run
 end-to-end, with two nodes in the multi-player door at the same time without data corruption;
 dropping carrier mid-door kills the emulator and frees the node within 5 seconds.
+
+- [ ] **TODO (manual):** download and upload with SyncTERM's ZMODEM (automated tests use
+      lrzsz on the caller's side over a BINARY telnet connection)
+- [x] A native Linux door works (`tests/doors.rs`)
+- [ ] Two classic DOS doors end to end; two nodes in the multi-player one at once
+- [x] Dropping carrier mid-door kills it and frees the node within 5 s (native door,
+      `tests/doors.rs`; LORD under DOSEMU2 checked by hand: no dosemu left afterwards)
 
 ## Phase 5 — Heritage and networks
 

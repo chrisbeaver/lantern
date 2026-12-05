@@ -30,12 +30,20 @@ if [[ ${1:-} == --uninstall ]]; then
   exit 0
 fi
 
-# Build as the invoking user, not root, if binaries aren't there yet.
-if [[ ! -x target/release/lantern-server || ! -x target/release/lantern-sysop ]]; then
-  if [[ -n ${SUDO_USER:-} ]]; then
-    sudo -u "$SUDO_USER" -- bash -lc "cd '$PWD' && cargo build --release -p lantern-server -p lantern-sysop"
+# Build as the invoking user, not root. Always run it: cargo only rebuilds what changed,
+# and skipping it would reinstall stale binaries on an upgrade.
+if [[ -n ${SUDO_USER:-} ]]; then
+  sudo -u "$SUDO_USER" -- bash -lc "cd '$PWD' && cargo build --release -p lantern-server -p lantern-sysop"
+else
+  cargo build --release -p lantern-server -p lantern-sysop
+fi
+
+# File transfers (Xmodem/Zmodem) run lrzsz's sz and rz.
+if ! command -v sz >/dev/null || ! command -v rz >/dev/null; then
+  if command -v apt-get >/dev/null; then
+    apt-get install -y lrzsz
   else
-    cargo build --release -p lantern-server -p lantern-sysop
+    echo "warning: install lrzsz (sz/rz) or file transfers won't work" >&2
   fi
 fi
 
@@ -59,6 +67,10 @@ if [[ ! -e $CONF_DIR/lantern.toml ]]; then
   install -m 0640 -o root -g lantern packaging/lantern.toml "$CONF_DIR/lantern.toml"
   echo "Wrote $CONF_DIR/lantern.toml - edit the board name and areas."
 fi
+
+# Door configs (docs/doors.md) and the doors' own files.
+install -d -m 0750 -o root -g lantern "$CONF_DIR/doors"
+install -d -m 0750 -o lantern -g lantern /var/lib/lantern/doors
 
 # Directory for the example config's UPLOADS library.
 install -d -m 0750 -o lantern -g lantern /var/lib/lantern /var/lib/lantern/files /var/lib/lantern/files/uploads

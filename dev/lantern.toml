@@ -17,6 +17,10 @@ max = 4
 data_dir = "./dev/data"
 assets_dir = "./assets"
 sysop_socket = "sysop.sock"
+# Per-node scratch (uploads in progress, door drop files), under data_dir.
+run_dir = "run"
+# Door configs (one TOML per door); relative to the repo root via data_dir.
+doors_dir = "../doors"
 
 [limits]
 idle_timeout_secs = 300

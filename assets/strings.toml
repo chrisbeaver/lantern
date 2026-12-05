@@ -120,6 +120,8 @@ sysop_away = "{normal}Sysop: not available"
 logging_in = "Signing in"
 main_menu = "At the main menu"
 chatting = "Chatting"
+transferring = "Transferring files"
+in_door = "Playing a door"
 logging_off = "Signing off"
 
 [version]
@@ -341,11 +343,89 @@ search_prompt = "Text to look for (ENTER to stop):"
 search_all = "Look in every library? "
 # {area}
 searching = "{command}Searching {normal}{area}"
-transfers_later = "{error}Downloading and uploading arrive in a later update."
 area_title = "File Libraries"
 area_header = " Library                                          Files "
 area_prompt = "{prompt}Library name [? to list]: "
 area_not_found = "{error}There's no library by that name open to you."
+
+# ---- Phase 4: transfers -------------------------------------------------------------
+
+[xfer]
+protocol_title = "Pick a transfer method:"
+xmodem = "Xmodem"
+xmodem_crc = "Xmodem/CRC"
+xmodem_1k = "Xmodem/1K"
+zmodem = "Zmodem"
+protocol_prompt = "Method: "
+protocol_bad = "{error}That isn't one of the methods."
+# {count}
+use_tagged = "Download the {highlight}{count}{normal} file(s) you tagged? "
+use_tagged_yes = "Yes"
+use_tagged_yes_desc = "Send the tagged files"
+use_tagged_no = "No"
+use_tagged_no_desc = "Forget the tags and name files instead"
+use_tagged_edit = "Edit"
+use_tagged_edit_desc = "Keep the tagged files and name more"
+# {max}
+name_intro = "Name up to {highlight}{max}{normal} files; wildcards like {command}*.ZIP{normal} work."
+name_help = "Type {command}F{normal} to list this library, or press {alternate}ENTER{normal} to start:"
+# {k}
+name_prompt = "({highlight}{k}{normal}k so far) : "
+# {name} {desc}
+name_added = "{heading}{name}{normal}  - {command}{desc}"
+# {name}
+name_missing = "{error}No file matching {name} in this library."
+# {max}
+name_full = "{error}That's the most files one download can take ({max})."
+single_only = "{error}That method sends one file at a time; sending only the first."
+nothing = "Nothing to send."
+# {name}
+missing_on_disk = "{error}{name} is listed but missing from the disk; skipped."
+# {count} {k} {protocol}
+ready_send = "Sending {highlight}{count}{normal} file(s), {highlight}{k}{normal}k, by {command}{protocol}{normal}."
+start_download = "Start the download in your terminal now. Press {command}Ctrl-X{normal} several times to give up."
+download_done = "{command}Download finished. Thanks!"
+download_failed = "{error}The download didn't finish."
+no_uploads_here = "{error}This library doesn't take uploads. Jump to one that does."
+upload_batch_intro = "You can name your files and describe them now, or just press {alternate}ENTER{normal} and do it afterwards."
+upload_single_intro = "Name the file you're about to send."
+upload_name_prompt = "File name: "
+upload_desc_prompt = "Description: "
+upload_bad_name = "{error}Use a plain file name: letters, digits, dots, - and _."
+# {name} {area}
+upload_duplicate = "{error}{name} is already on the board (in {area})."
+all_duplicates = "{error}Every file you named is already here, so there's nothing to upload."
+# {protocol}
+ready_receive = "Ready to receive by {command}{protocol}{normal}."
+start_upload = "Start the upload in your terminal now. Press {command}Ctrl-X{normal} several times to give up."
+upload_failed = "{error}The upload didn't finish."
+upload_nothing = "{error}No files arrived."
+# {name} {k}
+upload_received = "Received {heading}{name}{normal} ({highlight}{k}{normal}k)."
+# {name} {max}
+upload_too_big = "{error}{name} is bigger than the {max}k limit; it was not kept."
+# {name}
+describe_prompt = "Describe {heading}{name}{normal}: "
+no_description = "No description given."
+# {count}
+upload_done = "{command}Thanks! {count} file(s) added to this library."
+error = "{error}The transfer couldn't start. The sysop has been told."
+
+[doors]
+title = "Door Games"
+prompt = "Which door? "
+quit = "Quit"
+quit_desc = "Back to the previous menu"
+none = "{error}No doors are set up on this board yet."
+# {name}
+busy = "{error}{name} is being played on another node. Try again shortly."
+# {name}
+dos_unavailable = "{error}{name} needs the DOS runtime, which isn't set up on this board yet."
+# {name}
+failed = "{error}{name} couldn't be started. The sysop has been told."
+# {name}
+time_up = "{error}Your time in {name} is up."
+pause = "Press any key to go on ..."
 
 # ---- Phase 3: pages and chat -------------------------------------------------------
 

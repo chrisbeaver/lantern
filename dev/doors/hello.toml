@@ -1,0 +1,7 @@
+# A tiny native door for trying the doors menu locally:
+#   cargo run -p lantern-server -- --config ./dev/lantern.toml
+name = "Hello"
+key = "H"
+description = "Shows your drop file and waits for a key"
+command = ["/bin/sh", "-c", "printf 'Hello %s, node %s.\\r\\n\\r\\n' \"$LANTERN_USER\" \"$LANTERN_NODE\"; tr -d '\\r' < \"$LANTERN_DROPFILE\" | head -n 20 | sed 's/$/\\r/'; printf '\\r\\nPress a key: '; head -c 1 >/dev/null"]
+drop_files = ["door.sys"]

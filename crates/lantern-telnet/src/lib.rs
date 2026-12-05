@@ -151,6 +151,16 @@ impl Negotiator {
         }
     }
 
+    /// Whether the client sends to us in BINARY mode.
+    fn remote_binary(&self) -> bool {
+        self.opts.remote[usize::from(opt::BINARY)]
+    }
+
+    /// Whether we send to the client in BINARY mode.
+    fn local_binary(&self) -> bool {
+        self.opts.local[usize::from(opt::BINARY)]
+    }
+
     fn done(&self) -> bool {
         self.got_naws && self.got_ttype
     }
@@ -201,7 +211,14 @@ where
             stream.flush().await?;
         }
     }
-    tracing::debug!(%peer, info = ?neg.info, "telnet negotiation finished");
+    tracing::debug!(
+        %peer,
+        info = ?neg.info,
+        binary_in = neg.remote_binary(),
+        binary_out = neg.local_binary(),
+        "telnet negotiation finished"
+    );
+    parser.set_binary(neg.remote_binary());
 
     let (info_tx, info_rx) = watch::channel(neg.info.clone());
     let (app, pump_side) = tokio::io::duplex(64 * 1024);
@@ -233,6 +250,7 @@ async fn pump<S>(
     }
     let mut nbuf = [0u8; 4096];
     let mut abuf = [0u8; 4096];
+    let mut pending_cr = false;
     loop {
         tokio::select! {
             r = net_r.read(&mut nbuf) => {
@@ -240,9 +258,13 @@ async fn pump<S>(
                 let mut data = Vec::with_capacity(n);
                 let mut reply = Vec::new();
                 let mut changed = false;
+                // Option changes take effect for the bytes after them; applying them at
+                // the end of each read is close enough (clients don't flip BINARY
+                // mid-stream).
                 for ev in parser.feed(&nbuf[..n], &mut data) {
                     neg.handle(&ev, &mut reply, &mut changed);
                 }
+                parser.set_binary(neg.remote_binary());
                 if changed {
                     info_tx.send_replace(neg.info.clone());
                 }
@@ -255,7 +277,7 @@ async fn pump<S>(
             }
             r = app_r.read(&mut abuf) => {
                 let n = match r { Ok(0) | Err(_) => break, Ok(n) => n };
-                let out = escape_output(&abuf[..n]);
+                let out = escape_output(&abuf[..n], neg.local_binary(), &mut pending_cr);
                 if net_w.write_all(&out).await.is_err() || net_w.flush().await.is_err() {
                     break;
                 }
