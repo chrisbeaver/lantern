@@ -8,7 +8,7 @@
 
 pub mod dropfile;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
@@ -63,8 +63,12 @@ pub struct DoorConfig {
     /// door's directory (drive `H:`), e.g. `["CALL START.BAT {node}"]`.
     /// Placeholders: `{node}`, `{node_dir}`, `{drop_dir}` (where the drop files are, as
     /// the door sees it: `G:\` for DOS doors), `{dropfile}` (first drop file),
-    /// `{user}`, `{minutes}`, `{seconds}`.
+    /// `{user}`, `{minutes}`, `{seconds}`, `{charset}` (`cp437` or `utf8`: what the
+    /// caller's terminal expects).
     pub command: Vec<String>,
+    /// Extra environment variables for the door; values take the same placeholders.
+    #[serde(default)]
+    pub env: BTreeMap<String, String>,
     /// Directory to run in (the door's own files). Native doors default to the node
     /// directory; DOS doors require it (it becomes drive `H:`).
     #[serde(default)]
@@ -228,8 +232,20 @@ pub struct LaunchContext {
     pub user: String,
     pub seconds_left: u64,
     pub ansi: bool,
+    /// The caller's terminal takes UTF-8 (otherwise CP437 bytes).
+    pub utf8: bool,
     pub width: u16,
     pub height: u16,
+}
+
+impl LaunchContext {
+    fn charset(&self) -> &'static str {
+        if self.utf8 {
+            "utf8"
+        } else {
+            "cp437"
+        }
+    }
 }
 
 fn expand(arg: &str, ctx: &LaunchContext) -> String {
@@ -245,6 +261,7 @@ fn expand(arg: &str, ctx: &LaunchContext) -> String {
         .replace("{user}", &ctx.user)
         .replace("{minutes}", &(ctx.seconds_left / 60).to_string())
         .replace("{seconds}", &ctx.seconds_left.to_string())
+        .replace("{charset}", ctx.charset())
 }
 
 /// The command for a native door: placeholders filled in, a clean environment, run in
@@ -264,9 +281,13 @@ pub fn native_command(door: &DoorConfig, ctx: &LaunchContext) -> Command {
         .env("LANTERN_NODE", ctx.node.to_string())
         .env("LANTERN_NODE_DIR", &ctx.node_dir)
         .env("LANTERN_USER", &ctx.user)
-        .env("LANTERN_SECONDS_LEFT", ctx.seconds_left.to_string());
+        .env("LANTERN_SECONDS_LEFT", ctx.seconds_left.to_string())
+        .env("LANTERN_CHARSET", ctx.charset());
     if let Some(first) = ctx.drop_files.first() {
         cmd.env("LANTERN_DROPFILE", first);
+    }
+    for (name, value) in &door.env {
+        cmd.env(name, expand(value, ctx));
     }
     cmd
 }
@@ -445,11 +466,50 @@ multi_node = false
             user: "ALICE".into(),
             seconds_left: 600,
             ansi: true,
+            utf8: false,
             width: 80,
             height: 24,
         };
         assert_eq!(expand("{dropfile}", &ctx), "/run/lantern/node3/DOOR.SYS");
         assert_eq!(expand("-n{node} -t{minutes}", &ctx), "-n3 -t10");
+        assert_eq!(expand("{charset}", &ctx), "cp437");
+        let utf8 = LaunchContext { utf8: true, ..ctx };
+        assert_eq!(expand("{charset}", &utf8), "utf8");
+    }
+
+    #[test]
+    fn door_env_is_expanded() {
+        let door = DoorConfig::parse(
+            "sre",
+            Path::new("sre.toml"),
+            "name = \"S\"\nkey = \"S\"\ncommand = [\"sre\"]\n\
+             env = { SRE_CHARSET = \"{charset}\", GAME_NODE = \"n{node}\" }",
+        )
+        .unwrap();
+        let ctx = LaunchContext {
+            node: 2,
+            node_dir: PathBuf::from("/tmp"),
+            drop_dir: "/tmp/".into(),
+            drop_files: Vec::new(),
+            user: "BOB".into(),
+            seconds_left: 60,
+            ansi: true,
+            utf8: true,
+            width: 80,
+            height: 24,
+        };
+        let cmd = native_command(&door, &ctx);
+        let envs: HashMap<String, String> = cmd
+            .as_std()
+            .get_envs()
+            .filter_map(|(k, v)| Some((k.to_str()?.to_owned(), v?.to_str()?.to_owned())))
+            .collect();
+        assert_eq!(envs.get("SRE_CHARSET").map(String::as_str), Some("utf8"));
+        assert_eq!(envs.get("GAME_NODE").map(String::as_str), Some("n2"));
+        assert_eq!(
+            envs.get("LANTERN_CHARSET").map(String::as_str),
+            Some("utf8")
+        );
     }
 
     #[test]
@@ -483,6 +543,7 @@ BBSDROP {{drop_dir}}
             user: "ALICE".into(),
             seconds_left: 600,
             ansi: true,
+            utf8: false,
             width: 80,
             height: 24,
         };

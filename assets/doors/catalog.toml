@@ -3705,10 +3705,11 @@ programs = ["SKI.EXE"]
 id = "solar-realms-elite"
 title = "Solar Realms Elite"
 version = "0.994b"
-platforms = ["dos"]
+platforms = ["source", "dos"]
 summary = "Solar Realms Elite (SRE) Version 0.994b Online door game - strategy, space, war, empire building. Supports FOSSIL & works with most BBS software. New version works standalone w/infiniteturns for SRE addicts. Please see the following link about the Y2K bug: http://www-cs-students.stanford.edu/~amitp/Articles/SRE-Documentation.html"
 page = "https://breakintochat.com/wiki/Solar_Realms_Elite"
 sources = ["fools-quarter", "break-into-chat"]
+recipe = "solar-realms-elite"
 [[door.file]]
 name = "sre0994b.zip"
 urls = ["http://bbs.foolsquarter.com/files/sre0994b.zip"]

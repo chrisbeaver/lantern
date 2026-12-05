@@ -91,15 +91,24 @@ fn run_tool(cmd: &mut Command, what: &str) -> Result<()> {
 /// methods many door archives use).
 pub fn unzip(archive: &Path, dir: &Path) -> Result<()> {
     std::fs::create_dir_all(dir)?;
-    run_tool(
-        Command::new("unzip")
-            .arg("-o")
-            .arg("-qq")
-            .arg(archive)
-            .arg("-d")
-            .arg(dir),
-        &format!("unpacking {}", archive.display()),
-    )
+    let out = Command::new("unzip")
+        .arg("-o")
+        .arg("-qq")
+        .arg(archive)
+        .arg("-d")
+        .arg(dir)
+        .output()
+        .map_err(|e| CatalogError::Missing("unzip".into(), e.to_string()))?;
+    // Status 1 is "finished with warnings" (e.g. the extra bytes at the start of a
+    // self-extracting archive): everything was unpacked.
+    match out.status.code() {
+        Some(0 | 1) => Ok(()),
+        _ => Err(CatalogError::Step(format!(
+            "unpacking {}: {}",
+            archive.display(),
+            String::from_utf8_lossy(&out.stderr).trim()
+        ))),
+    }
 }
 
 /// Unpack one archive found inside another.
@@ -574,7 +583,14 @@ fn run_steps(
 fn check_creates(dir: &Path, run: &str, creates: &[String], v: &[(&str, String)]) -> Result<()> {
     for f in creates {
         let name = fill(f, v);
-        if find_file(dir, &name)?.is_none() {
+        // A path ("src/sre") must be exactly there; a bare name ("LORD.DAT") may be
+        // anywhere in the door, in any case (DOS programs pick their own).
+        let found = if name.contains('/') {
+            dir.join(&name).exists()
+        } else {
+            find_file(dir, &name)?.is_some()
+        };
+        if !found {
             return Err(CatalogError::Step(format!(
                 "{run} finished but didn't create {name}"
             )));

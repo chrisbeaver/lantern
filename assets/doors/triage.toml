@@ -1,0 +1,2158 @@
+# Door triage: written by `lantern-server door triage`. Verdicts: works, needs-setup, no-answer, broken, skipped.
+
+[[door]]
+id = "4cyte-word-making-game-door"
+title = "4CYTE! - Word Making Game Door"
+verdict = "works"
+detail = "answered a caller (7425 bytes)"
+program = "4CYTE.EXE {drop_dir}DOOR.SYS"
+screen = "T H E S M A R T S E T W O R D G A M E ڿ Version 2.03 by ARROTSOFT Registering is important. Please ask your Sysop to register this door program!"
+seconds = 2.7
+
+[[door]]
+id = "8-way-slots"
+title = "8 Way Slots"
+verdict = "works"
+detail = "answered a caller (1194 bytes)"
+program = "8WAYS.EXE {drop_dir}DOOR.SYS"
+screen = 'Ŀ \ / Ĵ Ĵ / \ v1.3.2 Ibbs (c) 1998,2000 D.T.Software Ŀ Ŀ Ŀ Ŀ Play Quit'
+seconds = 2.6
+
+[[door]]
+id = "battle-of-the-arts"
+title = "Battle of The Arts"
+verdict = "works"
+detail = "answered a caller (249 bytes)"
+program = "BATTLE.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+screen = "Battle of The Arts v2.20 (C) Copyright 1994,1995 Robert Colozza All Rights Reserved. Battle Of The Arts is a Trademark (TM) of Robert Colozza."
+seconds = 3.2
+
+[[door]]
+id = "bingo"
+title = "Bingo"
+verdict = "works"
+detail = "answered a caller (1607 bytes)"
+program = "BINGO.EXE {drop_dir}DOOR.SYS"
+screen = "Ŀ B I N G O ĳĳĳĳĴ Ŀ WRITTEN BY: MIKE WILSON ĳĳĳĳĴ (C)OPYRIGHT 2004 A.S.S.I.S.T., Inc. ĳĳĳĳĴ http://www.BBSFiles.com FRE support@bbsfiles.com ĳĳĳĳĳ REGISTRATION "
+seconds = 2.5
+
+[[door]]
+id = "boxcars"
+title = "BoxCars"
+verdict = "works"
+detail = "answered a caller (1458 bytes)"
+program = "BOXCARS.EXE {drop_dir}DOOR.SYS"
+screen = "Ŀ Ŀ ķ Ŀ Ŀ Ŀ Ŀ Ĵ Ŀ Version 1.01 ĿĿ ĿĿ ĿĿ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * UNREGISTERED!!! Ŀ Ŀ P>lay the Game Jibben Softwa"
+seconds = 4.4
+
+[[door]]
+id = "door-adventure"
+title = "Door Adventure"
+verdict = "works"
+detail = "answered a caller (437 bytes)"
+program = "DORADVNT.EXE {drop_dir}DOOR.SYS"
+screen = "Type QUIT or SAVE to leave the game. You can get additional instructions by typing HELP. Copyright (c) 1993 Troy Beckstrom. Freeware. Welcome to ADVENTURE! Orig"
+seconds = 3.5
+
+[[door]]
+id = "galactic-overlord"
+title = "Galactic Overlord"
+verdict = "works"
+detail = "answered a caller (5682 bytes)"
+program = "GO.EXE {drop_dir}DOOR.SYS"
+seconds = 3.1
+
+[[door]]
+id = "gang-warfare"
+title = "Gang Warfare"
+verdict = "works"
+detail = "answered a caller (297 bytes)"
+program = "GANG.EXE {drop_dir}DOOR.SYS"
+screen = "G A N G W A R F A R E Copyright (c) 1991 by Cott Lang All Rights Reserved Updated 04-04 By: Chris Martino(Chachi) VBsoft.org (RELEASE 2.0) Turn Num Lock ON Pres"
+seconds = 3.3
+
+[[door]]
+id = "gopher-hunt"
+title = "Gopher Hunt"
+verdict = "works"
+detail = "answered a caller (7072 bytes)"
+program = "GOPHER.EXE {drop_dir}DOOR.SYS"
+screen = "͸ Gopher Hunt 1.1 A new twist to an old country hobby Farmers would use an afternoon to relax and rid themselves of pesky critters & sharpen their hunting skill"
+seconds = 2.5
+
+[[door]]
+id = "jezebel"
+title = "Jezebel"
+verdict = "works"
+detail = "answered a caller (4740 bytes)"
+program = "JEZEBEL.EXE {drop_dir}DOOR.SYS"
+setup = "JEZ-CFG.EXE"
+screen = "߱ ۲ ܲ ߲ ۲ܲ ۲ ۱ ߱ ߲ ۲ ۲ ۰ ۲ ۰ ߱ ܲ ۱ ۲ JEZEBE ۲ ܱ ۲ ۲ (2.4/dos/beta 1) by dream master and zoob ۲ ۲ dreamland.darktech.org/jezebel ۰ [!press any key ۱"
+seconds = 4.3
+
+[[door]]
+id = "kannons-and-katapults"
+title = "Kannons and Katapults"
+verdict = "works"
+detail = "answered a caller (684 bytes)"
+program = "KNK.EXE {drop_dir}DOOR.SYS"
+screen = "QBSERIAL 3.10 Copyright (C) 1993 by Jeff Sumberg, All Rights Reserved Welcome to Kannons and Katapults Door! Version 4.4 * KNK * Compiled 09/12/95 Copyright (c)"
+seconds = 7.5
+
+[[door]]
+id = "kannons-katapults"
+title = "Kannons & Katapults"
+verdict = "works"
+detail = "answered a caller (684 bytes)"
+program = "KNK.EXE {drop_dir}DOOR.SYS"
+screen = "QBSERIAL 3.10 Copyright (C) 1993 by Jeff Sumberg, All Rights Reserved Welcome to Kannons and Katapults Door! Version 4.4 * KNK * Compiled 09/12/95 Copyright (c)"
+seconds = 7.4
+
+[[door]]
+id = "magic-poker-machine"
+title = "Magic Poker Machine"
+verdict = "works"
+detail = "answered a caller (1965 bytes)"
+program = "MAGIC.EXE {drop_dir}DOOR.SYS"
+screen = "ɸջ ͻ ͻ Ѹ ͸ ͻ ͻ ɸ ͸ ͻ Ծ ͹ ͼ ʻ ͵ ˼ ͼ Ͼ ; ͼ ; Ⱦ ɸջ ͻ ͸ Ѹ ɻ ͸ Ծ ͹ ͹ Ȼ ͵ ; Ͼ ȼ ; Ŀ VERSION 3.2 Royal Flush 500 ACCOUNT = ͻ Straight Flush 100 WRITTEN BY: MIKE WILSON"
+seconds = 2.5
+
+[[door]]
+id = "mega-slots"
+title = "Mega Slots"
+verdict = "works"
+detail = "answered a caller (1024 bytes)"
+program = "MEGA.EXE {drop_dir}DOOR.SYS"
+screen = "Ŀ Ŀ Ŀ Ĵ Version 1.6.0 (c) 2005 D.T.Soft Ŀ Ŀ Ŀ Ŀ Play Quit"
+seconds = 3.0
+
+[[door]]
+id = "paladin"
+title = "Paladin"
+verdict = "works"
+detail = "answered a caller (395 bytes)"
+program = "PALADIN.EXE {drop_dir}DOOR.SYS"
+screen = "[OpenDoors 5.00 - (C) Copyright 1991-1994 by Brian Pirie] [Registered for use within any programs written by: Tim Russell] Paladin, Copyright 1994 by Tim Russel"
+seconds = 3.8
+
+[[door]]
+id = "roll-the-bones"
+title = "Roll the Bones"
+verdict = "works"
+detail = "answered a caller (1419 bytes)"
+program = "RTB.EXE {drop_dir}DOOR.SYS"
+screen = "Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ĵ Ŀ Version 1.02 ĿĿĿĿĿĿ * * * * * * * * * * * * * * * * * * * * * Running on: A Fine BBS Compliments of Jibben Software Ŀ Ŀ P>lay the Game Jib"
+seconds = 3.1
+
+[[door]]
+id = "summation"
+title = "Summation"
+verdict = "works"
+detail = "answered a caller (720 bytes)"
+program = "SUMMA.EXE {drop_dir}DOOR.SYS"
+screen = "SUMMATION! V1.00 Copyright (c) 1993-1995 by Matthew A. Hudson, All Rights Reserved. *UNREGISTERED* *UNREGISTERED* *UNREGISTERED* *UNREGISTERED* *UNREGISTERED* *"
+seconds = 34.8
+
+[[door]]
+id = "tcsoft-s-spades"
+title = "TcSoft's Spades"
+verdict = "works"
+detail = "answered a caller (2866 bytes)"
+program = "TC-SPAD.EXE {drop_dir}DOOR.SYS"
+screen = "TCSpades v4.5 Converted by Tom Cunha, Fidonet # 1:387/310.2 ͸ I found this program laying around. I have no idea who the original author is. I took a couple of "
+seconds = 2.5
+
+[[door]]
+id = "uncertia-tuq"
+title = "Uncertia: TUQ"
+verdict = "works"
+detail = "answered a caller (792 bytes)"
+program = "UNCERTIA.EXE {drop_dir}DOOR.SYS"
+screen = "*** Please check the following things before continuing. *** Turn ON your NUMLOCK key. Make sure your communications program uses black as the main (screen) tex"
+seconds = 3.5
+
+[[door]]
+id = "vb-hang"
+title = "VB-Hang"
+verdict = "works"
+detail = "answered a caller (3114 bytes)"
+program = "VBHANG.EXE {drop_dir}DOOR.SYS"
+screen = 'Vagabond Software Presents..... ķ ķ (o) /\ ____/_\____ Ķ Please Select Door Check: [Play] Instructions Current Scores Hall of fame Exit'
+seconds = 4.4
+
+[[door]]
+id = "zombie-slots"
+title = "Zombie Slots"
+verdict = "works"
+detail = "answered a caller (876 bytes)"
+program = "ZOMBIE.EXE {drop_dir}DOOR.SYS"
+screen = 'Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ŀ Ľ Copyright 1998,2000 Dark Thunder Software \ Version 1.3.2 Ibbs X Play Quit'
+seconds = 2.5
+
+[[door]]
+id = "5-card-stud-poker"
+title = "5 Card Stud Poker"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos 5-card-stud-poker SETUP`"
+program = "5CS.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 5.1
+
+[[door]]
+id = "arm-of-the-gods"
+title = "Arm of the Gods"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIGOD.EXE: run it once with `door dos arm-of-the-gods CONFIGOD`"
+program = "AOGTRAK.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIGOD.EXE"
+seconds = 2.2
+
+[[door]]
+id = "armageddon"
+title = "Armageddon"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos armageddon SETUP`"
+program = "CALL RUNGAME.BAT {node}"
+setup = "SETUP.EXE"
+seconds = 3.3
+
+[[door]]
+id = "avalon"
+title = "Avalon"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos avalon CONFIG`"
+program = "AVALON.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 2.6
+
+[[door]]
+id = "barren-realms-elite"
+title = "Barren Realms Elite"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos barren-realms-elite INSTALL`"
+program = "BRE.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 2.2
+
+[[door]]
+id = "batguy"
+title = "BatGuy"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos batguy SETUP`"
+program = "BATGUY.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 2.1
+
+[[door]]
+id = "bbs-drag-racing"
+title = "BBS Drag Racing"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos bbs-drag-racing SETUP`"
+program = "BBSRACE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 92.7
+
+[[door]]
+id = "bbs-vaders"
+title = "BBS Vaders"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships VADERCFG.EXE: run it once with `door dos bbs-vaders VADERCFG`"
+program = "CALL VADER.BAT {node}"
+setup = "VADERCFG.EXE"
+seconds = 1.4
+
+[[door]]
+id = "bbs-yahtzee"
+title = "BBS Yahtzee"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos bbs-yahtzee SETUP`"
+program = "YAHTZEE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 91.1
+
+[[door]]
+id = "blackjack-battle-deluxe"
+title = "Blackjack Battle Deluxe"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos blackjack-battle-deluxe SETUP`"
+program = "DELUXE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.7
+
+[[door]]
+id = "blood-shed"
+title = "Blood Shed"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos blood-shed INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 91.1
+
+[[door]]
+id = "bob-dalton-free-games"
+title = "Bob Dalton Free Games"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos bob-dalton-free-games SETUP`"
+program = "BIOG.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 2.0
+
+[[door]]
+id = "cartel"
+title = "Cartel"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos cartel SETUP`"
+program = "CARTEL.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 4.2
+
+[[door]]
+id = "castle-siege"
+title = "Castle Siege"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos castle-siege INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 93.2
+
+[[door]]
+id = "chameleon"
+title = "Chameleon"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos chameleon CONFIG`"
+program = "CHAM.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 91.0
+
+[[door]]
+id = "dark-lands"
+title = "Dark Lands"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos dark-lands SETUP`"
+program = "DARKLAND.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 3.2
+
+[[door]]
+id = "death-masters"
+title = "Death Masters"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos death-masters SETUP`"
+program = "DEATH.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 3.7
+
+[[door]]
+id = "dice-duel"
+title = "Dice Duel"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos dice-duel SETUP`"
+program = "DUEL.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 3.4
+
+[[door]]
+id = "double-or-nothing"
+title = "Double or Nothing"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos double-or-nothing SETUP`"
+program = "NOTHING.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.8
+
+[[door]]
+id = "eclectic-avenue"
+title = "Eclectic Avenue"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos eclectic-avenue INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 90.7
+
+[[door]]
+id = "evidence"
+title = "Evidence"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos evidence SETUP`"
+program = "EVIDENCE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.8
+
+[[door]]
+id = "exitilus-v3-20"
+title = "Exitilus v3.20"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos exitilus-v3-20 INSTALL`"
+program = "EXITILUS.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 91.0
+
+[[door]]
+id = "flip-the-bits"
+title = "Flip the Bits"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships FTBCFG.EXE: run it once with `door dos flip-the-bits FTBCFG`"
+program = "FLIPBIT.EXE {drop_dir}DOOR.SYS"
+setup = "FTBCFG.EXE"
+seconds = 2.4
+
+[[door]]
+id = "freshwater-fishing-simulator"
+title = "Freshwater Fishing Simulator"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships FFSCFG.EXE: run it once with `door dos freshwater-fishing-simulator FFSCFG`"
+program = "FISHING.EXE {drop_dir}DOOR.SYS"
+setup = "FFSCFG.EXE"
+seconds = 1.5
+
+[[door]]
+id = "galaxy-5"
+title = "Galaxy 5"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos galaxy-5 INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.8
+
+[[door]]
+id = "gamble-n-guess"
+title = "Gamble 'N Guess"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos gamble-n-guess SETUP`"
+program = "GAMBLE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.8
+
+[[door]]
+id = "golf256"
+title = "Golf256"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos golf256 SETUP`"
+program = "BBSGOLF.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 91.0
+
+[[door]]
+id = "grounds-of-battle"
+title = "Grounds of Battle"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos grounds-of-battle INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.6
+
+[[door]]
+id = "grunt"
+title = "Grunt"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos grunt INSTALL`"
+program = "HELP.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.8
+
+[[door]]
+id = "hack-bbses"
+title = "Hack BBSes"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos hack-bbses SETUP`"
+program = "HACK.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 2.6
+
+[[door]]
+id = "iraqnoid"
+title = "Iraqnoid"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos iraqnoid SETUP`"
+program = "IRAQNOID.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 3.2
+
+[[door]]
+id = "jump-em"
+title = "Jump 'Em"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos jump-em SETUP`"
+program = "JUMPEM.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.5
+
+[[door]]
+id = "krazy-climber"
+title = "Krazy Climber"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos krazy-climber SETUP`"
+program = "KRAZY.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.7
+
+[[door]]
+id = "kumite"
+title = "Kumite"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos kumite CONFIG`"
+program = "KUMITE.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 3.4
+
+[[door]]
+id = "life-in-latexila"
+title = "Life in Latexila"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos life-in-latexila INSTALL`"
+program = "EVENT.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 2.2
+
+[[door]]
+id = "lite-car-challenge"
+title = "Lite Car Challenge"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos lite-car-challenge INSTALL`"
+program = "LITECARS.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 94.6
+
+[[door]]
+id = "lore"
+title = "Lore"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos lore INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 91.5
+
+[[door]]
+id = "mahjongg-solitare"
+title = "Mahjongg Solitare"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos mahjongg-solitare SETUP`"
+program = "MAHJONGG.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 2.9
+
+[[door]]
+id = "math-busters"
+title = "Math Busters"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos math-busters SETUP`"
+program = "MATH.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.5
+
+[[door]]
+id = "mechwars"
+title = "Mechwars"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos mechwars SETUP`"
+program = "MECHWARS.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.5
+
+[[door]]
+id = "melee-3-51"
+title = "Melee 3.51"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos melee-3-51 INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.9
+
+[[door]]
+id = "melee-3-52-melee-v3-52-public"
+title = "Melee 3.52 MELEE v3.52 Public Release"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos melee-3-52-melee-v3-52-public INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.7
+
+[[door]]
+id = "mind-boggle"
+title = "Mind Boggle"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos mind-boggle SETUP`"
+program = "BOGGLE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 2.0
+
+[[door]]
+id = "n-u-g-i-consortium-door-games"
+title = "N.U.G.I. ConSorTium Door Games"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos n-u-g-i-consortium-door-games INSTALL`"
+program = "BRT71EFR.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.8
+
+[[door]]
+id = "nukewars"
+title = "NukeWars"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos nukewars INSTALL`"
+program = "NUKE.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 4.1
+
+[[door]]
+id = "polaris-strike"
+title = "Polaris Strike"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos polaris-strike SETUP`"
+program = "POLARIS.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.8
+
+[[door]]
+id = "polaris-strike-2"
+title = "Polaris Strike 2"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos polaris-strike-2 SETUP`"
+program = "POLARIS.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 3.3
+
+[[door]]
+id = "primal-chaos"
+title = "Primal Chaos"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos primal-chaos INSTALL`"
+program = "CHAOS.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 5.8
+
+[[door]]
+id = "prime-base-door-games"
+title = "Prime Base Door Games"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos prime-base-door-games SETUP`"
+program = "5CS.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 5.4
+
+[[door]]
+id = "pro-bowling"
+title = "Pro-Bowling"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos pro-bowling SETUP`"
+program = "BOWL.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.3
+
+[[door]]
+id = "pro-golf"
+title = "Pro Golf"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos pro-golf SETUP`"
+program = "GOLF.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.5
+
+[[door]]
+id = "realm-of-kisom"
+title = "Realm of Kisom"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos realm-of-kisom CONFIG`"
+program = "250TO251.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 1.8
+
+[[door]]
+id = "robo-wars"
+title = "Robo Wars"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos robo-wars INSTALL`"
+program = "ROBO.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.6
+
+[[door]]
+id = "sage"
+title = "Sage"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SAGECFG.EXE: run it once with `door dos sage SAGECFG`"
+program = "SAGE.EXE {drop_dir}DOOR.SYS"
+setup = "SAGECFG.EXE"
+seconds = 1.9
+
+[[door]]
+id = "scavenger-hunt"
+title = "Scavenger Hunt"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos scavenger-hunt INSTALL`"
+program = "MAKENODE.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 92.6
+
+[[door]]
+id = "sinbaud"
+title = "Sinbaud"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos sinbaud INSTALL`"
+program = "SINBAUD.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 2.1
+
+[[door]]
+id = "solar-realms-elite"
+title = "Solar Realms Elite"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos solar-realms-elite INSTALL`"
+program = "SRDOOR.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 4.5
+
+[[door]]
+id = "sorcery"
+title = "Sorcery"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos sorcery INSTALL`"
+program = "SORCERY.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.8
+
+[[door]]
+id = "sr-hang"
+title = "SR-Hang"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos sr-hang INSTALL`"
+program = "SRH.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.4
+
+[[door]]
+id = "star-fight"
+title = "Star Fight"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos star-fight INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 93.2
+
+[[door]]
+id = "star-market"
+title = "Star Market"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos star-market INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 93.2
+
+[[door]]
+id = "steel-ice-hockey"
+title = "Steel & Ice Hockey"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos steel-ice-hockey SETUP`"
+program = "IMPORT.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 92.6
+
+[[door]]
+id = "subattack"
+title = "Subattack"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos subattack CONFIG`"
+program = "BRUN45.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 1.7
+
+[[door]]
+id = "super-recall"
+title = "Super Recall"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos super-recall SETUP`"
+program = "SUPER.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.4
+
+[[door]]
+id = "tank-command"
+title = "Tank Command"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos tank-command SETUP`"
+program = "TANK.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.6
+
+[[door]]
+id = "the-arkhaim-asylum"
+title = "The Arkhaim Asylum"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships ASYCFG.EXE: run it once with `door dos the-arkhaim-asylum ASYCFG`"
+program = "ASYLUME.EXE {drop_dir}DOOR.SYS"
+setup = "ASYCFG.EXE"
+seconds = 1.7
+
+[[door]]
+id = "the-awakening"
+title = "The Awakening"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos the-awakening SETUP`"
+program = "AWAKE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 91.1
+
+[[door]]
+id = "the-cove"
+title = "The Cove"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships COVECFG.EXE: run it once with `door dos the-cove COVECFG`"
+program = "THECOVE.EXE {drop_dir}DOOR.SYS"
+setup = "COVECFG.EXE"
+seconds = 2.4
+
+[[door]]
+id = "the-pit"
+title = "The Pit"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos the-pit CONFIG`"
+program = "PTERM.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 1.9
+
+[[door]]
+id = "the-wraith-of-khalal"
+title = "The Wraith of Khalal"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos the-wraith-of-khalal SETUP`"
+program = "WRAITH.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 91.0
+
+[[door]]
+id = "time-port"
+title = "Time Port"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos time-port INSTALL`"
+program = "TIMEPORT.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 1.7
+
+[[door]]
+id = "triple-dare"
+title = "Triple Dare"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos triple-dare SETUP`"
+program = "DARE.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.8
+
+[[door]]
+id = "tunnels-n-tombs"
+title = "Tunnels-n-Tombs"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos tunnels-n-tombs INSTALL`"
+program = "INSTALL.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 90.8
+
+[[door]]
+id = "txds-ashrella"
+title = "TXDS: Ashrella"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships INSTALL.EXE: run it once with `door dos txds-ashrella INSTALL`"
+program = "NINE.EXE {drop_dir}DOOR.SYS"
+setup = "INSTALL.EXE"
+seconds = 23.9
+
+[[door]]
+id = "ultimate-universe"
+title = "Ultimate Universe"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos ultimate-universe CONFIG`"
+program = "ULTIMATE.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 91.1
+
+[[door]]
+id = "vampires-2"
+title = "VAMPIRES 2"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships Install.Exe: run it once with `door dos vampires-2 Install.Exe`"
+program = "Vampires.Exe {drop_dir}DOOR.SYS"
+setup = "Install.Exe"
+seconds = 94.6
+
+[[door]]
+id = "virtual-hunt"
+title = "Virtual Hunt"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships CONFIG.EXE: run it once with `door dos virtual-hunt CONFIG`"
+program = "PIPE.EXE {drop_dir}DOOR.SYS"
+setup = "CONFIG.EXE"
+seconds = 1.6
+
+[[door]]
+id = "war-battlefield-america"
+title = "WAR! Battlefield America"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos war-battlefield-america SETUP`"
+program = "WAR.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 91.0
+
+[[door]]
+id = "wildwest"
+title = "WildWest"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships WILDCFG.EXE: run it once with `door dos wildwest WILDCFG`"
+program = "WILDWEST.EXE {drop_dir}DOOR.SYS"
+setup = "WILDCFG.EXE"
+seconds = 2.0
+
+[[door]]
+id = "xeno-quest"
+title = "XENO-QUEST"
+verdict = "needs-setup"
+detail = "the door sent only 0 bytes; it ships SETUP.EXE: run it once with `door dos xeno-quest SETUP`"
+program = "XQ.EXE {drop_dir}DOOR.SYS"
+setup = "SETUP.EXE"
+seconds = 1.6
+
+[[door]]
+id = "5-card-draw-poker"
+title = "5 Card Draw Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DPOKER.EXE {drop_dir}DOOR.SYS"
+seconds = 3.1
+
+[[door]]
+id = "age-of-war"
+title = "Age of War"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AGE_WAR.EXE {drop_dir}DOOR.SYS"
+seconds = 1.9
+
+[[door]]
+id = "ansigames"
+title = "ANSIGAMES"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ANSGAM30.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "arena-of-the-ancients"
+title = "Arena of the Ancients"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ANCIENT.EXE {drop_dir}DOOR.SYS"
+seconds = 1.9
+
+[[door]]
+id = "arm-of-the-gold-griffin"
+title = "ARM of the GOLD Griffin"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL START.BAT {node}"
+seconds = 1.8
+
+[[door]]
+id = "arrowbridge-i"
+title = "Arrowbridge I"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ABRIDGE.EXE {drop_dir}DOOR.SYS"
+seconds = 3.1
+
+[[door]]
+id = "arrowbridge-i-keymaker"
+title = "Arrowbridge I Keymaker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ABRKEY.COM {drop_dir}DOOR.SYS"
+seconds = 90.8
+
+[[door]]
+id = "arrowbridge-ii"
+title = "Arrowbridge II"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AB2.EXE {drop_dir}DOOR.SYS"
+seconds = 3.2
+
+[[door]]
+id = "assassin"
+title = "Assassin"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ASNPC.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "avatars-of-screaming-steel"
+title = "Avatars of Screaming Steel"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL INSTALL.BAT {node}"
+seconds = 4.6
+
+[[door]]
+id = "axe-and-fang"
+title = "Axe and Fang"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AXE.EXE {drop_dir}DOOR.SYS"
+seconds = 2.9
+
+[[door]]
+id = "barneysplat"
+title = "BarneySplat"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BS.EXE {drop_dir}DOOR.SYS"
+seconds = 1.3
+
+[[door]]
+id = "bbs-roulette"
+title = "BBS Roulette"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ROULETTE.EXE {drop_dir}DOOR.SYS"
+seconds = 6.6
+
+[[door]]
+id = "big-boggle-word-game"
+title = "Big Boggle Word Game"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL BOG.BAT {node}"
+seconds = 1.8
+
+[[door]]
+id = "board-master"
+title = "Board Master"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BBSMSTR.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "brainex-door-master-and-programs"
+title = "Brainex Door Master and Programs"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BRAIN.EXE {drop_dir}DOOR.SYS"
+seconds = 6.6
+
+[[door]]
+id = "buccaneer"
+title = "Buccaneer"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BUCK210.EXE {drop_dir}DOOR.SYS"
+seconds = 3.7
+
+[[door]]
+id = "buzz-1-3"
+title = "Buzz 1.3"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BUZZ.EXE {drop_dir}DOOR.SYS"
+seconds = 1.9
+
+[[door]]
+id = "caribbean-contraband"
+title = "Caribbean Contraband"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CARIB28.EXE {drop_dir}DOOR.SYS"
+seconds = 3.1
+
+[[door]]
+id = "catacombs"
+title = "Catacombs"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL INSTALL.BAT {node}"
+seconds = 91.5
+
+[[door]]
+id = "com-checkers"
+title = "Com Checkers"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "COMCHECK.EXE {drop_dir}DOOR.SYS"
+seconds = 4.6
+
+[[door]]
+id = "cop-squad"
+title = "Cop Squad"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SQUAD.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "crime-quest"
+title = "Crime Quest"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL INSTALL.BAT {node}"
+seconds = 91.1
+
+[[door]]
+id = "darkness-v2-0-0"
+title = "Darkness v2.0.0"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DARK16.EXE {drop_dir}DOOR.SYS"
+seconds = 2.1
+
+[[door]]
+id = "day-of-reckoning"
+title = "Day of Reckoning"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DOOR.EXE {drop_dir}DOOR.SYS"
+seconds = 3.2
+
+[[door]]
+id = "deluxe-hilo"
+title = "Deluxe HiLo"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DHILO12.EXE {drop_dir}DOOR.SYS"
+seconds = 4.5
+
+[[door]]
+id = "detonate"
+title = "Detonate"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DETON14.EXE {drop_dir}DOOR.SYS"
+seconds = 2.9
+
+[[door]]
+id = "dirt-cheap-software"
+title = "Dirt Cheap Software"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "10TO11.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "dogworld"
+title = "DogWorld"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL UNPACK.BAT {node}"
+seconds = 91.1
+
+[[door]]
+id = "domain-poker"
+title = "Domain Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DPOKER.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "dust-to-dust"
+title = "Dust to Dust"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "D2DGAME.EXE {drop_dir}DOOR.SYS"
+seconds = 4.4
+
+[[door]]
+id = "empires-at-war"
+title = "Empires at War"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "EAW2BBS.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "esp"
+title = "ESP"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ESP!.EXE {drop_dir}DOOR.SYS"
+seconds = 4.5
+
+[[door]]
+id = "esterian-conquest"
+title = "Esterian Conquest"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ECGAME.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "falcon-s-eye"
+title = "Falcon's Eye"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FEV106.EXE {drop_dir}DOOR.SYS"
+seconds = 91.4
+
+[[door]]
+id = "falkenpede"
+title = "Falkenpede"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FALKPEDE.EXE {drop_dir}DOOR.SYS"
+seconds = 33.3
+
+[[door]]
+id = "farmers-and-kings"
+title = "Farmers and Kings"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "17TO2.EXE {drop_dir}DOOR.SYS"
+seconds = 1.5
+
+[[door]]
+id = "field-of-honor"
+title = "Field of Honor"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FOH2.EXE {drop_dir}DOOR.SYS"
+seconds = 3.2
+
+[[door]]
+id = "food-fight"
+title = "Food Fight"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FFBULL.EXE {drop_dir}DOOR.SYS"
+seconds = 28.6
+
+[[door]]
+id = "food-wars"
+title = "Food Wars"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "11TO20.EXE {drop_dir}DOOR.SYS"
+seconds = 2.5
+
+[[door]]
+id = "forces-of-darkness"
+title = "Forces of Darkness"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FOD.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "funky-jewel-master"
+title = "Funky Jewel Master"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JEWEL.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "funky-jewel-master-corrected-exe"
+title = "Funky Jewel Master Corrected EXE files"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JEWEL.EXE {drop_dir}DOOR.SYS"
+seconds = 2.9
+
+[[door]]
+id = "future-runner"
+title = "Future Runner"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FUTURE.EXE {drop_dir}DOOR.SYS"
+seconds = 7.0
+
+[[door]]
+id = "galactic-empire"
+title = "Galactic Empire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL GALAC.BAT {node}"
+seconds = 1.6
+
+[[door]]
+id = "gang-warz"
+title = "Gang Warz"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "GANGWARZ.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "gold-hunt"
+title = "Gold Hunt"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL GOLDHUNT.BAT {node}"
+seconds = 2.4
+
+[[door]]
+id = "gothik"
+title = "Gothik"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL gothik.bat {node}"
+seconds = 91.1
+
+[[door]]
+id = "gutterbowl"
+title = "GuTTeRBoWL"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "gbowl16.exe {drop_dir}DOOR.SYS"
+seconds = 2.2
+
+[[door]]
+id = "gutterbowl-igm-pack"
+title = "GuTTeRBoWL IGM Pack"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "gbcolr16.exe {drop_dir}DOOR.SYS"
+seconds = 91.4
+
+[[door]]
+id = "high-seas-armada"
+title = "High Seas Armada"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "HSA40.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "hobbit-trivia"
+title = "Hobbit Trivia"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "HOB_TRV4.EXE {drop_dir}DOOR.SYS"
+seconds = 1.4
+
+[[door]]
+id = "imperium"
+title = "Imperium"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "IMPERIUM.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "inferno"
+title = "Inferno"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "INFERNO.EXE {drop_dir}DOOR.SYS"
+seconds = 2.1
+
+[[door]]
+id = "inter-steller-annihilation"
+title = "Inter-Steller Annihilation"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL STARTISA.BAT {node}"
+seconds = 1.6
+
+[[door]]
+id = "iron-war"
+title = "Iron War"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "IW.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "island-empires"
+title = "Island Empires"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ISLAND.EXE {drop_dir}DOOR.SYS"
+seconds = 7.1
+
+[[door]]
+id = "jns-5-card-draw-poker"
+title = "JNS - 5 Card Draw Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DRAWPOKE.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "jns-amazing-memory"
+title = "JNS - Amazing Memory"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AMAZING.EXE {drop_dir}DOOR.SYS"
+seconds = 92.1
+
+[[door]]
+id = "jns-bomb-squad"
+title = "JNS - Bomb Squad"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BOMBSQAD.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "jns-boxed-poker"
+title = "JNS - Boxed Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BOXPOKER.EXE {drop_dir}DOOR.SYS"
+seconds = 91.5
+
+[[door]]
+id = "jns-double-solitree"
+title = "JNS - Double SoliTree"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DOUBLEST.EXE {drop_dir}DOOR.SYS"
+seconds = 2.9
+
+[[door]]
+id = "jns-forty-thieves"
+title = "JNS - Forty Thieves"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FTHIEVES.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "jns-free-cell-solitaire"
+title = "JNS - Free Cell Solitaire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "FREECELL.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "jns-golf-solitaire"
+title = "JNS - Golf Solitaire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "GOLF-ST.EXE {drop_dir}DOOR.SYS"
+seconds = 11.4
+
+[[door]]
+id = "jns-idiot-s-delight"
+title = "JNS - Idiot's Delight"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "ID13TO15.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "jns-in-between"
+title = "JNS - In-Between"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "NBETWEEN.EXE {drop_dir}DOOR.SYS"
+seconds = 11.7
+
+[[door]]
+id = "jns-kings-last"
+title = "JNS - Kings Last"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 3.5
+
+[[door]]
+id = "jns-match-two"
+title = "JNS - Match-Two"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "jns-montana-solitaire"
+title = "JNS - Montana Solitaire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "MONTANA.EXE {drop_dir}DOOR.SYS"
+seconds = 11.4
+
+[[door]]
+id = "jns-on-the-edge"
+title = "JNS - On the Edge"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 1.4
+
+[[door]]
+id = "jns-press-your-luck"
+title = "JNS - Press Your Luck"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "jns-quote-fall"
+title = "JNS - Quote Fall"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 3.4
+
+[[door]]
+id = "jns-slider-solitaire"
+title = "JNS - Slider Solitaire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SLIDER.EXE {drop_dir}DOOR.SYS"
+seconds = 3.6
+
+[[door]]
+id = "jns-soli-tree"
+title = "JNS - Soli-Tree"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SOLITREE.EXE {drop_dir}DOOR.SYS"
+seconds = 12.6
+
+[[door]]
+id = "jns-strike-s-spares-door"
+title = "JNS - Strike's & Spares Door"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "STRIKES.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "jns-the-eliminator"
+title = "JNS - The Eliminator"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "THELIMIN.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "jns-the-great-white-card"
+title = "JNS - The Great White Card"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "GREATWHT.EXE {drop_dir}DOOR.SYS"
+seconds = 91.1
+
+[[door]]
+id = "jns-the-puzzle-machine"
+title = "JNS - The Puzzle Machine"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 4.3
+
+[[door]]
+id = "jns-three-shuffles-and-a-draw"
+title = "JNS - Three Shuffles and a Draw"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "THREE.EXE {drop_dir}DOOR.SYS"
+seconds = 2.6
+
+[[door]]
+id = "jns-trapper"
+title = "JNS - Trapper"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 2.3
+
+[[door]]
+id = "jns-treasure-trove"
+title = "JNS - Treasure Trove"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JNSCHAMP.EXE {drop_dir}DOOR.SYS"
+seconds = 1.5
+
+[[door]]
+id = "jns-tri-peaks-solitaire"
+title = "JNS - Tri-Peaks Solitaire"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "TRIPEAKS.EXE {drop_dir}DOOR.SYS"
+seconds = 11.3
+
+[[door]]
+id = "jns-two-card-poker"
+title = "JNS - Two-Card Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "TWO-CARD.EXE {drop_dir}DOOR.SYS"
+seconds = 11.4
+
+[[door]]
+id = "jns-yacht"
+title = "JNS - Yacht"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "YACHT.EXE {drop_dir}DOOR.SYS"
+seconds = 92.2
+
+[[door]]
+id = "junkyard"
+title = "JunkYard"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "JUNKYARD.EXE {drop_dir}DOOR.SYS"
+seconds = 4.9
+
+[[door]]
+id = "king-of-the-board"
+title = "King of the Board"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "KING821.EXE {drop_dir}DOOR.SYS"
+seconds = 7.5
+
+[[door]]
+id = "kingdom-come"
+title = "Kingdom Come"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL KC.BAT {node}"
+seconds = 2.6
+
+[[door]]
+id = "kingdoms"
+title = "Kingdoms"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "KINGDOM.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "lands-of-crom"
+title = "Lands of Crom"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CROM.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "lasso"
+title = "Lasso"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "LASSO!.EXE {drop_dir}DOOR.SYS"
+seconds = 5.2
+
+[[door]]
+id = "late-nite-door-game-collection"
+title = "Late-Nite Door Game Collection"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SERIALNU.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "leech"
+title = "Leech"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "LEECH.EXE {drop_dir}DOOR.SYS"
+seconds = 1.9
+
+[[door]]
+id = "lemonade"
+title = "Lemonade"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "LEMON.EXE {drop_dir}DOOR.SYS"
+seconds = 4.6
+
+[[door]]
+id = "leperacy"
+title = "Leperacy"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "LEPERACY.EXE {drop_dir}DOOR.SYS"
+seconds = 1.5
+
+[[door]]
+id = "life-and-death"
+title = "Life and Death"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "LIFE.EXE {drop_dir}DOOR.SYS"
+seconds = 91.8
+
+[[door]]
+id = "lords-of-irongate"
+title = "Lords of Irongate"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = 'LOIR203\IRONGATE.EXE {drop_dir}DOOR.SYS'
+seconds = 2.0
+
+[[door]]
+id = "mad-king-s-dungeon"
+title = "MAD KING'S DUNGEON"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DUNGEON.EXE {drop_dir}DOOR.SYS"
+seconds = 4.8
+
+[[door]]
+id = "master-mind"
+title = "Master Mind"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "dm-mm.exe {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "mine-zone"
+title = "Mine Zone"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "MINEZONE.EXE {drop_dir}DOOR.SYS"
+seconds = 4.6
+
+[[door]]
+id = "mines-of-gorr"
+title = "Mines of Gorr"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "GENGORR.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "mission-2-v2-01-vacation-in-hell"
+title = "Mission #2 v2.01 - Vacation In Hell"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "MISSION2.EXE {drop_dir}DOOR.SYS"
+seconds = 91.1
+
+[[door]]
+id = "mission-control"
+title = "Mission Control"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "MC20.EXE {drop_dir}DOOR.SYS"
+seconds = 93.6
+
+[[door]]
+id = "motor-city-game-collection"
+title = "Motor City Game Collection"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "MCBOWL.EXE {drop_dir}DOOR.SYS"
+seconds = 3.2
+
+[[door]]
+id = "murder-motel"
+title = "Murder Motel"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AUTOMAP.EXE {drop_dir}DOOR.SYS"
+seconds = 2.0
+
+[[door]]
+id = "new-york-2008"
+title = "New York 2008"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "NY2008.EXE {drop_dir}DOOR.SYS"
+seconds = 1.5
+
+[[door]]
+id = "nuclear-war"
+title = "Nuclear War"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "NUKE.EXE {drop_dir}DOOR.SYS"
+seconds = 5.8
+
+[[door]]
+id = "operation-overkill"
+title = "Operation Overkill"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "OOII.EXE {drop_dir}DOOR.SYS"
+seconds = 3.4
+
+[[door]]
+id = "outpost-trader"
+title = "Outpost Trader"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "100TO101.EXE {drop_dir}DOOR.SYS"
+seconds = 91.1
+
+[[door]]
+id = "paladin-serial"
+title = "Paladin Serial"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "PAL_SER.COM {drop_dir}DOOR.SYS"
+seconds = 91.2
+
+[[door]]
+id = "realm-of-kisom-keymaker"
+title = "Realm of Kisom Keymaker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "PZ_ROK25.EXE {drop_dir}DOOR.SYS"
+seconds = 93.2
+
+[[door]]
+id = "rebel-kingdom"
+title = "Rebel Kingdom"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "REBEL.EXE {drop_dir}DOOR.SYS"
+seconds = 8.3
+
+[[door]]
+id = "riverboat-blackjack"
+title = "Riverboat Blackjack"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "RBBJACK.EXE {drop_dir}DOOR.SYS"
+seconds = 49.4
+
+[[door]]
+id = "scrabble-door"
+title = "Scrabble Door"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SCRABDOR.EXE {drop_dir}DOOR.SYS"
+seconds = 2.0
+
+[[door]]
+id = "scramble"
+title = "Scramble"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SCRAMBLE.EXE {drop_dir}DOOR.SYS"
+seconds = 4.6
+
+[[door]]
+id = "shadow-board"
+title = "Shadow Board"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "AUX1.EXE {drop_dir}DOOR.SYS"
+seconds = 4.9
+
+[[door]]
+id = "skigame"
+title = "SkiGame"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SKI.EXE {drop_dir}DOOR.SYS"
+seconds = 3.9
+
+[[door]]
+id = "space-dynasty"
+title = "Space Dynasty"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DYNASTY.EXE {drop_dir}DOOR.SYS"
+seconds = 3.6
+
+[[door]]
+id = "stack-em"
+title = "Stack' Em"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "STACKEM.EXE {drop_dir}DOOR.SYS"
+seconds = 6.5
+
+[[door]]
+id = "stardock-loco"
+title = "Stardock Loco"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BLKMKT1.EXE {drop_dir}DOOR.SYS"
+seconds = 1.9
+
+[[door]]
+id = "strike-9"
+title = "Strike 9"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "STRIK932.EXE {drop_dir}DOOR.SYS"
+seconds = 5.1
+
+[[door]]
+id = "super-rig"
+title = "Super Rig"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "SUPERIG.EXE {drop_dir}DOOR.SYS"
+seconds = 3.5
+
+[[door]]
+id = "thabean-knights"
+title = "Thabean Knights"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "PLAYDOC.EXE {drop_dir}DOOR.SYS"
+seconds = 90.9
+
+[[door]]
+id = "the-arcadian-legends"
+title = "The Arcadian Legends"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "TALV103.EXE {drop_dir}DOOR.SYS"
+seconds = 91.4
+
+[[door]]
+id = "the-dragon-s-claw"
+title = "The Dragon's Claw"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "DRAGON.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "thunder-valley"
+title = "Thunder Valley"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "THUNDER.EXE {drop_dir}DOOR.SYS"
+seconds = 4.3
+
+[[door]]
+id = "time-of-chaos"
+title = "Time of Chaos"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CALL INSTALL.BAT {node}"
+seconds = 91.6
+
+[[door]]
+id = "tiny-hangman"
+title = "Tiny Hangman"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = 'dos\THANG.EXE {drop_dir}DOOR.SYS'
+seconds = 3.2
+
+[[door]]
+id = "tournament-word-guess"
+title = "Tournament Word Guess"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "GUESS.EXE {drop_dir}DOOR.SYS"
+seconds = 4.8
+
+[[door]]
+id = "tractor-pull-nationals"
+title = "Tractor Pull Nationals"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "TRACPULL.EXE {drop_dir}DOOR.SYS"
+seconds = 1.4
+
+[[door]]
+id = "traffic-jam"
+title = "Traffic Jam"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "TRAFFIC.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "treehouse-truants"
+title = "TreeHouse Truants"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "THT.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "usurper"
+title = "Usurper"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "USURPER.EXE {drop_dir}DOOR.SYS"
+seconds = 91.3
+
+[[door]]
+id = "vampire-knights"
+title = "Vampire Knights"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "VAMPIRE.EXE {drop_dir}DOOR.SYS"
+seconds = 91.0
+
+[[door]]
+id = "video-poker"
+title = "Video Poker"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "VIDEOP.EXE {drop_dir}DOOR.SYS"
+seconds = 5.0
+
+[[door]]
+id = "virtual-sysop"
+title = "Virtual Sysop"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "vsedit.exe {drop_dir}DOOR.SYS"
+seconds = 2.0
+
+[[door]]
+id = "w-w-communications-door-collection"
+title = "W & W Communications Door Collection"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = 'noose\NSEREG.EXE {drop_dir}DOOR.SYS'
+seconds = 93.0
+
+[[door]]
+id = "weiner-boy"
+title = "Weiner Boy"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "WEINER.EXE {drop_dir}DOOR.SYS"
+seconds = 1.4
+
+[[door]]
+id = "wizard-maze-3d"
+title = "Wizard Maze 3D"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "OLD2NEW.EXE {drop_dir}DOOR.SYS"
+seconds = 1.6
+
+[[door]]
+id = "wizards-arena"
+title = "Wizards Arena"
+verdict = "no-answer"
+detail = "the door sent only 95 bytes; no setup program found (check its docs for the command line)"
+program = "WIZARD.EXE {drop_dir}DOOR.SYS"
+screen = "An error has occurred -- please report it to the sysop! Hit ENTER key to continue..."
+seconds = 93.8
+
+[[door]]
+id = "word-nerd"
+title = "Word Nerd"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "WN21.EXE {drop_dir}DOOR.SYS"
+seconds = 4.5
+
+[[door]]
+id = "world-of-tears"
+title = "World Of Tears"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "WOT.EXE {drop_dir}DOOR.SYS"
+seconds = 1.8
+
+[[door]]
+id = "yang-fist"
+title = "Yang Fist"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "YANG.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "yankee-trader"
+title = "Yankee Trader"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "BRUN30.EXE {drop_dir}DOOR.SYS"
+seconds = 1.7
+
+[[door]]
+id = "yankees-and-red-necks"
+title = "Yankees and Red Necks"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "CONVNEWS.EXE {drop_dir}DOOR.SYS"
+seconds = 3.6
+
+[[door]]
+id = "yertle"
+title = "Yertle"
+verdict = "no-answer"
+detail = "the door sent only 0 bytes; no setup program found (check its docs for the command line)"
+program = "YERTLE.EXE {drop_dir}DOOR.SYS"
+seconds = 90.9
+
+[[door]]
+id = "doormania"
+title = "DoorMania"
+verdict = "broken"
+detail = "unpacking /home/runner/work/_temp/bbs/data/cache/doors/dm405.zip: mapname:  conversion of doormania405.registered/sbbs/xtrn/dm405/� failed"
+seconds = 1.0
+
+[[door]]
+id = "lachrymator"
+title = "Lachrymator"
+verdict = "broken"
+detail = "nothing in the archive runs on Lantern"
+seconds = 0.5
+
+[[door]]
+id = "another-day-at-the-races"
+title = "Another Day at the Races"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/another-day-at-the-races/games/another-day-at-the-races/build.sh"
+seconds = 1.7
+
+[[door]]
+id = "galactic-dynasty-2"
+title = "Galactic Dynasty 2"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/galactic-dynasty-2/games/galactic-dynasty-2/GalacticDynasty2"
+seconds = 0.6
+
+[[door]]
+id = "magislots"
+title = "MagiSlots"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/magislots/games/magislots/build.sh"
+seconds = 1.7
+
+[[door]]
+id = "robot-chase"
+title = "Robot Chase"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/robot-chase/games/robot-chase/build.sh"
+seconds = 0.4
+
+[[door]]
+id = "steller-quest"
+title = "Steller Quest"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/steller-quest/games/steller-quest/sqed"
+seconds = 0.8
+
+[[door]]
+id = "sudoku2"
+title = "Sudoku2"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/sudoku2/games/sudoku2/build.sh"
+seconds = 0.2
+
+[[door]]
+id = "titanslots"
+title = "TitanSlots"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/titanslots/games/titanslots/build.sh"
+seconds = 0.2
+
+[[door]]
+id = "u-boat"
+title = "U-Boat"
+verdict = "skipped"
+detail = "a Linux program: not run without --trust-native"
+program = "/home/runner/work/_temp/bbs/run/door-tools/triage/u-boat/games/u-boat/install.sh"
+seconds = 0.4

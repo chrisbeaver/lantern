@@ -24,6 +24,7 @@
       let ok = words.every((w) => d.search.includes(w));
       if (ok && plat.value === "run") ok = d.run === "1";
       else if (ok && plat.value === "other") ok = !p.includes("linux") && !p.includes("dos") && d.plat !== "";
+      else if (ok && plat.value === "linux") ok = p.includes("linux") || p.includes("source");
       else if (ok && plat.value) ok = p.includes(plat.value);
       if (ok && auto.checked) ok = d.auto === "1";
       if (ok && key.checked) ok = d.key === "1";

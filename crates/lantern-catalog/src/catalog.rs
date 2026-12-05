@@ -154,8 +154,13 @@ pub struct Filter {
 
 impl Filter {
     fn accepts(&self, d: &Entry) -> bool {
-        if self.platform.is_some_and(|p| !d.platforms.contains(&p)) {
-            return false;
+        if let Some(p) = self.platform {
+            // "Linux" includes doors built from source: they become Linux programs.
+            let ok = d.platforms.contains(&p)
+                || (p == Platform::Linux && d.platforms.contains(&Platform::Source));
+            if !ok {
+                return false;
+            }
         }
         if self.recipes_only && d.recipe.is_none() {
             return false;
@@ -255,6 +260,7 @@ platforms = ["win32"]
             ..Filter::default()
         };
         assert_eq!(c.search("", &linux)[0].id, "galactic-dynasty-2");
+        assert_eq!(c.search("", &linux).len(), 1);
         assert_eq!(
             c.get("galactic-dynasty-2").unwrap().best_platform(),
             Some(Platform::Linux)

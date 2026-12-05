@@ -467,7 +467,8 @@ fn browse(
     );
     for d in &found {
         let mut notes = Vec::new();
-        if let Some(f) = triaged.get(&d.id) {
+        // A recipe replaces whatever triage found.
+        if let Some(f) = triaged.get(&d.id).filter(|_| d.recipe.is_none()) {
             notes.push(match f.verdict {
                 Verdict::Works => "works",
                 Verdict::NeedsSetup => "setup",
@@ -559,7 +560,7 @@ fn info(paths: &Paths, id: &str) -> anyhow::Result<()> {
             say(&format!("  More:       {p}"));
         }
     }
-    if let Some(f) = triage_results(paths).get(key) {
+    if let Some(f) = triage_results(paths).get(key).filter(|_| recipe.is_none()) {
         say(&format!(
             "\n  Triage:     {} ({})",
             f.verdict.label(),
@@ -670,11 +671,14 @@ fn install_door(
                     ));
                 }
             }
-            _ => {
+            // Abandoned shareware: fetch the keys people have published for it.
+            Status::Abandoned => {
                 if let Some(e) = cat.as_ref().and_then(|c| c.get(&r.id)) {
                     offer_keys(paths, e, &done.dir, &mut log)?;
                 }
             }
+            // Free and open-source doors need no key.
+            Status::Free | Status::OpenSource => {}
         }
         return Ok(done);
     }

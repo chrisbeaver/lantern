@@ -1,0 +1,66 @@
+# Solar Realms Elite: Amit Patel's 1995 space-empire door, as Joe Shaw's reconstruction
+# (https://github.com/joeshaw/sre-reconstructed): a C++ rebuild of the original 0.994b
+# that runs natively on Linux. MIT-licensed source, distributed with Amit Patel's
+# permission; it ships Patel's original data files and is always registered.
+#
+# Built from a pinned commit (needs git, make and a C++ compiler: build-essential), then
+# the game directory is set up and a galaxy created by answering the game's reset prompts.
+# What tools/doors/sre-setup.sh does by hand.
+#
+# No DOS build: the original SRE.EXE won't start a session on a clock past 1999 (see
+# docs/doors.md); the reconstruction runs its clock 44 years behind for that.
+
+id = "solar-realms-elite"
+title = "Solar Realms Elite"
+aliases = ["sre"]
+status = "open-source"
+
+[[build]]
+id = "source"
+platform = "source"
+version = "0.994b (reconstruction 5c80652)"
+note = "Native Linux, built from Joe Shaw's reconstruction of the 1995 original."
+
+[[build.step]]
+action = "git"
+repo = "https://github.com/joeshaw/sre-reconstructed"
+commit = "5c80652f7c7ce9e8d532f05abbcd5d2a2be92f21"
+into = "src"
+
+[[build.step]]
+action = "shell"
+run = "make -C src --quiet sre"
+timeout_secs = 900
+creates = ["src/sre"]
+
+# The release's data files (help, screens, research table) become the game directory.
+[[build.step]]
+action = "shell"
+run = "mkdir -p game && cp -R src/game/. game/ && rm -f game/.gitattributes && mkdir -p game/DATA game/NEWS game/BACKUP"
+creates = ["game/DATA"]
+
+# Create the galaxy: the sysop menu's prompts answered in order (sysop, board, galaxy
+# name), defaults for every setting, then Q.
+[[build.step]]
+action = "shell"
+run = """export SYSOP='{sysop}' BBS='{bbs}'; { printf '%s\\r%s\\r' "$SYSOP" "$BBS"; printf '2%s\\rYY' 'Lantern Galaxy'; for i in $(seq 1 30); do printf '\\r'; done; printf 'Q'; } | SRE_DIR=game ./src/sre reset > reset.log 2>&1 && grep -q 'Lantern Galaxy' reset.log"""
+creates = ["game/DATA/SYSTEM.II"]
+
+[build.door]
+name = "Solar Realms Elite"
+key = "S"
+description = "Galactic empires"
+working_dir = "{dir}/game"
+drop_files = ["doorfile.sr"]
+# One player at a time: the game's own InUse.SR lock is cleared before each run, which is
+# safe because Lantern's lock (multi_node = false) is held.
+multi_node = false
+command = ["/bin/sh", "-c", "rm -f InUse.SR && cp \"$LANTERN_DROPFILE\" DOORFILE.SR && exec \"{dir}/src/sre\""]
+env = { SRE_CHARSET = "{charset}" }
+
+# A new caller: the title screen, then the game's own pause prompt.
+[build.verify]
+script = [
+  { expect = "Interstellar Imperialists" },
+  { expect = "PAUSED" },
+]
