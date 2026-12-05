@@ -11,6 +11,9 @@
 //! * [`expect`]: drive interactive programs (DOS setup tools, the game itself) by
 //!   waiting for text and typing answers.
 //! * [`verify`]: launch an installed door the way a caller would and check it answers.
+//! * [`record`]: record a sysop running a door's setup by hand and write a recipe from it.
+//! * [`triage`]: try every catalog door in a scratch board and sort them: works, needs
+//!   its setup program, doesn't answer, broken.
 //!
 //! No game files are stored in the repository: everything is fetched on the sysop's
 //! machine from the archives the catalog names.
@@ -21,6 +24,8 @@ pub mod expect;
 pub mod fetch;
 pub mod install;
 pub mod recipe;
+pub mod record;
+pub mod triage;
 pub mod verify;
 
 use std::path::PathBuf;
@@ -37,7 +42,7 @@ pub enum CatalogError {
     Download(String),
     #[error("{0} is not installed (needed for this door): {1}")]
     Missing(String, String),
-    #[error("setup step failed: {0}")]
+    #[error("{0}")]
     Step(String),
     #[error("{0}")]
     Door(#[from] lantern_doors::DoorError),

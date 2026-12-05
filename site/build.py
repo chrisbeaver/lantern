@@ -113,9 +113,14 @@ def polish(body: str) -> str:
 
 
 def page(title: str, content: str, *, active: str = "", description: str = "") -> str:
+    entries = []
+    for slug, name, *_ in DOCS:
+        entries.append((slug, name))
+        if slug == "doors":
+            entries.append(("catalog", "Door catalog"))
     nav = "\n".join(
         f'<a href="{slug}.html"{" class=\"active\"" if slug == active else ""}>{html.escape(name)}</a>'
-        for slug, name, *_ in DOCS
+        for slug, name in entries
     )
     tpl = (SITE / "templates" / "page.html").read_text(encoding="utf-8")
     return (
@@ -244,8 +249,167 @@ def lantern_svg() -> str:
     return svg.replace("<svg ", '<svg class="lantern" ', 1)
 
 
+PLATFORM_LABEL = {
+    "linux": "Linux",
+    "source": "Source",
+    "dos": "DOS",
+    "win32": "Win32",
+    "win16/os2": "Win16/OS2",
+    "os2": "OS/2",
+}
+PLATFORM_ORDER = ["linux", "source", "dos", "win32", "win16/os2", "os2"]
+TRIAGE_LABEL = {
+    "works": "works as-is",
+    "needs-setup": "needs setup",
+    "no-answer": "no answer",
+    "broken": "broken",
+}
+
+
+def load_toml(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def catalog_page() -> str:
+    """The whole door catalog as a filterable, sortable table."""
+    doors_dir = ROOT / "assets" / "doors"
+    cat = load_toml(doors_dir / "catalog.toml").get("door", [])
+    recipes = {}
+    for r in sorted((doors_dir / "recipes").glob("*.toml")):
+        data = load_toml(r)
+        recipes[data.get("id", r.stem)] = data
+    triage = {d["id"]: d for d in load_toml(doors_dir / "triage.toml").get("door", [])}
+
+    rows = []
+    counts = {"all": len(cat), "linux": 0, "dos": 0, "auto": 0, "key": 0}
+    for d in sorted(cat, key=lambda d: d["title"].lower()):
+        plats = sorted(d.get("platforms", []), key=lambda p: PLATFORM_ORDER.index(p) if p in PLATFORM_ORDER else 99)
+        runnable = bool(d.get("file")) and any(p in ("linux", "dos") for p in plats)
+        recipe = recipes.get(d.get("recipe") or d["id"])
+        has_key = bool(d.get("key")) or bool(d.get("free_key"))
+        tri = triage.get(d["id"], {}).get("verdict", "")
+        counts["linux"] += "linux" in plats
+        counts["dos"] += "dos" in plats
+        counts["auto"] += recipe is not None
+        counts["key"] += has_key
+        alias = (recipe or {}).get("aliases", [d["id"]])[0] if recipe else d["id"]
+        chips = "".join(
+            f'<span class="chip-p p-{html.escape(p.replace("/", "-"))}">{html.escape(PLATFORM_LABEL.get(p, p))}</span>'
+            for p in plats
+        ) or '<span class="muted">unknown</span>'
+        notes = []
+        if recipe:
+            notes.append('<span class="tag auto" title="Installs and sets itself up with no questions">auto</span>')
+        if has_key:
+            kind = "free key" if d.get("free_key") else ("keygen" if any(k.get("kind") == "keygen" for k in d.get("key", [])) else "key")
+            notes.append(f'<span class="tag key" title="A registration key or key generator is published">{kind}</span>')
+        if tri in TRIAGE_LABEL:
+            notes.append(f'<span class="tag t-{tri}" title="What door triage found">{TRIAGE_LABEL[tri]}</span>')
+        links = []
+        # A door with a recipe installs the recipe's download (e.g. LORD 4.06, not 4.07).
+        recipe_files = [
+            {"name": x["name"], "urls": x["urls"], "size": None}
+            for b in (recipe or {}).get("build", [])[:1]
+            for x in b.get("download", [])
+        ]
+        files = recipe_files or d.get("file", [])
+        if files:
+            f = files[0]
+            kb = (f.get("size") or 0) // 1024
+            links.append(f'<a href="{html.escape(f["urls"][0])}" title="Download ({kb} KB)">{html.escape(f["name"])}</a>')
+        if d.get("page"):
+            links.append(f'<a href="{html.escape(d["page"])}">wiki</a>')
+        summary = d.get("summary", "")
+        meta = " · ".join(x for x in [d.get("version") and f"v{d['version']}"] if x)
+        cmd = f"sudo -u lantern lantern-server door install {alias}" if runnable else ""
+        install = (
+            f'<button class="copy" data-copy="{html.escape(cmd)}" title="Copy the install command">'
+            f'<code>door install {html.escape(alias)}</code></button>'
+            if cmd
+            else '<span class="muted">not runnable</span>'
+        )
+        search = " ".join([d["title"], d.get("author") or "", summary, d["id"]]).lower()
+        rows.append(
+            f'<tr data-search="{html.escape(search)}" data-plat="{" ".join(plats)}" '
+            f'data-run="{int(runnable)}" data-auto="{int(recipe is not None)}" data-key="{int(has_key)}" '
+            f'data-triage="{tri}" data-title="{html.escape(d["title"].lower())}" '
+            f'data-author="{html.escape((d.get("author") or "~").lower())}" data-year="{d.get("year") or 9999}">'
+            f'<td class="c-title"><strong>{html.escape(d["title"])}</strong>'
+            f'{" <span class=muted>" + html.escape(meta) + "</span>" if meta else ""}'
+            f'<p class="sum">{html.escape(summary)}</p>'
+            f'<p class="links">{" · ".join(links)}</p></td>'
+            f'<td>{html.escape(d.get("author") or "")}</td>'
+            f'<td class="num">{d.get("year") or ""}</td>'
+            f'<td class="c-plat">{chips}</td>'
+            f'<td class="c-notes">{"".join(notes)}</td>'
+            f'<td class="c-install">{install}</td></tr>'
+        )
+
+    triage_filter = ""
+    if triage:
+        triage_filter = (
+            '<label>Triage <select id="f-triage"><option value="">any</option>'
+            + "".join(f'<option value="{k}">{v}</option>' for k, v in TRIAGE_LABEL.items())
+            + "</select></label>"
+        )
+    content = f"""
+<article class="prose catalog-page">
+  <h1>Door catalog</h1>
+  <p>Every door Lantern knows about: {counts['all']} classic door games, gathered from The Fool's
+    Quarter BBS and Break Into Chat. Search and filter below; each row's install command
+    (click to copy) downloads, sets up and checks the door on your board. The
+    <a href="doors.html">doors guide</a> covers all the ways to add one.</p>
+  <div class="cat-stats">
+    <span><b>{counts['all']}</b> doors</span><span><b>{counts['dos']}</b> DOS</span>
+    <span><b>{counts['linux']}</b> native Linux</span><span><b>{counts['auto']}</b> install automatically</span>
+    <span><b>{counts['key']}</b> with a registration key</span>
+  </div>
+  <div class="cat-filters" role="search">
+    <input id="f-q" type="search" placeholder="Search titles, authors, descriptions…" aria-label="Search the catalog">
+    <label>Platform <select id="f-plat">
+      <option value="run">runs on Lantern</option><option value="">any</option>
+      <option value="linux">native Linux</option><option value="dos">DOS</option>
+      <option value="other">Windows / OS/2 only</option></select></label>
+    <label class="chk"><input type="checkbox" id="f-auto"> installs automatically</label>
+    <label class="chk"><input type="checkbox" id="f-key"> key available</label>
+    {triage_filter}
+    <span id="f-count" class="muted" aria-live="polite"></span>
+  </div>
+  <div class="table-wrap cat-wrap">
+  <table class="cat" id="catalog">
+    <thead><tr>
+      <th data-sort="title" aria-sort="ascending">Door</th>
+      <th data-sort="author">Author</th>
+      <th data-sort="year" class="num">Year</th>
+      <th>Platforms</th><th>Notes</th><th>Install</th>
+    </tr></thead>
+    <tbody>
+{chr(10).join(rows)}
+    </tbody>
+  </table>
+  </div>
+  <p class="source-note">Generated from <a href="{REPO_URL}/blob/{BRANCH}/assets/doors/catalog.toml"><code>assets/doors/catalog.toml</code></a>
+    by <code>tools/doors/catalog.py</code>. The catalog lists facts and links; game files are
+    downloaded from their archives when you install.</p>
+</article>
+<script src="assets/catalog.js" defer></script>"""
+    return page(
+        "Door catalog · Lantern BBS",
+        content,
+        active="catalog",
+        description=f"{counts['all']} classic BBS door games: search, filter and install with one command.",
+    )
+
+
 def doc_cards() -> str:
-    return "\n".join(
+    catalog_card = (
+        '<a class="doc-card" href="catalog.html">\n  ' + icon("menu")
+        + "\n  <h3>Door catalog</h3>\n  <p>Every door Lantern knows: search, filter by platform, "
+        "copy the install command.</p>\n</a>"
+    )
+    return catalog_card + "\n" + "\n".join(
         f"""<a class="doc-card" href="{slug}.html">
   {icon(glyph)}
   <h3>{html.escape(name)}</h3>
@@ -278,6 +442,7 @@ def main() -> None:
     for slug, name, src, blurb, _ in DOCS:
         (out / f"{slug}.html").write_text(doc_page(slug, name, src, blurb), encoding="utf-8")
 
+    (out / "catalog.html").write_text(catalog_page(), encoding="utf-8")
     (out / "404.html").write_text(
         page(
             "Lost in the dark · Lantern BBS",
@@ -287,7 +452,7 @@ def main() -> None:
         encoding="utf-8",
     )
     (out / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"built {len(DOCS) + 2} pages into {out}")
+    print(f"built {len(DOCS) + 3} pages into {out}")
 
 
 if __name__ == "__main__":

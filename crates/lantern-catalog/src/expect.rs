@@ -87,6 +87,9 @@ pub fn plain(raw: &[u8]) -> String {
     out
 }
 
+/// How long a screen must stay unchanged after a keypress to count as the program waiting.
+const QUIET: Duration = Duration::from_millis(1500);
+
 /// Types bytes into the program.
 type Typist = Box<dyn FnMut(&[u8]) -> std::io::Result<()> + Send>;
 
@@ -98,6 +101,17 @@ const SCREEN_COLS: std::num::NonZeroU16 = match std::num::NonZeroU16::new(80) {
     Some(n) => n,
     None => std::num::NonZeroU16::MIN,
 };
+
+/// What `raw` output leaves on an 80x25 screen, as one line of words (for reports).
+pub fn render(raw: &[u8]) -> String {
+    let mut p = vt100::Parser::new(SCREEN_ROWS, SCREEN_COLS, 0);
+    p.process(raw);
+    p.screen()
+        .contents()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
 
 /// Output of a running program, and a way to type into it.
 pub struct Driver {
@@ -113,6 +127,9 @@ pub struct Driver {
     /// Transcript length at the last match or keypress: the screen only counts once the
     /// program has said something since, so text left over from before doesn't match.
     fresh_from: usize,
+    /// When the program last wrote something, or we last typed: a screen that has been
+    /// quiet since is the program waiting at what it shows.
+    activity: Instant,
     closed: bool,
 }
 
@@ -128,6 +145,7 @@ impl Driver {
             seen: 0,
             screen: vt100::Parser::new(SCREEN_ROWS, SCREEN_COLS, 0),
             fresh_from: 0,
+            activity: Instant::now(),
             closed: false,
         }
     }
@@ -154,6 +172,23 @@ impl Driver {
         }
     }
 
+    /// The next chunk of output, waiting up to `wait` (for proxying a program live).
+    pub fn next_chunk(&mut self, wait: Duration) -> Option<Vec<u8>> {
+        let before = self.transcript.len();
+        if self.pump_one(Instant::now() + wait) {
+            Some(self.transcript[before..].to_vec())
+        } else {
+            None
+        }
+    }
+
+    /// Type bytes without waiting for a reply.
+    pub fn send_raw(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        self.fresh_from = self.transcript.len();
+        self.activity = Instant::now();
+        (self.send)(bytes)
+    }
+
     /// Take one chunk of output (waiting until `until` at most). False if none came.
     fn pump_one(&mut self, until: Instant) -> bool {
         if self.closed {
@@ -164,6 +199,7 @@ impl Driver {
             Ok(d) => {
                 self.screen.process(&d);
                 self.transcript.extend_from_slice(&d);
+                self.activity = Instant::now();
                 true
             }
             Err(RecvTimeoutError::Timeout) => false,
@@ -187,7 +223,12 @@ impl Driver {
                 self.fresh_from = self.transcript.len();
                 return Ok(());
             }
-            if self.transcript.len() > self.fresh_from && self.screen_text().contains(&want) {
+            // On screen, and either drawn since our last keypress or the program has
+            // been quiet a while (an action that changed nothing on screen, like Save).
+            let settled = self.activity.elapsed() >= QUIET;
+            if (self.transcript.len() > self.fresh_from || settled)
+                && self.screen_text().contains(&want)
+            {
                 self.seen = p.len();
                 self.fresh_from = self.transcript.len();
                 return Ok(());
@@ -234,6 +275,7 @@ impl Driver {
 
     pub fn send(&mut self, text: &str) -> Result<()> {
         self.fresh_from = self.transcript.len();
+        self.activity = Instant::now();
         (self.send)(text.as_bytes())
             .map_err(|e| CatalogError::Step(format!("typing {text:?}: {e}")))?;
         self.pump(Instant::now() + Duration::from_millis(300));
@@ -435,9 +477,11 @@ mod tests {
         tx.send(b"\x1b[5;6Heditor: [X]\x1b[5;1HNode ".to_vec())
             .unwrap();
         d.expect("node editor", Duration::from_secs(2)).unwrap();
-        // Still on screen, but nothing new since: no match.
+        // Still on screen, but nothing new since: no match yet...
         d.send("B").unwrap();
         assert!(d.expect("node editor", Duration::from_millis(500)).is_err());
+        // ...until the program has been quiet a while (it saved without redrawing).
+        d.expect("node editor", Duration::from_secs(3)).unwrap();
         tx.send(b"\x1b[6;1HPath:".to_vec()).unwrap();
         d.expect("path:", Duration::from_secs(2)).unwrap();
     }

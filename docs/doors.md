@@ -68,7 +68,9 @@ Short names like `lord` and `tw2002` work as well as the full id.
 ### 2. From the catalog
 
 Lantern ships a catalog of about 300 classic doors, built from public door archives
-(The Fool's Quarter BBS and Break Into Chat). Browse and search it from the command line:
+(The Fool's Quarter BBS and Break Into Chat). Browse it on the
+[website's door catalog](https://blog.chrisbeaver.net/lantern/catalog.html) (searchable,
+filterable, with each door's install command), or from the command line:
 
 ```bash
 lantern-server door browse                 # every door Lantern can run
@@ -148,6 +150,56 @@ connection to the caller), plays a short script (doors with a recipe must show s
 screens; others must draw a screen), then hangs up and requires the door and its
 emulator to be gone within 5 seconds. A weekly GitHub workflow runs the automatic
 installs and checks from scratch, so a dead download mirror is caught early.
+
+### Which catalog doors work as they come: `door triage`
+
+Many doors run as soon as they're unpacked; others need their own setup program run once,
+or a particular command line. `door triage` finds out for you. It installs each catalog
+door into a scratch board of its own (never your real board), starts it as a caller
+would, and sorts the results:
+
+| Result | Meaning | What to do |
+|---|---|---|
+| works | the door answered a caller with no setup | `door install <id>` |
+| needs setup | it didn't answer, and ships a setup program | install it, then `door record` its setup (below) |
+| no answer | it didn't answer and has no setup program | read its docs for the command line; fix it with `door add --command` |
+| broken | the download or unpacking failed | |
+| skipped | Windows/OS/2 only, or a Linux program (add `--trust-native` to try those) | |
+
+```bash
+sudo -u lantern lantern-server door triage                      # every door, 4 at a time
+sudo -u lantern lantern-server door triage ant-raid lord --jobs 2
+sudo -u lantern lantern-server door triage --shard 2/6          # one sixth of the catalog
+```
+
+DOS doors run inside DOSEMU2 during triage, as they would for a caller. The report goes
+to `<data_dir>/triage.toml` (each run adds to it), and `door browse` and `door info` show
+what it found. A report shipped as `assets/doors/triage.toml` does the same for everyone.
+
+### Turn a door's setup into a recipe: `door record`
+
+When a door needs its setup program, run that program once by hand while Lantern
+records it, and you get a recipe: from then on the door installs with no questions,
+for you and for anyone you share the recipe with.
+
+```bash
+sudo -u lantern lantern-server door install ant-raid           # triage said: needs setup
+sudo -u lantern lantern-server door record ant-raid INSTALL     # set it up as usual
+sudo -u lantern lantern-server door install ant-raid --force --recipe assets/doors/recipes/ant-raid.toml
+```
+
+`door record` opens the setup program on your terminal. Answer it the way you normally
+would; Lantern notes each key you press and what the program was asking at that moment
+(the prompt by the cursor, or the dialog that just appeared). When the program exits it
+writes the recipe: the catalog download with its checksum, unpacking, your answers, and
+the door's settings (so fix the door's command line first if it needed one). Ctrl-]
+stops without saving. The last command reinstalls the door from scratch with the new
+recipe and checks it, so you know the recipe works before you rely on it.
+
+The recipe is plain TOML: check its `status` (set "sold" if someone still sells the door)
+and that each `expect` is text the program always shows. Recipes in
+`assets/doors/recipes/` are picked up automatically, and a pull request with one makes
+that door install itself for every Lantern board.
 
 ### Other commands
 

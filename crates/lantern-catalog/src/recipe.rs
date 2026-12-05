@@ -117,6 +117,10 @@ pub enum Step {
         file: String,
         #[serde(default)]
         member: Option<String>,
+        /// If the top level holds no programs, also unpack the archives inside it (many
+        /// doors ship as a zip in a zip).
+        #[serde(default)]
+        nested: bool,
     },
     /// Run a DOS program (or batch file) from the door directory under DOSEMU2, answering
     /// its prompts.

@@ -12,6 +12,7 @@ on:
       - "tools/capture/README.md"
       - "packaging/lantern.toml"
       - "assets/menus/main.toml"
+      - "assets/doors/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

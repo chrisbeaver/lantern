@@ -41,7 +41,7 @@ BIC_CATEGORY = "https://breakintochat.com/wiki/Category:Door_games"
 PAUSE = 1.0
 
 KEY_WORDS = re.compile(
-    r"\b(registration|regist(er|ered)|keygen|key ?gen(erator)?|key ?file|keyfile|"
+    r"\b(registration|regist(er|ered)|reg ?keys?|reg ?codes?|reg ?gen(erator)?|keygen|key ?gen(erator)?|key ?file|keyfile|"
     r"code generator|reg(istration)? codes?|unlock|keys?)\b",
     re.I,
 )
@@ -166,7 +166,9 @@ def fools_quarter(cache: Path, offline: bool) -> list[dict]:
         entries.append(
             {
                 "url": urllib.parse.urljoin(FQ_PAGE, href.strip()),
-                "title": clean(title),
+                "title": clean_title(clean(title)),
+                # Key detection looks at the whole listing title, before it's shortened.
+                "raw_title": clean(title),
                 "desc": clean(desc),
             }
         )
@@ -213,9 +215,21 @@ def break_into_chat(cache: Path, offline: bool) -> list[dict]:
 # ---------------------------------------------------------------- building
 
 
-def slug(title: str) -> str:
+def clean_title(title: str) -> str:
+    """A title, not a paragraph: some listings put the whole description in the link."""
+    t = re.sub(r"^[^0-9A-Za-z]+", "", title).strip()
+    if len(t) > 50:
+        t = re.split(r" - |! | \u2013 ", t, maxsplit=1)[0].strip()
+    if len(t) > 50:
+        t = t[:50].rsplit(" ", 1)[0]
+    return t.rstrip(" -!:") or title
+
+
+def slug(title: str, limit: int = 36) -> str:
     s = re.sub(r"\(.*?\)", "", title.lower())
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > limit:
+        s = s[:limit].rsplit("-", 1)[0] if "-" in s[:limit] else s[:limit]
     return s or "door"
 
 
@@ -247,7 +261,7 @@ def is_key(title: str) -> bool:
 
 def key_kind(title: str, desc: str) -> str:
     t = f"{title} {desc}".lower()
-    if "keygen" in t or "generator" in t:
+    if "keygen" in t or "generator" in t or "creator" in t:
         return "keygen"
     if "generic" in t:
         return "generic"
@@ -296,7 +310,7 @@ def build(cache: Path, offline: bool, recipes: set[str]) -> list[dict]:
     for i, e in enumerate(fq, 1):
         print(f"[{i}/{total}] {e['title']}", file=sys.stderr)
         rec = file_record(e["url"], cache, offline)
-        if is_key(e["title"]):
+        if is_key(e["raw_title"]):
             base = norm(KEY_WORDS.sub("", re.sub(r"\(.*?\)", "", e["title"])))
             target = next((k for k in doors if base and (k == base or k.startswith(base) or base.startswith(k))), last_game)
             if target is None:

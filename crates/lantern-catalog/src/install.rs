@@ -140,17 +140,34 @@ fn find_file(dir: &Path, name: &str) -> Result<Option<PathBuf>> {
     Ok(None)
 }
 
-/// Run a DOS program in `dir` (as drive H:) under DOSEMU2 in a pseudo-terminal, following
-/// `script`. Setup programs draw on the screen and read the keyboard, which only works
-/// in DOSEMU's terminal mode (`-t`), not in the line mode doors use.
-pub fn run_dos(
+/// Doors often ship as an archive inside the download: when `dir` has no programs but
+/// has archives, unpack those too. Returns what's there afterwards.
+fn unzip_nested(dir: &Path, id: &str, log: Log) -> Result<Detection> {
+    let detection = detect::detect(dir, id)?;
+    if !detection.programs.is_empty() || detection.archives.is_empty() {
+        return Ok(detection);
+    }
+    for inner in &detection.archives {
+        log(&format!(
+            "Unpacking {}",
+            inner
+                .file_name()
+                .map(|f| f.to_string_lossy())
+                .unwrap_or_default()
+        ));
+        unzip(inner, dir)?;
+    }
+    Ok(detect::detect(dir, id)?)
+}
+
+/// Start a DOS program in `dir` (drive H:) under DOSEMU2's terminal mode on a new
+/// pseudo-terminal. `scratch` holds DOSEMU's own files for this run.
+pub fn dos_session(
     paths: &Paths,
     dir: &Path,
     program: &str,
-    script: &[expect::Step],
-    per_step: Duration,
     scratch: &Path,
-) -> Result<Vec<u8>> {
+) -> Result<expect::Session> {
     need_dosemu(paths)?;
     let k = scratch.join("k");
     let local = scratch.join("dosemu");
@@ -170,7 +187,21 @@ pub fn run_dos(
         "-E".into(),
         "SETUP.BAT".into(),
     ];
-    let mut s = expect::spawn_pty(&cmd, scratch, &[("HOME", scratch.display().to_string())])?;
+    expect::spawn_pty(&cmd, scratch, &[("HOME", scratch.display().to_string())])
+}
+
+/// Run a DOS program in `dir` (as drive H:) under DOSEMU2 in a pseudo-terminal, following
+/// `script`. Setup programs draw on the screen and read the keyboard, which only works
+/// in DOSEMU's terminal mode (`-t`), not in the line mode doors use.
+pub fn run_dos(
+    paths: &Paths,
+    dir: &Path,
+    program: &str,
+    script: &[expect::Step],
+    per_step: Duration,
+    scratch: &Path,
+) -> Result<Vec<u8>> {
+    let mut s = dos_session(paths, dir, program, scratch)?;
     let r = s.driver.run(script, per_step);
     // Let the program finish writing its files and DOS exit.
     s.finish(Duration::from_secs(60));
@@ -442,7 +473,11 @@ fn run_steps(
     };
     for step in &build.steps {
         match step {
-            Step::Unzip { file: f, member } => {
+            Step::Unzip {
+                file: f,
+                member,
+                nested,
+            } => {
                 let archive = file(f)?;
                 match member {
                     Some(m) => {
@@ -453,6 +488,9 @@ fn run_steps(
                         log(&format!("Unpacking {f}"));
                         unzip(&archive, &stage.tmp)?;
                     }
+                }
+                if *nested {
+                    unzip_nested(&stage.tmp, &stage.id, log)?;
                 }
             }
             Step::Git { repo, commit, into } => {
@@ -501,7 +539,8 @@ fn run_steps(
                         &script,
                         Duration::from_secs(*timeout_secs),
                         &stage.scratch,
-                    )?;
+                    )
+                    .map_err(|e| CatalogError::Step(format!("setting up with {run}: {e}")))?;
                     check_creates(&stage.tmp, run, creates, &v)?;
                 }
             }
@@ -521,7 +560,8 @@ fn run_steps(
                     log(&format!("Running {cmd}"));
                     let script: Vec<_> = script.iter().map(|s| s.fill(&v)).collect();
                     let t = Duration::from_secs(*timeout_secs);
-                    run_shell(&stage.tmp, &cmd, &script, t, t)?;
+                    run_shell(&stage.tmp, &cmd, &script, t, t)
+                        .map_err(|e| CatalogError::Step(format!("setting up with {cmd}: {e}")))?;
                     check_creates(&stage.tmp, run, creates, &v)?;
                 }
             }
@@ -599,20 +639,7 @@ pub fn prepare(
     };
     log(&format!("Unpacking {}", archive.display()));
     unzip(&archive, &stage.tmp)?;
-    let mut detection = detect::detect(&stage.tmp, id)?;
-    if detection.programs.is_empty() && !detection.archives.is_empty() {
-        for inner in detection.archives.clone() {
-            log(&format!(
-                "Unpacking {}",
-                inner
-                    .file_name()
-                    .map(|f| f.to_string_lossy())
-                    .unwrap_or_default()
-            ));
-            unzip(&inner, &stage.tmp)?;
-        }
-        detection = detect::detect(&stage.tmp, id)?;
-    }
+    let detection = unzip_nested(&stage.tmp, id, log)?;
     Ok(Prepared {
         stage,
         archive,

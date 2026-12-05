@@ -81,26 +81,6 @@ sha256 = "5589349799726e70aab1a47256d47820eba8aeb828fc256cfe91ccd12b7fd4d8"
 programs = ["8WAYIBBS.EXE", "8WAYS.EXE"]
 
 [[door]]
-id = "melee-3-52-melee-v3-52-public-release-this-ansi-door-is-the-most-in-depth-gladiatorial-combat-role-playing-game-available-for-multi-player-bbs-use-enter-the-guild-and-build-your-skills-equipment-stats-and-knowledge-toward-the-goal-of-becoming-the-top-warrior-in-the-country-please-note-i-could-not-get-3-52-to-correctly-install-the-docs-and-text-directory-in-the-game-i-unzipped-3-51-in-a-temporary-folder-ran-the-install-and-copied-those-two-directories-over-to-3-52-also-this-game-has-the-runtime-200-error-so-it-has-to-be-patched-melee-3-52d"
-title = ">Melee 3.52 MELEE v3.52 Public Release! - This ansi door is the most in-depth gladiatorial combat role-playing game available for multi-player BBS use. Enter the guild and build your skills, equipment, stats, and knowledge toward the goal of becoming the top Warrior in the country! PLEASE NOTE: I could not get 3.52 to correctly install the DOCS and TEXT directory in the game. I unzipped 3.51 in a temporary folder, ran the install and copied those two directories over to 3.52. Also, this game has the RUNTIME 200 error, so it has to be patched Melee 3.52d"
-version = "3.52"
-platforms = ["dos"]
-summary = "MELEE v3.52 Upgrade files. See the README.1ST document."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "mel_352.zip"
-urls = ["http://bbs.foolsquarter.com/files/mel_352.zip"]
-size = 467531
-sha256 = "9e8f01d862e760bac7c427bf7dfdcd85b13babe952e9c254bf87c3d799dcfc9e"
-programs = ["INSTALL.EXE", "MEL352.EXE"]
-[[door.key]]
-kind = "keygen"
-title = "Melee Key File Generator"
-note = "Melee v3.5x keyfile generator - Creates a registration keyfile for versions 3.5x of the door game Melee by Aces Software(tm)."
-urls = ["http://bbs.foolsquarter.com/files/mlee35kg.zip"]
-sha256 = "46a0254f47093a0e0753f5c58fb84a5788367ab1db1bd082a8225d2d3b4ec1f9"
-
-[[door]]
 id = "age-of-war"
 title = "Age of War"
 platforms = ["dos"]
@@ -176,6 +156,7 @@ year = 1994
 platforms = ["dos"]
 summary = "ANT RAID V1.10 - By Neale Davidson (c) 1994 - The Last of the Picnic Breakfasts! This one is a wierd one. ANT RAID is a strategy game where players control their colonies and attempt to kill the queens of their opponents. Opposing players scour the earth for food, and use their soldier ants to attack opposing workers and queens."
 sources = ["fools-quarter"]
+recipe = "ant-raid"
 [[door.file]]
 name = "ant110.zip"
 urls = ["http://bbs.foolsquarter.com/files/ant110.zip"]
@@ -201,20 +182,12 @@ urls = ["http://bbs.foolsquarter.com/files/arena121.zip"]
 size = 313887
 sha256 = "4f912e2a78fee685f76d83634ea4f51e339aff303f72c71aac0d9585f6c1c903"
 programs = ["OPTIONS.EXE", "EDITOR.EXE", "DDSETUP.EXE", "ANCIENT.EXE", "ANCRESET.EXE", "Qstmkr10.exe"]
-
-[[door]]
-id = "arena-of-the-ancients-regkey-generator"
+[[door.key]]
+kind = "keygen"
 title = "Arena of the Ancients regkey generator"
-author = "Ross Wigdor"
-platforms = ["dos"]
-summary = "Arena of the Ancients regkey generator - Creates a registration keyfile for the door game Arena of the Ancients by Ross Wigdor."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "arnancrg.zip"
+note = "Arena of the Ancients regkey generator - Creates a registration keyfile for the door game Arena of the Ancients by Ross Wigdor."
 urls = ["http://bbs.foolsquarter.com/files/arnancrg.zip"]
-size = 21883
 sha256 = "a6f3065c8e8ed83b7b8b88f97a679775b3cb7c63af2dab05f206e8af19c68625"
-programs = ["ARENAREG.EXE"]
 
 [[door]]
 id = "arena-warrior-remake"
@@ -419,20 +392,6 @@ urls = ["http://bbs.foolsquarter.com/files/aossreg.zip"]
 sha256 = "50956f54bdce00fbe6fb61681555d1cfd59101ed803e9d18622960151b7822ab"
 
 [[door]]
-id = "awakening-regcode-gen"
-title = "Awakening Regcode Gen"
-author = "Carlos Garcia"
-platforms = ["dos"]
-summary = "Creates registration codes for the door game RPG-2100 * KHALAL II: THE AWAKENING version 1.xx by Carlos Garcia."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "awakereg.zip"
-urls = ["http://bbs.foolsquarter.com/files/awakereg.zip"]
-size = 13257
-sha256 = "dfbd4b7b6d56971f2a206ef38f5af6013fde0f274ccf40ebda92d81196a5bbf6"
-programs = ["AWAKEREG.EXE"]
-
-[[door]]
 id = "axe-and-fang"
 title = "Axe and Fang"
 version = "1.18"
@@ -454,7 +413,7 @@ sha256 = "9b398e66bcb5d5aa41a93ea7f2019a4b4a02367f8730a7efe19fd89a82be0fe3"
 
 [[door]]
 id = "barneysplat"
-title = "BarneySplat!"
+title = "BarneySplat"
 platforms = ["dos"]
 summary = "Barney Splat! - An online game where you and your users CAN KILL Barney, our FAVORITE Purple Dinosaur! DEMENTED! Bong Software==>Free!!!"
 page = "https://breakintochat.com/wiki/Barneysplat"
@@ -508,20 +467,12 @@ urls = ["http://bbs.foolsquarter.com/files/botav220.zip"]
 size = 374674
 sha256 = "ecf943d8996a41277a99726f5b7765807718ae7da9d199a11e2f9ee78e48c26f"
 programs = ["MAINT.EXE", "INSTALL.EXE", "EDITOR.EXE", "BATTLE.EXE", "UGROUND.EXE"]
-
-[[door]]
-id = "battle-of-the-arts-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "Battle of The Arts Regcode Generator"
-author = "Robert Colozza"
-platforms = ["dos"]
-summary = "Regcode generator for Battle of the Arts v2.x Creates a registration code for the door game Battle of the Arts version 2.xx by Robert Colozza."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "botareg.zip"
+note = "Regcode generator for Battle of the Arts v2.x Creates a registration code for the door game Battle of the Arts version 2.xx by Robert Colozza."
 urls = ["http://bbs.foolsquarter.com/files/botareg.zip"]
-size = 19523
 sha256 = "95ae6da27563daae22ffab6fc80e77989a1f861d3396823542d47378e7b08986"
-programs = ["BOTAREG.EXE"]
 
 [[door]]
 id = "bbs-door"
@@ -1294,7 +1245,7 @@ programs = ["EAW2BBS.EXE", "EAW2GAME.EXE", "EAW2TURN.EXE", "EAW2UTIL.EXE"]
 
 [[door]]
 id = "esp"
-title = "ESP!"
+title = "ESP"
 version = "2.5"
 platforms = ["dos"]
 summary = "ESP Extra Sensory Perception! v2.5 - Guess which Die is going to turn up. Fun for all ages. Another BBS Door program form PAROLE Software. Freeware"
@@ -1599,7 +1550,7 @@ urls = ["http://bbs.foolsquarter.com/files/fjreg.zip"]
 sha256 = "33a19070a2e1825d5c82e6906f4c6f849a82c27aafba0f94274ea29b84003e58"
 
 [[door]]
-id = "funky-jewel-master-corrected-exe-files"
+id = "funky-jewel-master-corrected-exe"
 title = "Funky Jewel Master Corrected EXE files"
 platforms = ["dos"]
 summary = "The Funky Jewel Master - These are the patched EXE files for the game. Just over wright the ones in the zip file JEWELM1.ZIP and your game should run normally. If your games runs erratic I recommend an external fossil driver like NETFOSSIL."
@@ -1763,7 +1714,7 @@ programs = ["EDITOR.EXE", "GANG.EXE"]
 
 [[door]]
 id = "gang-warz"
-title = "Gang Warz!"
+title = "Gang Warz"
 platforms = ["dos"]
 summary = "Gang Warz is a game of gang warfare and doing drugs on the street. You choose 1 of 8 gangs to play every day, and fight until you are nearly dead. Then you can go back to your hideout and do drugs for some bonus points! For entertainment purposes only! Supports DOOR.SYS, CHAIN.TXT, and DORINFO1.DEF dropfiles..."
 sources = ["fools-quarter"]
@@ -1875,24 +1826,16 @@ urls = ["http://bbs.foolsquarter.com/files/gob100.zip"]
 size = 226308
 sha256 = "d8650efcb613a4d4456c2f683fc47f0d9ac5d6135e1817a263d85838938d5038"
 programs = ["INSTALL.EXE"]
-
-[[door]]
-id = "grounds-of-battle-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "Grounds of Battle Regcode Generator"
-author = "Chris Curtis"
-platforms = ["dos"]
-summary = "Grounds of Battle Regcode Generator - Registers the door game The Grounds of Battle by Chris Curtis."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "grndbtlr.zip"
+note = "Grounds of Battle Regcode Generator - Registers the door game The Grounds of Battle by Chris Curtis."
 urls = ["http://bbs.foolsquarter.com/files/grndbtlr.zip"]
-size = 11664
 sha256 = "5234e2a2f38059d69ec74ceccff90855272e85862f3e74557c13a23679e609fb"
-programs = ["GOBREG.EXE"]
 
 [[door]]
 id = "grunt"
-title = "Grunt!"
+title = "Grunt"
 version = "1.040"
 platforms = ["dos"]
 summary = "GRUNT! v1.040 - FANTASY ROLE PLAYING GAME - A FULLY INTERACTIVE RPG GAME! Full of shops and secret places. Wander a 400+ room town with doors, portals, gates and more! Interact with your surroundings and other players! Contains rings, wands, potions, scrolls and spells, player classes & more!"
@@ -1947,7 +1890,7 @@ programs = ["gbcolr16.exe", "gbcolr32.exe", "gblinr16.exe", "gblinr32.exe", "swe
 
 [[door]]
 id = "hack-bbses"
-title = "Hack BBSes!"
+title = "Hack BBSes"
 platforms = ["dos"]
 summary = "Hack BBSes! - Now Freeware"
 sources = ["fools-quarter"]
@@ -2054,7 +1997,7 @@ size = 398068
 sha256 = "fd36ffc46069a0e54b2b97600bb281ba058d0d027cc1e9ab2923a1f7f8e3b87e"
 programs = ["ISACLEAN.EXE", "ISAPACK.EXE", "ISASCORE.EXE", "ISASETUP.EXE", "SPIDER.EXE", "igmcfg.EXE", "993TO994.EXE", "ISA.EXE"]
 [[door.key]]
-kind = "key"
+kind = "keygen"
 title = "Inter-Steller Annihilation Registration Creator"
 note = "Inter-Steller Annihilation Registration Creator v1.2"
 urls = ["http://bbs.foolsquarter.com/files/isareg.zip"]
@@ -2559,7 +2502,7 @@ programs = ["JNSCHAMP.EXE", "YACHT.EXE", "YT_SETUP.EXE"]
 
 [[door]]
 id = "jump-em"
-title = "Jump 'Em!"
+title = "Jump 'Em"
 platforms = ["dos"]
 summary = "Jump 'Em! - This a highly addictive game where users must use strategy in jumping pegs around a pyramid shaped board. As a peg is jumped it is removed from the board. The object of each round is to leave as few pegs remaining as is possible. - BBSFiles Free Key"
 sources = ["fools-quarter"]
@@ -2617,20 +2560,6 @@ urls = ["http://breakintochat.com/files/doors/Davenport/KNK/distributions/knk44.
 size = 83472
 sha256 = "38d1158797299a49eaaca20e412c055ce8b5c1a9711fb7a59b47aad266c5fb70"
 programs = ["KNK.EXE"]
-
-[[door]]
-id = "khalal-regcode-gen"
-title = "Khalal Regcode Gen"
-author = "Carlos Garcia"
-platforms = ["dos"]
-summary = "Creates registration codes for the door game RPG-2100 * THE WRAITH OF KHALAL version 2.xx by Carlos Garcia."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "wraith2r.zip"
-urls = ["http://bbs.foolsquarter.com/files/wraith2r.zip"]
-size = 13044
-sha256 = "ac1aed03b253b94f7adf7504204b30143f40f894c1cf2c64a312eac36ddbac47"
-programs = ["WRAITHR.EXE"]
 
 [[door]]
 id = "king-of-the-board"
@@ -2776,7 +2705,7 @@ sha256 = "3e1f9203854f7c9456f11c26aba29dc1409c847e8a50946cfb7ac81d0b52d35f"
 
 [[door]]
 id = "lasso"
-title = "Lasso!"
+title = "Lasso"
 version = "1.5"
 platforms = ["dos"]
 summary = "Lasso v1.5 - Based on the popular HANGMAN type game. Comes with over 28,000 words! Supports up to 115k baud rate, various COM ports, non-standard IRQ's, DESQview aware, fossil driver support, and much more! A fun game for all your users! - BBSFiles Free Key"
@@ -2953,20 +2882,12 @@ urls = ["http://bbs.foolsquarter.com/files/mkd202.zip"]
 size = 183764
 sha256 = "55f3bf30e5e75dc3b4ec51c3d7c7103fff372bba63debc9a70e5310da6244f81"
 programs = ["MKD.EXE", "MKDEDIT.EXE", "DUNGEON.EXE", "MKDINSTL.COM"]
-
-[[door]]
-id = "mad-king-s-dungeon-reg-generator"
+[[door.key]]
+kind = "keygen"
 title = "Mad King's Dungeon Reg Generator"
-author = "Charles Marchant"
-platforms = ["dos"]
-summary = "The Mad King's Dungeon registration generator Creates registration codes and keyfiles for the door game The Mad King's Dungeon by Charles Marchant."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "mdkngdkg.zip"
+note = "The Mad King's Dungeon registration generator Creates registration codes and keyfiles for the door game The Mad King's Dungeon by Charles Marchant."
 urls = ["http://bbs.foolsquarter.com/files/mdkngdkg.zip"]
-size = 12983
 sha256 = "424add60a5555c8ed40d36991d1e470e793f4f810f2209aa15c39767ed7d3180"
-programs = ["MKDREG.EXE"]
 
 [[door]]
 id = "magic-poker-machine"
@@ -3103,6 +3024,26 @@ sha256 = "031f59b42d488dcf717f11399b08f58725e2f3c3353d86a39fc4d4e78629d9db"
 programs = ["INSTALL.EXE", "MEL351.EXE"]
 
 [[door]]
+id = "melee-3-52-melee-v3-52-public"
+title = "Melee 3.52 MELEE v3.52 Public Release"
+version = "3.52"
+platforms = ["dos"]
+summary = "MELEE v3.52 Upgrade files. See the README.1ST document."
+sources = ["fools-quarter"]
+[[door.file]]
+name = "mel_352.zip"
+urls = ["http://bbs.foolsquarter.com/files/mel_352.zip"]
+size = 467531
+sha256 = "9e8f01d862e760bac7c427bf7dfdcd85b13babe952e9c254bf87c3d799dcfc9e"
+programs = ["INSTALL.EXE", "MEL352.EXE"]
+[[door.key]]
+kind = "keygen"
+title = "Melee Key File Generator"
+note = "Melee v3.5x keyfile generator - Creates a registration keyfile for versions 3.5x of the door game Melee by Aces Software(tm)."
+urls = ["http://bbs.foolsquarter.com/files/mlee35kg.zip"]
+sha256 = "46a0254f47093a0e0753f5c58fb84a5788367ab1db1bd082a8225d2d3b4ec1f9"
+
+[[door]]
 id = "mind-boggle"
 title = "Mind Boggle"
 platforms = ["dos"]
@@ -3151,7 +3092,7 @@ sha256 = "5c4cedc36ef5b8d78af47a647b6334ae30bad5ed6da203e29bc506791ee6cd0c"
 
 [[door]]
 id = "mission-2-v2-01-vacation-in-hell"
-title = "Mission #2 v2.01 - Vacation In Hell!"
+title = "Mission #2 v2.01 - Vacation In Hell"
 version = "2.01"
 platforms = ["dos"]
 summary = "Mission #2 v2.01 - Vacation In Hell! - Many different ANSI screens and ANSI graphics. Dozens of different possible storylines. An ANSIfied playing screen, which contains maps that you can walk on and see what is happening! A partner with intelligence as well! Lots of fun and easy to play! A must of SysOp's that run Door Games!"
@@ -3425,20 +3366,12 @@ urls = ["http://bbs.foolsquarter.com/files/pol150.zip"]
 size = 110781
 sha256 = "1e868749e430f63a1ba15fe07b70e5e0657c88a326b6713f332cc0b08907dff7"
 programs = ["SETUP.EXE", "POLARIS.EXE"]
-
-[[door]]
-id = "polaris-strike-1-2-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "Polaris Strike 1 & 2 RegCode Generator"
-author = "CRTech"
-platforms = ["dos"]
-summary = "Polaris Strike 1 & 2 regcode generators Creates registration codes for both Polaris Strike and Polaris Strike 2 by CRTech, Inc."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "polstrkr.zip"
+note = "Polaris Strike 1 & 2 regcode generators Creates registration codes for both Polaris Strike and Polaris Strike 2 by CRTech, Inc."
 urls = ["http://bbs.foolsquarter.com/files/polstrkr.zip"]
-size = 17904
 sha256 = "5299af9127c8f3bdba856c197956df28f23650f2212de50ffc2d49e6b85ca7f8"
-programs = ["POL1REG.EXE", "POL2REG.EXE"]
 
 [[door]]
 id = "polaris-strike-2"
@@ -3512,8 +3445,8 @@ size = 136147
 sha256 = "aa766e19aa64552b7311cf4e924512a1443918976921febaa97baae38134bf1b"
 programs = ["SETUP.EXE", "BULLETIN.EXE", "GOLF.EXE"]
 [[door.key]]
-kind = "keygen"
-title = "Pyramid Guppies Pyramid Guppies, The Pyramid Card Game - The object of Pyramid Guppies is to place bets on whether the next card drawn will be higher or lower than the one that is displayed. - BBSFiles Free Key Quad Climb Quad Climb v1.00 COOL LITTLE ANSI DICE GAME! Knock out 3 ladders on the QUAD & keep right on going with a new screen! Never reset Ansi, Asci top 10 external score files. Sysop sets number of plays per day. Easy multinode setup using QUADCFG.EXE. Cothran Computing. Quad Climb Registration Code Generator Quad Climb registration code generator Registers the BBS door game Quad Climb by Cothran Computing. Rathmore"
+kind = "key"
+title = "Pyramid Guppies Pyramid Guppies, The Pyramid Card"
 note = "Rathmore v1.10 - A spin-off of AD&D 2nd Edition. Monsters, Undead and Dragons. Your overall quest is to obtain all the keys for your final encounter."
 urls = ["http://bbs.foolsquarter.com/files/pyramid.zip"]
 sha256 = "9e8f87711d2324b40efdfca6d790b72b15e53a55751688b0756a141290b7efbd"
@@ -3871,7 +3804,7 @@ sha256 = "f08a961f27157473fa2c54e3044f383e0c7af7a0af328f6a7d955ceeb58ea29c"
 
 [[door]]
 id = "stack-em"
-title = "Stack' Em!"
+title = "Stack' Em"
 version = "3.2"
 platforms = ["dos"]
 summary = "Stack'Em! v3.2. 'Tetris' type DOOR game for many BBS types from J & W Software. Support for FOSSIL ports, Windows and OS/2 time slices released, alias support (DOOR.SYS only). Features include: ANSI/RIPScrip displays, Full Multi-Node support, easy setup and no maintenance."
@@ -4084,7 +4017,7 @@ sha256 = "ab0022bbffc1b5c5e9e825c225648aaeebac9b45a5ebcfdf55a9eaf0fff3b14d"
 programs = ["SUPERIG.EXE"]
 [[door.key]]
 kind = "keygen"
-title = "SuperSlots> SuperSlots! v3.3. Slot machine game DOOR for many BBS types from J & W Software. Minor maintenance release. Features include: ANSI/RIPscrip screens with sound and animation, full Multi-Node, FOSSIL, OS/2 Windows support, easy installation and no maintenance. SuperSlots Registration Code Generator"
+title = "SuperSlots> SuperSlots"
 note = "SuperSlots Registrations Code Generator - SuperSlots! Slot machine game DOOR for many BBS types from J & W Software. This has been tested on V3.3 and it works."
 urls = ["http://bbs.foolsquarter.com/files/ss!33.zip"]
 sha256 = "58746ff71269d5c37cdb8114c0d42a968c396e64af1374608df77e1db090cb61"
@@ -4195,6 +4128,12 @@ urls = ["http://bbs.foolsquarter.com/files/2100a104.zip"]
 size = 231132
 sha256 = "4186252588ee791d4b46819f0f2912e76df3fe91188d55c4ff27d54f38312e7c"
 programs = ["AWAKE.EXE", "SETUP.EXE"]
+[[door.key]]
+kind = "key"
+title = "Awakening Regcode Gen"
+note = "Creates registration codes for the door game RPG-2100 * KHALAL II: THE AWAKENING version 1.xx by Carlos Garcia."
+urls = ["http://bbs.foolsquarter.com/files/awakereg.zip"]
+sha256 = "dfbd4b7b6d56971f2a206ef38f5af6013fde0f274ccf40ebda92d81196a5bbf6"
 
 [[door]]
 id = "the-clans"
@@ -4274,20 +4213,12 @@ name = "illuryia.zip"
 urls = ["http://bbs.foolsquarter.com/files/illuryia.zip"]
 size = 198218
 sha256 = "e1ad1c328c7874f8093731f8eab3ee26f178415b41adf72d9b1b639f2a4e17b1"
-
-[[door]]
-id = "the-realm-of-illuryia-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "The Realm of Illuryia Regcode Generator"
-author = "Ficus Software"
-platforms = ["dos"]
-summary = "The Realm of Illuryia Regcode Generator - Creates a registration code for the door game The Realm of Illuryia by Ficus Software."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "ilyreg.zip"
+note = "The Realm of Illuryia Regcode Generator - Creates a registration code for the door game The Realm of Illuryia by Ficus Software."
 urls = ["http://bbs.foolsquarter.com/files/ilyreg.zip"]
-size = 9571
 sha256 = "473536785b303ada5a153847903a51548f1879e8f1862d40b8de3cac729da952"
-programs = ["ILYREG.EXE"]
 
 [[door]]
 id = "the-roundtable"
@@ -4322,6 +4253,12 @@ urls = ["http://bbs.foolsquarter.com/files/2100w202.zip"]
 size = 195059
 sha256 = "d22ea63f18b23953cc5696e518a85fcb35ed9f73905a8a88fc8f82c497b6a897"
 programs = ["SETUP.EXE", "WRAITH.EXE"]
+[[door.key]]
+kind = "key"
+title = "Khalal Regcode Gen"
+note = "Creates registration codes for the door game RPG-2100 * THE WRAITH OF KHALAL version 2.xx by Carlos Garcia."
+urls = ["http://bbs.foolsquarter.com/files/wraith2r.zip"]
+sha256 = "ac1aed03b253b94f7adf7504204b30143f40f894c1cf2c64a312eac36ddbac47"
 
 [[door]]
 id = "thieves-guild"
@@ -4348,21 +4285,12 @@ urls = ["http://bbs.foolsquarter.com/files/thunv31b.zip"]
 size = 177546
 sha256 = "293cf1e387c52c42306b32cae632bf81151981dfc66a01afeb0247211353239f"
 programs = ["REGISTER.EXE", "THUNEDIT.EXE", "THUNDER.EXE", "TVMAINT.EXE"]
-
-[[door]]
-id = "thunder-valley-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "Thunder Valley RegCode Generator"
-author = "LAIRWare"
-version = "3.0"
-platforms = ["dos"]
-summary = "Thunder Valley Version 3.0+ Regcode Generator - Creates a registration code for the door game. Thunder Valley by LAIRWare, version 3.0 and later."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "thnvly3r.zip"
+note = "Thunder Valley Version 3.0+ Regcode Generator - Creates a registration code for the door game. Thunder Valley by LAIRWare, version 3.0 and later."
 urls = ["http://bbs.foolsquarter.com/files/thnvly3r.zip"]
-size = 10107
 sha256 = "e61407fad12c999ee6a7fe1ff9715eafbf98e1f7fd7f453a98ddaeecbef1a6c5"
-programs = ["TVREG.EXE"]
 
 [[door]]
 id = "time-of-chaos"
@@ -4456,7 +4384,7 @@ programs = ["GUESS.EXE"]
 
 [[door]]
 id = "tractor-pull-nationals"
-title = "Tractor Pull Nationals!"
+title = "Tractor Pull Nationals"
 version = "1.20"
 platforms = ["dos"]
 summary = "TDM's TRACTOR PULL NATIONALS! A User against User ANSI Doorgame featuring Tractor Pulling Machines with competetive action! Full Featured Pit Area and Engine Torque Meter to measure the strength of your pulling machine before and during your pull! Also, POP IN agents that offer you special deals that can make you or break you! New Month Auto-Scores Re-set!"
@@ -4648,21 +4576,12 @@ urls = ["http://bbs.foolsquarter.com/files/vk27.zip"]
 size = 205966
 sha256 = "d90d51e6ae3255884b3da683084b665f007de82ab03f9b3588361fad39404027"
 programs = ["VAMPIRE.EXE"]
-
-[[door]]
-id = "vampire-knights-regcode-generator"
+[[door.key]]
+kind = "keygen"
 title = "Vampire Knights Regcode Generator"
-author = "Rude-Dog Software"
-version = "2.1"
-platforms = ["dos"]
-summary = "Vampire Knights Regcode Generator v2.x - Creates registration codes for the door game Vampire Knights version 2.1 and above by Rude-Dog Software."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "vknt2reg.zip"
+note = "Vampire Knights Regcode Generator v2.x - Creates registration codes for the door game Vampire Knights version 2.1 and above by Rude-Dog Software."
 urls = ["http://bbs.foolsquarter.com/files/vknt2reg.zip"]
-size = 9611
 sha256 = "8b0d9b6947322a6c97883011f9f993ad36a20ef1e31ddf6f54aa5eb104fd0fbb"
-programs = ["VKREG.EXE"]
 
 [[door]]
 id = "vampires-2"
@@ -4786,20 +4705,12 @@ urls = ["http://bbs.foolsquarter.com/files/war_200a.zip"]
 size = 150796
 sha256 = "216a8ae96340afd066fe9df544be1a27a2382331b6070e56b076ca093b779840"
 programs = ["COMPILE.EXE", "MAINT.EXE", "SETUP.EXE", "WAR.EXE"]
-
-[[door]]
-id = "war-battlefield-america-reg-generator"
+[[door.key]]
+kind = "keygen"
 title = "WAR! Battlefield America Reg Generator"
-author = "Minds Edge Productions"
-platforms = ["dos"]
-summary = "WAR! Battlefield America Reg Generator - Registers the door game WAR! Battlefield America by Minds Edge Productions, Inc."
-sources = ["fools-quarter"]
-[[door.file]]
-name = "bfldamrr.zip"
+note = "WAR! Battlefield America Reg Generator - Registers the door game WAR! Battlefield America by Minds Edge Productions, Inc."
 urls = ["http://bbs.foolsquarter.com/files/bfldamrr.zip"]
-size = 11470
 sha256 = "6b39dbacbe2f1640a15e24fdebb5f3ae91047f74227e40f228b42dbc01b6787d"
-programs = ["WARREG.EXE"]
 
 [[door]]
 id = "weiner-boy"
