@@ -15,6 +15,14 @@
   <a href="https://blog.chrisbeaver.net/lantern/doors.html">Doors</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/chrisbeaver/lantern/actions/workflows/ci.yml"><img src="https://github.com/chrisbeaver/lantern/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/chrisbeaver/lantern/actions/workflows/doors.yml"><img src="https://github.com/chrisbeaver/lantern/actions/workflows/doors.yml/badge.svg?branch=main" alt="Doors"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/rust-1.100-orange?logo=rust" alt="Rust 1.100">
+  <img src="https://img.shields.io/badge/platform-Linux-lightgrey?logo=linux&logoColor=white" alt="Platform: Linux">
+</p>
+
 Lantern is a multi-node bulletin board system for telnet and SSH, written in Rust. It is built
 so that anyone who called a Searchlight BBS in the 1990s feels at home within ten seconds:
 lightbar menus, a full-screen message editor, node-to-node chat, file libraries with Zmodem,
