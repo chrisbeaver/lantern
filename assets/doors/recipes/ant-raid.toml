@@ -1,0 +1,52 @@
+# Ant Raid: recorded by `lantern-server door record` on 2026-12-05.
+# Check `status`, and that each `expect` is text the program always shows (not a
+# player count or a date). Then test from scratch:
+#   sudo -u lantern lantern-server door install ant-raid --force --recipe <this file>
+
+id = "ant-raid"
+title = "Ant Raid"
+# "sold" if anyone still sells it (no generated keys then), else "abandoned",
+# "free" or "open-source".
+status = "abandoned"
+
+[[build]]
+id = "dos"
+platform = "dos"
+version = "1.10"
+
+[[build.download]]
+name = "ant110.zip"
+sha256 = "ad3ffa8ce201b15d189347db9409b6bfb91f0a268a9c9830ca8fceb115d3e934"
+urls = ["http://bbs.foolsquarter.com/files/ant110.zip"]
+
+[[build.step]]
+action = "unzip"
+file = "ant110.zip"
+# Also unpack archives inside it when the top level has no programs.
+nested = true
+
+# Recorded: 5 answer(s) to INSTALL.
+[[build.step]]
+action = "dos"
+run = "INSTALL"
+script = [
+  { expect = "[S] Save Current File", send = "2" },
+  { expect = "[2] Path to Drop File.....", send = "G:\\\r" },
+  { expect = "[R] Registration Code..... 0000", send = "S" },
+  { expect = "[S] Save Current File", send = "X" },
+  { expect = "Really leave? [Y/N]", send = "Y" },
+]
+
+[build.door]
+command = ["ANTRAID.EXE DOOR.CFG"]
+description = "ANT RAID V1.10 - By Neale Davidson (c) 1994 - The…"
+drop_files = ["door.sys"]
+key = "A"
+kind = "dos"
+multi_node = false
+name = "Ant Raid"
+
+# How a caller's first visit should look. Without this the check only requires
+# the door to draw a screen. For example:
+# [build.verify]
+# script = [ { expect = "Enter your name" } ]

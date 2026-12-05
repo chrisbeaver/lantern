@@ -202,6 +202,10 @@ once with shared data, hang-up kills the emulator. Still to check: TradeWars.
       LORDCFG / BIGBANG / TEDIT under `dosemu -t`), `door add` for any .zip or URL, and
       `door verify`, which plays each door as a caller through the real bridge and checks
       hang-up frees the node within 5 s. Weekly CI: `.github/workflows/doors.yml`.
+- [x] `door triage` (catalog doors sorted in scratch boards: works / needs setup / no
+      answer; whole catalog via `.github/workflows/door-triage.yml`) and `door record`
+      (record a hand-run setup into a recipe; proven with Ant Raid: recorded, then installed
+      from scratch and verified). Website door catalog: `catalog.html`, filterable.
 
 ### DOS doors (required feature)
 

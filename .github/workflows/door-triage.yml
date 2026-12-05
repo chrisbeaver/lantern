@@ -1,0 +1,88 @@
+# Triage the whole door catalog: install every door without a recipe in a scratch board,
+# start it as a caller would, and sort the results (works / needs setup / no answer /
+# broken). Run by hand; the merged report is uploaded as an artifact. Commit it as
+# assets/doors/triage.toml to show the results in `door browse` and on the website.
+name: Door triage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      SQLX_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools (unzip, curl, DOSEMU2 from its PPA)
+        run: |
+          sudo add-apt-repository -y ppa:dosemu2/ppa
+          sudo apt-get update
+          sudo apt-get install -y dosemu2 unzip curl
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: doors-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: cargo build -p lantern-server
+      - name: Scratch board
+        run: |
+          mkdir -p "$RUNNER_TEMP/bbs"/{data,doors,run}
+          cat > "$RUNNER_TEMP/bbs/lantern.toml" <<EOF
+          [bbs]
+          name = "Lantern CI"
+          [telnet]
+          listen = "127.0.0.1:2399"
+          [ssh]
+          enabled = false
+          [paths]
+          data_dir = "$RUNNER_TEMP/bbs/data"
+          assets_dir = "$GITHUB_WORKSPACE/assets"
+          sysop_socket = "$RUNNER_TEMP/bbs/run/sysop.sock"
+          run_dir = "$RUNNER_TEMP/bbs/run"
+          doors_dir = "$RUNNER_TEMP/bbs/doors"
+          [dos]
+          dosemu = "/usr/bin/dosemu"
+          EOF
+      - name: Triage shard ${{ matrix.shard }} of 6
+        run: |
+          ./target/debug/lantern-server --config "$RUNNER_TEMP/bbs/lantern.toml" door triage \
+            --shard ${{ matrix.shard }}/6 --jobs 3 --report "$RUNNER_TEMP/triage-${{ matrix.shard }}.toml"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: triage-${{ matrix.shard }}
+          path: ${{ runner.temp }}/triage-${{ matrix.shard }}.toml
+
+  merge:
+    needs: triage
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: triage-*
+          merge-multiple: true
+          path: shards
+      - name: One report
+        run: |
+          {
+            echo "# Door triage of the whole catalog: GitHub run ${{ github.run_id }}, $(date -u +%F)."
+            echo "# Verdicts: works, needs-setup, no-answer, broken, skipped."
+            echo
+            for f in shards/*.toml; do grep -v '^#' "$f"; echo; done
+          } > triage.toml
+          grep -o 'verdict = "[a-z-]*"' triage.toml | sort | uniq -c
+      - uses: actions/upload-artifact@v7
+        with:
+          name: triage
+          path: triage.toml

@@ -10,7 +10,8 @@ use clap::Subcommand;
 use lantern_catalog::catalog::{Catalog, Entry, Filter, Platform};
 use lantern_catalog::install::{self, Installed};
 use lantern_catalog::recipe::{Recipe, Status};
-use lantern_catalog::{expect, verify, Paths};
+use lantern_catalog::triage::{Finding, Verdict};
+use lantern_catalog::{expect, record as rec, triage as tri, verify, Paths};
 use lantern_doors::DoorKind;
 
 use crate::config::Config;
@@ -62,6 +63,10 @@ pub enum DoorCommand {
         /// run inside DOSEMU2; Linux ones run directly as the lantern user).
         #[arg(long)]
         trust_native: bool,
+        /// Install with this recipe file instead of the built-in one (for testing a
+        /// recipe from `door record`).
+        #[arg(long)]
+        recipe: Option<PathBuf>,
     },
     /// Install a door from a .zip file or URL you have (not in the catalog).
     Add {
@@ -121,6 +126,48 @@ pub enum DoorCommand {
     },
     /// Remove an installed door and its files.
     Remove { id: String },
+    /// Try catalog doors without a recipe in scratch boards (never this board) and sort
+    /// them: works as-is, needs its setup program, doesn't answer, broken.
+    Triage {
+        /// Doors to try (default: every runnable catalog door without a recipe).
+        ids: Vec<String>,
+        /// Try at most this many.
+        #[arg(long)]
+        limit: Option<usize>,
+        /// How many doors to try at once.
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        /// Only part K of N (e.g. 2/6), for splitting the catalog across machines.
+        #[arg(long)]
+        shard: Option<String>,
+        /// Where to write the report (default <data_dir>/triage.toml; merged with
+        /// earlier runs).
+        #[arg(long)]
+        report: Option<PathBuf>,
+        /// Save what each door sent to DIR/<id>.ans.
+        #[arg(long)]
+        transcripts: Option<PathBuf>,
+        /// Also try native Linux programs (they run on this machine, not in DOSEMU2).
+        #[arg(long)]
+        trust_native: bool,
+        /// Include doors that already have a recipe.
+        #[arg(long)]
+        all: bool,
+    },
+    /// Run a door's setup program on this terminal while recording it, then write a
+    /// recipe that repeats it, so the door installs with no questions from then on.
+    Record {
+        /// An installed DOS door (`door install` or `door add` it first).
+        id: String,
+        /// The setup program, as you'd type it in DOS (e.g. INSTALL, LORDCFG).
+        program: String,
+        /// Where to write the recipe (default: the recipes folder, or ./<id>.toml).
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// The program must run once per node; edit {node} into the recipe after.
+        #[arg(long)]
+        per_node: bool,
+    },
 }
 
 fn catalog_paths(config: &Config) -> Paths {
@@ -226,6 +273,7 @@ fn changes_board(cmd: &DoorCommand) -> bool {
         DoorCommand::Install { .. }
             | DoorCommand::Add { .. }
             | DoorCommand::Dos { .. }
+            | DoorCommand::Record { .. }
             | DoorCommand::Remove { .. }
     )
 }
@@ -259,10 +307,21 @@ pub async fn run(config: Config, cmd: DoorCommand) -> anyhow::Result<()> {
             yes,
             no_verify,
             trust_native,
+            recipe,
         } => {
-            let done = install_door(&paths, &id, build, key, force, yes, trust_native)?;
+            let from_file = recipe.is_some();
+            let done = install_door(
+                &paths,
+                &id,
+                build,
+                key,
+                force,
+                yes,
+                trust_native,
+                recipe.as_deref(),
+            )?;
             if !no_verify {
-                let recipe = Recipe::find(&recipes_dir(&paths), &done.id)?.is_some();
+                let recipe = from_file || Recipe::find(&recipes_dir(&paths), &done.id)?.is_some();
                 check_new(&paths, &done, recipe, port_wait).await?;
             }
             Ok(())
@@ -324,6 +383,40 @@ pub async fn run(config: Config, cmd: DoorCommand) -> anyhow::Result<()> {
         DoorCommand::Dos { id, program } => {
             dos_shell(&paths, &resolve_installed(&paths, &id), program)
         }
+        DoorCommand::Triage {
+            ids,
+            limit,
+            jobs,
+            shard,
+            report,
+            transcripts,
+            trust_native,
+            all,
+        } => {
+            let opts = TriageArgs {
+                ids,
+                limit,
+                jobs,
+                shard,
+                report,
+                transcripts,
+                trust_native,
+                all,
+            };
+            triage(&config, &paths, opts, port_wait).await
+        }
+        DoorCommand::Record {
+            id,
+            program,
+            out,
+            per_node,
+        } => record(
+            &paths,
+            &resolve_installed(&paths, &id),
+            &program,
+            out,
+            per_node,
+        ),
         DoorCommand::Remove { id } => {
             let id = resolve_installed(&paths, &id);
             if install::remove(&paths, &id)? {
@@ -367,12 +460,22 @@ fn browse(
         keys_only: keys,
     };
     let found = cat.search(query, &filter);
+    let triaged = triage_results(paths);
     println!(
         "{:<30} {:<36} {:>4}  {:<16} NOTES",
         "ID", "TITLE", "YEAR", "PLATFORMS"
     );
     for d in &found {
         let mut notes = Vec::new();
+        if let Some(f) = triaged.get(&d.id) {
+            notes.push(match f.verdict {
+                Verdict::Works => "works",
+                Verdict::NeedsSetup => "setup",
+                Verdict::NoAnswer => "no-answer",
+                Verdict::Broken => "broken",
+                Verdict::Skipped => "",
+            });
+        }
         if d.recipe.is_some() {
             notes.push("auto");
         }
@@ -390,7 +493,7 @@ fn browse(
     }
     println!(
         "\n{} of {} doors. \"auto\": installs with no questions. \"key\": a registration key or key \
-         generator is available.\nMore: lantern-server door info <ID>    Install: sudo -u lantern lantern-server door install <ID>",
+         generator is available. \"works\"/\"setup\"/\"no-answer\": what `door triage` found.\nMore: lantern-server door info <ID>    Install: sudo -u lantern lantern-server door install <ID>",
         found.len(),
         cat.doors.len()
     );
@@ -456,6 +559,13 @@ fn info(paths: &Paths, id: &str) -> anyhow::Result<()> {
             say(&format!("  More:       {p}"));
         }
     }
+    if let Some(f) = triage_results(paths).get(key) {
+        say(&format!(
+            "\n  Triage:     {} ({})",
+            f.verdict.label(),
+            f.detail
+        ));
+    }
     if let Some(r) = &recipe {
         say("\n  Installs with no questions. Builds, most native first:");
         for b in r.ranked() {
@@ -513,6 +623,7 @@ struct Given {
     trust_native: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn install_door(
     paths: &Paths,
     id: &str,
@@ -521,10 +632,15 @@ fn install_door(
     force: bool,
     yes: bool,
     trust_native: bool,
+    recipe_file: Option<&Path>,
 ) -> anyhow::Result<Installed> {
     let mut log = |s: &str| say(s);
     let cat = load_catalog(paths).ok();
-    if let Some(r) = Recipe::find(&recipes_dir(paths), id)? {
+    let recipe = match recipe_file {
+        Some(f) => Some(Recipe::load(f)?),
+        None => Recipe::find(&recipes_dir(paths), id)?,
+    };
+    if let Some(r) = recipe {
         let chosen = r.choose(build.as_deref())?;
         let others: Vec<&str> = r
             .ranked()
@@ -789,7 +905,7 @@ fn add(
             bail!("not installed");
         }
     }
-    let setup = setup_program(det);
+    let setup = lantern_catalog::detect::setup_program(det);
     let done = install::finish(paths, prep, &c, &mut log)?;
     if done.door.kind == DoorKind::Dos {
         match setup {
@@ -807,23 +923,6 @@ fn add(
         }
     }
     Ok(done)
-}
-
-/// A setup program shipped with the door (INSTALL.EXE, xxxCFG.EXE, SETUP.EXE...).
-fn setup_program(det: &lantern_catalog::detect::Detection) -> Option<String> {
-    det.programs
-        .iter()
-        .filter(|p| p.platform == Platform::Dos)
-        .map(|p| p.path.replace('/', "\\"))
-        .find(|p| {
-            let l = p.to_ascii_lowercase();
-            let stem = l.rsplit('\\').next().unwrap_or(&l);
-            (stem.starts_with("install")
-                || stem.starts_with("setup")
-                || stem.contains("cfg")
-                || stem.starts_with("config"))
-                && !stem.ends_with(".bat")
-        })
 }
 
 /// Run the check after an install; for doors without a recipe, explain a failure.
@@ -972,5 +1071,249 @@ fn dos_shell(paths: &Paths, id: &str, program: Option<String>) -> anyhow::Result
     if !st.success() {
         bail!("DOSEMU2 exited with {st}");
     }
+    Ok(())
+}
+
+/// Triage results: those shipped with the catalog, then this board's own (which win).
+fn triage_results(paths: &Paths) -> std::collections::HashMap<String, Finding> {
+    let mut all = tri::load_report(&paths.assets.join("triage.toml")).unwrap_or_default();
+    if let Some(data) = paths.games_dir.parent() {
+        all.extend(tri::load_report(&data.join("triage.toml")).unwrap_or_default());
+    }
+    all
+}
+
+struct TriageArgs {
+    ids: Vec<String>,
+    limit: Option<usize>,
+    jobs: usize,
+    shard: Option<String>,
+    report: Option<PathBuf>,
+    transcripts: Option<PathBuf>,
+    trust_native: bool,
+    all: bool,
+}
+
+async fn triage(
+    config: &Config,
+    paths: &Paths,
+    a: TriageArgs,
+    port_wait: Duration,
+) -> anyhow::Result<()> {
+    let cat = load_catalog(paths)?;
+    let recipes: Vec<String> = Recipe::all(&recipes_dir(paths))?
+        .into_iter()
+        .map(|r| r.id)
+        .collect();
+    let (shard_k, shard_n) = match &a.shard {
+        Some(s) => {
+            let (k, n) = s.split_once('/').context("--shard is K/N, e.g. 2/6")?;
+            let (k, n): (usize, usize) = (k.parse()?, n.parse()?);
+            if k == 0 || k > n {
+                bail!("--shard K/N needs 1 <= K <= N");
+            }
+            (k - 1, n)
+        }
+        None => (0, 1),
+    };
+    let mut todo: Vec<Entry> = cat
+        .doors
+        .iter()
+        .filter(|d| {
+            if !a.ids.is_empty() {
+                return a.ids.iter().any(|i| i.eq_ignore_ascii_case(&d.id));
+            }
+            !d.files.is_empty()
+                && d.best_platform().is_some()
+                && (a.all || !recipes.contains(&d.id))
+        })
+        .enumerate()
+        .filter(|(i, _)| i % shard_n == shard_k)
+        .map(|(_, d)| d.clone())
+        .collect();
+    if let Some(n) = a.limit {
+        todo.truncate(n);
+    }
+    if todo.is_empty() {
+        say("Nothing to triage.");
+        return Ok(());
+    }
+    let report = a
+        .report
+        .clone()
+        .unwrap_or_else(|| config.paths.data_dir.join("triage.toml"));
+    say(&format!(
+        "Trying {} door(s), {} at a time, each in its own scratch board ...",
+        todo.len(),
+        a.jobs.max(1)
+    ));
+    let opts = tri::Options {
+        port_wait,
+        trust_native: a.trust_native,
+        transcripts: a.transcripts.clone(),
+    };
+    let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(a.jobs.max(1)));
+    let mut set = tokio::task::JoinSet::new();
+    for entry in todo.clone() {
+        let (paths, opts, sem) = (paths.clone(), opts.clone(), sem.clone());
+        set.spawn(async move {
+            let _permit = sem.acquire_owned().await;
+            tri::triage(&paths, &entry, &opts).await
+        });
+    }
+    let total = todo.len();
+    let mut found: Vec<Finding> = Vec::new();
+    while let Some(r) = set.join_next().await {
+        let Ok(f) = r else { continue };
+        say(&format!(
+            "[{}/{total}] {:<30} {:<12} {}",
+            found.len() + 1,
+            trunc(&f.id, 30),
+            f.verdict.label(),
+            trunc(&f.detail, 90)
+        ));
+        found.push(f);
+        // Write as we go, so an interrupted run keeps what it learned.
+        tri::write_report(&report, &found)?;
+    }
+    let count = |v: Verdict| found.iter().filter(|f| f.verdict == v).count();
+    say(&format!(
+        "\nworks {}, needs setup {}, no answer {}, broken {}, skipped {}. Report: {}",
+        count(Verdict::Works),
+        count(Verdict::NeedsSetup),
+        count(Verdict::NoAnswer),
+        count(Verdict::Broken),
+        count(Verdict::Skipped),
+        report.display()
+    ));
+    if count(Verdict::NeedsSetup) > 0 {
+        say(
+            "Doors that need setup: install one, then record its setup once to make a recipe:\n  \
+             sudo -u lantern lantern-server door install <id>\n  \
+             sudo -u lantern lantern-server door record <id> <SETUP PROGRAM>",
+        );
+    }
+    Ok(())
+}
+
+/// Puts the terminal in raw mode (keys go straight to DOS) until dropped.
+struct RawTerminal {
+    saved: nix::sys::termios::Termios,
+}
+
+impl RawTerminal {
+    fn new() -> anyhow::Result<RawTerminal> {
+        use nix::sys::termios;
+        let stdin = std::io::stdin();
+        let saved = termios::tcgetattr(&stdin).context("reading the terminal's settings")?;
+        let mut raw = saved.clone();
+        termios::cfmakeraw(&mut raw);
+        termios::tcsetattr(&stdin, termios::SetArg::TCSANOW, &raw)
+            .context("putting the terminal in raw mode")?;
+        Ok(RawTerminal { saved })
+    }
+}
+
+impl Drop for RawTerminal {
+    fn drop(&mut self) {
+        let _ = nix::sys::termios::tcsetattr(
+            std::io::stdin(),
+            nix::sys::termios::SetArg::TCSANOW,
+            &self.saved,
+        );
+    }
+}
+
+fn record(
+    paths: &Paths,
+    id: &str,
+    program: &str,
+    out: Option<PathBuf>,
+    per_node: bool,
+) -> anyhow::Result<()> {
+    if !std::io::stdin().is_terminal() {
+        bail!("door record needs a terminal: you run the setup program by hand");
+    }
+    let door = lantern_doors::load_doors(&paths.doors_dir)?
+        .into_iter()
+        .find(|d| d.id == id)
+        .with_context(|| {
+            format!("{id} isn't installed; install it first (door install or door add)")
+        })?;
+    if door.kind != DoorKind::Dos {
+        bail!("{id} is a Linux door; record works with DOS setup programs");
+    }
+    let dir = door
+        .working_dir
+        .clone()
+        .with_context(|| format!("{id} has no working directory"))?;
+    let config_path = paths.doors_dir.join(format!("{id}.toml"));
+    let table: toml::Table = toml::from_str(&std::fs::read_to_string(&config_path)?)
+        .with_context(|| format!("reading {}", config_path.display()))?;
+    say(&format!(
+        "Recording {program} in {}. Set it up as you normally would; the recipe is written \
+         when the program exits. Ctrl-] stops without saving.",
+        door.name
+    ));
+    say("Press Enter to start.");
+    let mut line = String::new();
+    std::io::stdin().lock().read_line(&mut line)?;
+    let scratch = paths.work_dir.join(format!("record-{id}"));
+    let _ = std::fs::remove_dir_all(&scratch);
+    let recording = {
+        let _raw = RawTerminal::new()?;
+        let mut session = install::dos_session(paths, &dir, program, &scratch)?;
+        let mut stdout = std::io::stdout();
+        let r = rec::record(&mut session, std::io::stdin(), &mut stdout);
+        session.finish(Duration::from_secs(5));
+        r
+    };
+    let _ = std::fs::remove_dir_all(&scratch);
+    // Leave the program's screen behind.
+    print!("\x1b[0m\x1b[2J\x1b[H");
+    let recording = recording?;
+    let steps = rec::script(&recording);
+    if steps.is_empty() {
+        bail!("nothing was typed, so there's nothing to record");
+    }
+    let cat = load_catalog(paths).ok();
+    let entry = cat.as_ref().and_then(|c| c.get(id));
+    let when = chrono::Local::now().format("%Y-%m-%d").to_string();
+    let text = rec::recipe_toml(&rec::RecipeInput {
+        id,
+        title: &door.name,
+        entry,
+        door: &table,
+        program,
+        steps: &steps,
+        per_node,
+        when: &when,
+    })?;
+    let target = out.unwrap_or_else(|| recipes_dir(paths).join(format!("{id}.toml")));
+    let written = match std::fs::write(&target, &text) {
+        Ok(()) => target,
+        Err(e)
+            if e.kind() == std::io::ErrorKind::PermissionDenied
+                || e.kind() == std::io::ErrorKind::NotFound =>
+        {
+            let here = PathBuf::from(format!("{id}.toml"));
+            std::fs::write(&here, &text)?;
+            here
+        }
+        Err(e) => return Err(e.into()),
+    };
+    say(&format!(
+        "Recorded {} answer(s). Recipe: {}",
+        steps.len(),
+        written.display()
+    ));
+    if entry.is_none() {
+        say("This door isn't in the catalog, so add its download to the recipe (see the comments in it).");
+    }
+    say(&format!(
+        "Test it from scratch (the door is reinstalled, then checked):\n  \
+         sudo -u lantern lantern-server door install {id} --force --recipe {}",
+        written.display()
+    ));
     Ok(())
 }

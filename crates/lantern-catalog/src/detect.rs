@@ -46,7 +46,43 @@ const NOT_THE_GAME: &[&str] = &[
     "install", "setup", "config", "cfg", "edit", "maint", "reset", "keygen", "key", "reg",
     "update", "upgrade", "convert", "fix", "unins", "pkunzip", "pkzip", "lha", "arj", "extern",
     "bigbang", "makeport", "nonp", "patch", "doattrib", "noattrib", "sysop", "read", "order",
+    "clean", "purge", "util",
 ];
+
+/// A self-extracting ZIP (PKSFX and friends): an archive to unpack, not a door.
+pub fn is_self_extracting(path: &Path) -> bool {
+    let mut buf = vec![0u8; 64 * 1024];
+    let Ok(mut f) = std::fs::File::open(path) else {
+        return false;
+    };
+    let Ok(n) = f.read(&mut buf) else {
+        return false;
+    };
+    let buf = &buf[..n];
+    buf.starts_with(b"MZ") && (contains(buf, b"PKSFX") || contains(buf, b"PK\x03\x04"))
+}
+
+fn contains(hay: &[u8], needle: &[u8]) -> bool {
+    hay.windows(needle.len()).any(|w| w == needle)
+}
+
+/// A setup program shipped with a DOS door (INSTALL.EXE, xxxCFG.EXE, SETUP.EXE...), as a
+/// DOS path: most doors need it run once before the first caller.
+pub fn setup_program(det: &Detection) -> Option<String> {
+    det.programs
+        .iter()
+        .filter(|p| p.platform == Platform::Dos)
+        .map(|p| p.path.replace('/', "\\"))
+        .find(|p| {
+            let l = p.to_ascii_lowercase();
+            let stem = l.rsplit('\\').next().unwrap_or(&l);
+            (stem.starts_with("install")
+                || stem.starts_with("setup")
+                || stem.contains("cfg")
+                || stem.starts_with("config"))
+                && !stem.ends_with(".bat")
+        })
+}
 
 /// The kind of program a file is, from its first bytes.
 pub fn kind_of(head: &[u8], name: &str) -> Option<Platform> {
@@ -172,6 +208,10 @@ fn walk(
         if !likely {
             continue;
         }
+        if lower.ends_with(".exe") && is_self_extracting(&path) {
+            d.archives.push(path.clone());
+            continue;
+        }
         let mut head = vec![0u8; 4096];
         let n = std::fs::File::open(&path)?.read(&mut head)?;
         head.truncate(n);
@@ -225,6 +265,21 @@ mod tests {
         assert_eq!(d.archives.len(), 1);
         assert_eq!(d.docs, vec!["README.TXT".to_string()]);
         assert!(d.programs.iter().any(|x| x.platform == Platform::Win32));
+    }
+
+    #[test]
+    fn self_extracting_archives_are_archives() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sfx = mz(false);
+        sfx.extend_from_slice(b"PKSFX (R) FAST! Self Extract Utility");
+        sfx.extend_from_slice(b"PK\x03\x04rest-of-zip");
+        std::fs::write(dir.path().join("GAME30.EXE"), sfx).unwrap();
+        std::fs::write(dir.path().join("DPCLEAN.EXE"), mz(false)).unwrap();
+        std::fs::write(dir.path().join("DRAW.EXE"), mz(false)).unwrap();
+        let d = detect(dir.path(), "draw-poker").unwrap();
+        assert_eq!(d.archives.len(), 1);
+        assert!(d.programs.iter().all(|p| p.path != "GAME30.EXE"));
+        assert_eq!(d.programs[0].path, "DRAW.EXE");
     }
 
     #[test]
