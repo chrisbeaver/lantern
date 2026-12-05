@@ -26,6 +26,17 @@ sleep 600 &
 wait
 "#;
 
+/// A Solar Realm style door: reads DOORFILE.SR, reports its charset setting, and on
+/// SIGHUP (dropped carrier) "saves" by writing a marker before exiting.
+const SR_DOOR: &str = r#"#!/bin/sh
+trap 'echo saved > "$MARK_DIR/saved"; exit 0' HUP
+name=$(sed -n 1p "$1" | tr -d '\r')
+port=$(sed -n 6p "$1" | tr -d '\r')
+printf 'Welcome %s, port %s, charset %s\r\n' "$name" "$port" "$SRE_CHARSET"
+sleep 600 &
+wait
+"#;
+
 fn write_door(data: &Path, id: &str, script: &str, toml: &str) {
     let bin = data.join("door-bin");
     std::fs::create_dir_all(&bin).unwrap();
@@ -65,6 +76,21 @@ key = "S"
 description = "Never returns"
 command = ["/usr/bin/env", "PIDFILE_DIR={}", "SCRIPT"]
 multi_node = false
+"#,
+                data.display()
+            ),
+        );
+        write_door(
+            data,
+            "realm",
+            SR_DOOR,
+            &format!(
+                r#"name = "Realm"
+key = "R"
+command = ["SCRIPT", "{{dropfile}}"]
+drop_files = ["doorfile.sr"]
+multi_node = false
+env = {{ SRE_CHARSET = "{{charset}}", MARK_DIR = "{}" }}
 "#,
                 data.display()
             ),
@@ -121,6 +147,29 @@ async fn native_door_runs_and_returns() {
     assert_eq!(std::fs::read_dir(&node_dir).unwrap().count(), 0);
     c.send("q").await;
     c.expect("Command:").await;
+}
+
+#[tokio::test]
+async fn doorfile_sr_door_gets_charset_and_sighup_on_hangup() {
+    let server = server();
+    let mut c = Caller::connect_telnet(server.telnet).await;
+    login(&mut c, "alice", "alice-pass").await;
+    c.send("d\r").await;
+    c.expect("Which door?").await;
+    c.send("r").await;
+    // A telnet caller without a UTF-8 terminal type gets CP437; port 1, never local.
+    c.expect("Welcome ALICE, port 1, charset cp437").await;
+
+    drop(c);
+    let marker = server.dir.path().join("saved");
+    let started = Instant::now();
+    while !marker.exists() {
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "door never got SIGHUP"
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
 }
 
 #[tokio::test]

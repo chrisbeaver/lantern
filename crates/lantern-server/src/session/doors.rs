@@ -6,7 +6,7 @@ use std::time::Duration;
 use chrono::Local;
 use lantern_core::{HelpLevel, NodeActivity};
 use lantern_doors::{DoorConfig, DoorKind, DropInfo, LaunchContext};
-use lantern_term::{Key, TermError};
+use lantern_term::{Charset, Key, TermError};
 use lantern_xfer::{bridge, End, Limits};
 
 use super::main_menu::show_menu;
@@ -187,6 +187,7 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
         user: u.name.clone(),
         seconds_left: time_left.as_secs(),
         ansi: c.term.ansi(),
+        utf8: info.charset == Charset::Utf8,
         width: info.width,
         height: info.height,
     };

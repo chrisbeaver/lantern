@@ -1,7 +1,7 @@
 //! Drop files: what a door reads to learn who is calling and how long they have.
 //!
 //! Formats follow the de-facto standards (DOOR.SYS 52-line GAP format, DORINFOx.DEF,
-//! WWIV CHAIN.TXT). Text is CP437 with CRLF line ends. Passwords are never written: the
+//! WWIV CHAIN.TXT, the Solar Realm games' DOORFILE.SR). Text is CP437 with CRLF line ends. Passwords are never written: the
 //! board doesn't have them (only hashes), and doors don't need them.
 
 use chrono::{DateTime, Local};
@@ -17,6 +17,9 @@ pub enum DropFile {
     Dorinfo,
     #[serde(rename = "chain.txt")]
     ChainTxt,
+    /// The Solar Realm games (Solar Realms Elite and friends).
+    #[serde(rename = "doorfile.sr")]
+    DoorfileSr,
 }
 
 impl DropFile {
@@ -28,6 +31,7 @@ impl DropFile {
             DropFile::Dorinfo if (1..=9).contains(&node) => format!("DORINFO{node}.DEF"),
             DropFile::Dorinfo => "DORINFO1.DEF".into(),
             DropFile::ChainTxt => "CHAIN.TXT".into(),
+            DropFile::DoorfileSr => "DOORFILE.SR".into(),
         }
     }
 
@@ -36,6 +40,7 @@ impl DropFile {
             DropFile::DoorSys => door_sys(info),
             DropFile::Dorinfo => dorinfo(info),
             DropFile::ChainTxt => chain_txt(info),
+            DropFile::DoorfileSr => doorfile_sr(info),
         };
         let mut out = Vec::new();
         for line in lines {
@@ -213,6 +218,22 @@ fn chain_txt(i: &DropInfo) -> Vec<String> {
     ]
 }
 
+/// DOORFILE.SR, 8 lines (layout from the SRDOOR documentation).
+fn doorfile_sr(i: &DropInfo) -> Vec<String> {
+    vec![
+        i.user_name.clone(),
+        if i.ansi { "1" } else { "0" }.into(),
+        // IBM characters: always; conversion for UTF-8 callers is the door's setting.
+        "1".into(),
+        i.screen_rows.to_string(),
+        i.baud.to_string(),
+        // To these games port 0 means a local (sysop) session; a caller is remote.
+        i.com_port.max(1).to_string(),
+        (i.seconds_left / 60).to_string(),
+        i.user_name.clone(),
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -282,6 +303,32 @@ mod tests {
         assert_eq!((l[6].as_str(), l[7].as_str()), ("ALICE", "SMITH"));
         assert_eq!(l[9], "1");
         assert_eq!(l[11], "30");
+    }
+
+    #[test]
+    fn doorfile_sr_layout() {
+        assert_eq!(DropFile::DoorfileSr.file_name(5), "DOORFILE.SR");
+        let l = lines(DropFile::DoorfileSr);
+        let want = [
+            "ALICE SMITH",
+            "1",
+            "1",
+            "24",
+            "38400",
+            "1",
+            "30",
+            "ALICE SMITH",
+            "",
+        ];
+        assert_eq!(l, want.map(String::from));
+        let mut local = info();
+        local.com_port = 0;
+        let text = String::from_utf8_lossy(&DropFile::DoorfileSr.render(&local)).into_owned();
+        assert_eq!(
+            text.split("\r\n").nth(5),
+            Some("1"),
+            "never a local session"
+        );
     }
 
     #[test]

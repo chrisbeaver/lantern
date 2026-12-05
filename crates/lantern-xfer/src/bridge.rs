@@ -3,7 +3,8 @@
 //! Used for file-transfer programs (`sz`/`rz`) and native doors. The child runs in its
 //! own process group so everything it starts can be killed together, and it is always
 //! killed when the bridge ends early: caller hung up, time limit, idle limit, too much
-//! input, or the server cancelled it.
+//! input, or the server cancelled it. It first gets SIGHUP, which is what a dropped
+//! carrier looks like to a door (games save and exit on it), then SIGTERM, then SIGKILL.
 
 use std::future::Future;
 use std::io;
@@ -17,6 +18,8 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWrite
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use tokio::time::Instant;
 
+/// How long a child gets to save and exit after SIGHUP before SIGTERM.
+const HUP_GRACE: Duration = Duration::from_secs(2);
 /// How long a child gets to exit after SIGTERM before SIGKILL.
 const TERM_GRACE: Duration = Duration::from_secs(1);
 /// How long to keep forwarding output after the child exits (data still in the pipe).
@@ -166,17 +169,22 @@ where
     Ok(report)
 }
 
-/// SIGTERM the group, then SIGKILL if it hasn't exited after a grace period.
+/// SIGHUP the group, then SIGTERM, then SIGKILL, each after a grace period if the child
+/// hasn't exited.
 async fn stop(child: &mut Child, guard: &GroupGuard) {
-    guard.signal(Signal::SIGTERM);
-    if tokio::time::timeout(TERM_GRACE, child.wait())
-        .await
-        .is_err()
-    {
+    let mut exited = false;
+    for (sig, grace) in [(Signal::SIGHUP, HUP_GRACE), (Signal::SIGTERM, TERM_GRACE)] {
+        guard.signal(sig);
+        if tokio::time::timeout(grace, child.wait()).await.is_ok() {
+            exited = true;
+            break;
+        }
+    }
+    if !exited {
         guard.signal(Signal::SIGKILL);
         let _ = child.kill().await;
     }
-    // Stragglers that ignored SIGTERM.
+    // Stragglers left in the group.
     guard.signal(Signal::SIGKILL);
 }
 
