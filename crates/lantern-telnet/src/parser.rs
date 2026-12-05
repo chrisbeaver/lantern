@@ -49,9 +49,16 @@ pub struct Parser {
     state: State,
     sb_opt: u8,
     sb_data: Vec<u8>,
+    binary: bool,
 }
 
 impl Parser {
+    /// Set when the client transmits in BINARY mode: CR NUL is then two data bytes,
+    /// not a bare CR (needed for file transfers).
+    pub fn set_binary(&mut self, on: bool) {
+        self.binary = on;
+    }
+
     /// Parse `input`, appending application data to `data` and returning events.
     pub fn feed(&mut self, input: &[u8], data: &mut Vec<u8>) -> Vec<Event> {
         let mut events = Vec::new();
@@ -61,8 +68,8 @@ impl Parser {
                     let after_cr = self.state == State::Cr;
                     match b {
                         IAC => State::Iac,
-                        0 if after_cr => State::Data,
-                        b'\r' => {
+                        0 if after_cr && !self.binary => State::Data,
+                        b'\r' if !self.binary => {
                             data.push(b);
                             State::Cr
                         }
@@ -126,17 +133,25 @@ impl Parser {
     }
 }
 
-/// Escape application output for the wire: IAC doubled; a CR not followed by LF becomes
-/// CR NUL (NVT rule; terminals ignore the NUL).
-pub fn escape_output(data: &[u8]) -> Vec<u8> {
+/// Escape application output for the wire: IAC doubled; unless we transmit in BINARY
+/// mode, a CR not followed by LF becomes CR NUL (NVT rule; terminals ignore the NUL).
+///
+/// `pending_cr` carries a CR that ended the previous chunk, so the rule holds across
+/// write boundaries: pass the same flag to every call on one connection.
+pub fn escape_output(data: &[u8], binary: bool, pending_cr: &mut bool) -> Vec<u8> {
     let mut out = Vec::with_capacity(data.len() + 8);
+    if std::mem::take(pending_cr) && !binary && data.first() != Some(&b'\n') {
+        out.push(0);
+    }
     for (i, &b) in data.iter().enumerate() {
         match b {
             IAC => out.extend_from_slice(&[IAC, IAC]),
-            b'\r' => {
+            b'\r' if !binary => {
                 out.push(b'\r');
-                if data.get(i + 1) != Some(&b'\n') {
-                    out.push(0);
+                match data.get(i + 1) {
+                    Some(b'\n') => {}
+                    Some(_) => out.push(0),
+                    None => *pending_cr = true,
                 }
             }
             _ => out.push(b),
@@ -203,9 +218,35 @@ mod tests {
 
     #[test]
     fn output_escaping() {
+        let mut cr = false;
         assert_eq!(
-            escape_output(&[b'a', IAC, b'\r', b'\n', b'\r', b'x']),
+            escape_output(&[b'a', IAC, b'\r', b'\n', b'\r', b'x'], false, &mut cr),
             vec![b'a', IAC, IAC, b'\r', b'\n', b'\r', 0, b'x']
         );
+        assert!(!cr);
+    }
+
+    #[test]
+    fn cr_split_across_writes() {
+        let mut cr = false;
+        assert_eq!(escape_output(b"a\r", false, &mut cr), b"a\r");
+        assert_eq!(escape_output(b"\nb", false, &mut cr), b"\nb");
+        assert_eq!(escape_output(b"\r", false, &mut cr), b"\r");
+        assert_eq!(escape_output(b"c", false, &mut cr), b"\0c");
+    }
+
+    #[test]
+    fn binary_mode_is_transparent_except_iac() {
+        let mut cr = false;
+        assert_eq!(
+            escape_output(&[b'\r', 0, b'\r', IAC], true, &mut cr),
+            vec![b'\r', 0, b'\r', IAC, IAC]
+        );
+        assert!(!cr);
+        let mut p = Parser::default();
+        p.set_binary(true);
+        let mut data = Vec::new();
+        p.feed(&[b'\r', 0, b'\r', IAC, IAC, b'\r'], &mut data);
+        assert_eq!(data, vec![b'\r', 0, b'\r', IAC, b'\r']);
     }
 }
