@@ -1,0 +1,81 @@
+# Trade Wars 2002 v3.09 (the DOS door, not TWGS): installs, builds a universe and sets up
+# every node with no questions.
+#
+# INSTALL.BAT unpacks the game, then runs BIGBANG (asks whether you're registered, shows
+# the universe settings, builds it, waits for a key) and EXTERN (daily maintenance).
+# TEDIT then defines each node: DOOR.SYS in G:\ (Lantern's drop-file drive), FOSSIL on
+# COM1. Without a node definition the game halts: "Invalid Node number!".
+
+id = "tradewars-2002"
+title = "Trade Wars 2002"
+aliases = ["tw2002", "tw", "tradewars"]
+# Sold by Epic Interactive Strategy ($25); unregistered copies allow one node at a time.
+status = "sold"
+register_url = "http://www.eisonline.com/"
+
+[[build]]
+id = "dos"
+platform = "dos"
+version = "3.09"
+note = "The original DOS door under DOSEMU2. Unregistered: one player at a time."
+
+[[build.download]]
+name = "2002V309.ZIP"
+sha256 = "d503514143fd911b1178b7819f4e190bc229e02e358bb90577588e4a8c9878c2"
+urls = [
+  "https://wiki.classictw.com/filearchive/apps/2002V309.ZIP",
+  "http://breakintochat.com/files/doors/Martech/TW2002/distributions/2002V309.ZIP",
+]
+
+[[build.step]]
+action = "unzip"
+file = "2002V309.ZIP"
+
+# Unpack, build the universe (about 35 s without KVM), run maintenance. The registration
+# question takes one key; the BigBang menu reads a line, so Z needs Enter.
+[[build.step]]
+action = "dos"
+run = "CALL INSTALL.BAT"
+timeout_secs = 600
+script = [
+  { expect = "REGISTERED TW2002", send = "N" },
+  { expect = "Z = GO", wait_secs = 1, send = "Z\r" },
+  { expect = "universe is done" },
+  { expect = "All Done!" },
+]
+creates = ["TWSECT.DAT", "TW2002.EXE"]
+
+# Define TW node 1. Unregistered copies refuse any other node ("Only registered versions
+# support more than one node"), but one is enough: whichever Lantern node the caller is
+# on, its drop file is on G:, and multi_node = false keeps it to one player at a time.
+# Single-key menu choices take no Enter: an extra Enter is read as the node editor's
+# default command (X, exit).
+[[build.step]]
+action = "dos"
+run = "TEDIT"
+script = [
+  { expect = "Editor (?=Help)", send = "O" },
+  { expect = "Node ID", send = "1\r" },
+  { expect = "Node editor", send = "B" },
+  { expect = "Path:", send = "G:\\\r" },
+  { expect = "Node editor", send = "C" },
+  { expect = "Select a type", send = "7" },
+  { expect = "I/O Type", wait_secs = 1, send = "I" },
+  { expect = "(1 to 2)", send = "2" },
+  { wait_secs = 1, send = "X" },
+  { wait_secs = 1, send = "Q" },
+]
+
+[build.door]
+name = "Trade Wars 2002"
+key = "T"
+description = "Trade, fight and colonize across the galaxy"
+kind = "dos"
+command = ["TW2002 TWNODE=1"]
+drop_files = ["door.sys"]
+multi_node = false
+
+[build.verify]
+script = [
+  { expect = "Press Space or Enter to continue" },
+]

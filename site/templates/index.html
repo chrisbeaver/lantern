@@ -7,7 +7,7 @@
   <meta name="description" content="Lantern is a multi-node telnet and SSH bulletin board system written in Rust, inspired by the look and feel of Searchlight BBS.">
   <meta name="theme-color" content="#090a12">
   <meta property="og:title" content="Lantern BBS">
-  <meta property="og:description" content="A multi-node telnet/SSH bulletin board system in Rust, with lightbar menus, a full-screen editor, node chat and DOS doors.">
+  <meta property="og:description" content="A multi-node telnet/SSH bulletin board system in Rust, with lightbar menus, a full-screen editor, node chat and one-command door game installs.">
   <link rel="icon" href="assets/lantern.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
       <nav class="topnav" aria-label="Site">
         <a href="#about">About</a>
         <a href="#features">Features</a>
+        <a href="#doors">Doors</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#docs">Docs</a>
         <a class="gh" href="{{repo}}">GitHub</a>
@@ -116,9 +117,9 @@
           </article>
           <article class="feature">
             {{icon:door}}
-            <h3>Doors, native and DOS</h3>
-            <p>Linux programs over stdio, or classic DOS doors under DOSEMU2 with FOSSIL on COM1.
-              DOOR.SYS, DORINFO and CHAIN.TXT drop files. Two nodes have played LORD together.</p>
+            <h3>Doors in one command</h3>
+            <p>Pick from a catalog of about 300 classic doors and Lantern downloads, sets up and
+              tests the game for you. Native Linux versions first; DOS doors run under DOSEMU2.</p>
           </article>
           <article class="feature">
             {{icon:chat}}
@@ -139,6 +140,63 @@
               SQLite in WAL mode and argon2 password hashes. Survives a reboot.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section id="doors">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Door games</p>
+          <h2>One command and the game is on the menu.</h2>
+          <p>No hunting for archives, no DOS setup screens, no guessing drop files. Lantern
+            downloads the door, checks it, answers its setup questions for you, adds it to the
+            doors menu, then plays it like a caller to prove it works.</p>
+        </div>
+        <div class="door-demo">
+<pre><span class="p">$ </span>sudo -u lantern lantern-server door install lord
+Installing Legend of the Red Dragon (DOS build, version 4.06)
+Downloading lord406.zip ...
+Unpacking LORD.ZIP from lord406.zip
+Running LORDCFG (DOS)
+Installed Legend of the Red Dragon as menu key L
+Checking Legend of the Red Dragon ...
+  <span class="ok">OK:</span> answered as expected; stopped 0.2 s after hang-up</pre>
+          <div class="methods">
+            <div class="method">
+              <span class="method-n">1</span>
+              <div>
+                <h3>Automatic</h3>
+                <p><code>door install lord</code> and <code>door install tw2002</code> set themselves up
+                  completely, even the DOS setup programs.</p>
+              </div>
+            </div>
+            <div class="method">
+              <span class="method-n">2</span>
+              <div>
+                <h3>From the catalog</h3>
+                <p><code>door browse</code> searches about 300 classic doors. Install any of them;
+                  Lantern looks inside and suggests every setting.</p>
+              </div>
+            </div>
+            <div class="method">
+              <span class="method-n">3</span>
+              <div>
+                <h3>Your own .zip or link</h3>
+                <p><code>door add mygame.zip</code> or a URL: unpacked, detected, configured and
+                  checked the same way.</p>
+              </div>
+            </div>
+            <div class="method">
+              <span class="method-n">4</span>
+              <div>
+                <h3>By hand</h3>
+                <p>Every door is a small TOML file you can write or edit yourself.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="door-foot">Linux ports are preferred over DOS originals, and the choice is
+          always yours (<code>--build dos</code>). <a href="doors.html">Read the doors guide &rarr;</a></p>
       </div>
     </section>
 
@@ -175,6 +233,7 @@
           <div class="crate"><code>lantern-core</code><span>Users, nodes, message bases, file areas</span></div>
           <div class="crate"><code>lantern-store</code><span>SQLite persistence with sqlx migrations</span></div>
           <div class="crate"><code>lantern-doors</code><span>Drop files, native doors, DOSEMU2 launcher</span></div>
+          <div class="crate"><code>lantern-catalog</code><span>Door catalog, installer, setup scripts, checks</span></div>
           <div class="crate"><code>lantern-xfer</code><span>Xmodem and Zmodem through lrzsz</span></div>
           <div class="crate"><code>lantern-sysop</code><span>Local ratatui console over a Unix socket</span></div>
         </div>

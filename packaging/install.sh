@@ -47,6 +47,17 @@ if ! command -v sz >/dev/null || ! command -v rz >/dev/null; then
   fi
 fi
 
+# Door installs (lantern-server door install/add) download with curl and unpack with unzip.
+for tool in curl unzip; do
+  if ! command -v "$tool" >/dev/null; then
+    if command -v apt-get >/dev/null; then
+      apt-get install -y "$tool"
+    else
+      echo "warning: install $tool or door installs won't work" >&2
+    fi
+  fi
+done
+
 if ! getent group lantern >/dev/null; then
   groupadd --system lantern
 fi
@@ -69,7 +80,8 @@ if [[ ! -e $CONF_DIR/lantern.toml ]]; then
 fi
 
 # Door configs (docs/doors.md) and the doors' own files.
-install -d -m 0750 -o root -g lantern "$CONF_DIR/doors"
+# Owned by lantern so `sudo -u lantern lantern-server door install ...` can add doors.
+install -d -m 0750 -o lantern -g lantern "$CONF_DIR/doors"
 install -d -m 0750 -o lantern -g lantern /var/lib/lantern/doors
 
 # Directory for the example config's UPLOADS library.
@@ -92,5 +104,6 @@ Lantern is running:   systemctl status lantern
 Logs:                 journalctl -u lantern -f
 Create the sysop:     sudo -u lantern lantern-server --config $CONF_DIR/lantern.toml adduser SYSOP --sysop
 Sysop console:        lantern-sysop
+Add door games:       lantern-server door browse   /   sudo -u lantern lantern-server door install lord
 Callers:              telnet <host> 2323   /   ssh -p 2222 new@<host>
 MSG

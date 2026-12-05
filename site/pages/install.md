@@ -67,6 +67,21 @@ lantern-sysop     # watch nodes, chat, page, kick, edit users
 The installer adds you to the `lantern` group so you can reach the sysop socket; log out and
 back in once for that to take effect.
 
+### Add some doors
+
+Door games install with one command each, run as the `lantern` user. Lantern downloads
+the game, sets it up, adds it to the doors menu and checks it works:
+
+```bash
+lantern-server door browse                 # about 300 classic doors; try --linux or a search word
+sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
+sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
+sudo -u lantern lantern-server door add mygame.zip    # any door you have, from a file or URL
+sudo systemctl restart lantern             # pick up the new doors
+```
+
+See [Doors](doors.html) for every way to add one.
+
 ### Ports 23 and 22
 
 Lantern listens on 2323 (telnet) and 2222 (SSH) by default. To answer on the classic ports,
@@ -77,6 +92,7 @@ change `telnet.listen` / `ssh.listen` and give the unit
 
 ```bash
 sudo apt install lrzsz      # Xmodem and Zmodem transfers (sz / rz)
+sudo apt install curl unzip # door installs (the install script adds these)
 ```
 
 DOS doors need DOSEMU2 (on Ubuntu, from the dosemu2 PPA: `dosemu2`, `fdpp`, `comcom64`).

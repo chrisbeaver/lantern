@@ -1595,6 +1595,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bf36173d4167ed999940f804952e6b08197cae5ad5d572eb4db150ce8ad5d58f"
 
 [[package]]
+name = "lantern-catalog"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "lantern-doors",
+ "lantern-xfer",
+ "nix 0.32.0",
+ "serde",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml",
+ "vt100",
+]
+
+[[package]]
 name = "lantern-core"
 version = "0.1.0"
 dependencies = [
@@ -1633,6 +1650,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "clap",
+ "lantern-catalog",
  "lantern-core",
  "lantern-doors",
  "lantern-editor",
@@ -1640,6 +1658,7 @@ dependencies = [
  "lantern-telnet",
  "lantern-term",
  "lantern-xfer",
+ "nix 0.32.0",
  "rand 0.10.4",
  "russh",
  "serde",

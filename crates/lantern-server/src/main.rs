@@ -3,6 +3,7 @@
 mod app;
 mod config;
 mod console;
+mod doorcmd;
 mod filescan;
 mod menu;
 mod nodes;
@@ -47,6 +48,16 @@ enum Command {
         #[arg(long)]
         sysop: bool,
     },
+    /// Door games: browse the catalog, install, check and remove doors.
+    #[command(
+        subcommand,
+        after_help = "Run door commands as the lantern user, so downloads and DOS setup \
+programs never run as root and files belong to the BBS:\n\n  \
+sudo -u lantern lantern-server door install lord\n  \
+sudo -u lantern lantern-server door add ~/Downloads/mygame.zip\n\n\
+Restart the BBS afterwards (sudo systemctl restart lantern) to put new doors on the menu."
+    )]
+    Door(doorcmd::DoorCommand),
 }
 
 fn init_logging() {
@@ -70,6 +81,7 @@ async fn main() -> anyhow::Result<()> {
     match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => serve(config).await,
         Command::Adduser { name, sysop } => adduser(config, &name, sysop).await,
+        Command::Door(cmd) => doorcmd::run(config, cmd).await,
     }
 }
 

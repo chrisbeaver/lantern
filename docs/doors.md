@@ -3,6 +3,165 @@
 A door is an outside program a caller plays through the board: a game, a utility, an
 online-only tool. Callers reach them with **Doors** on the main menu.
 
+Installing one takes a single command. Lantern finds the game, downloads it, checks it,
+runs its setup programs for you, puts it on the doors menu, and then plays it like a
+caller would to prove it works:
+
+```bash
+sudo -u lantern lantern-server door install lord
+```
+
+```
+Installing Legend of the Red Dragon (DOS build, version 4.06)
+Downloading lord406.zip ...
+Unpacking LORD.ZIP from lord406.zip
+Running LORDCFG (DOS)
+Installed Legend of the Red Dragon as menu key L: /etc/lantern/doors/legend-of-the-red-dragon.toml
+Checking Legend of the Red Dragon ...
+  OK: answered as expected; sent 3570 bytes; stopped 0.2 s after hang-up
+```
+
+Restart Lantern (`sudo systemctl restart lantern`) and the door is on the menu. Door
+commands run as the `lantern` user, the same user the BBS runs as; see below.
+
+## Four ways to add a door
+
+Pick whichever fits; they all end with the same kind of door config, and you can mix them.
+
+| Method | Command | You need | Questions asked |
+|---|---|---|---|
+| 1. Automatic install | `door install <id>` (a door marked `auto`) | nothing | none |
+| 2. From the catalog | `door install <id>` (any other runnable door) | nothing | a few, with answers suggested |
+| 3. Your own archive | `door add <file.zip or URL>` | a .zip or a link to one | a few, with answers suggested |
+| 4. By hand | write `<doors_dir>/<id>.toml` | the door unpacked somewhere | it's all yours |
+
+All commands are `lantern-server door ...`. Run the ones that change the board (install,
+add, dos, remove) **as the `lantern` user**, with `sudo -u lantern`:
+
+```bash
+sudo -u lantern lantern-server door install lord
+```
+
+That way downloaded archives and DOS setup programs never run as root, and every file
+belongs to the user the BBS runs as (the install script gives `lantern` the doors
+directory `/etc/lantern/doors/`). Browsing (`door browse`, `door info`) works as anyone;
+`door verify` and `door list` need to read the board's files, so run them as `lantern`
+too. Run as root instead and it still works (files are handed to `lantern`), but there's
+no need. Add `--yes` to accept every suggested answer.
+
+### 1. Automatic install
+
+Doors with a recipe (`assets/doors/recipes/`) install with no questions at all. The recipe
+knows where to download the game (several mirrors, each file checked against a pinned
+SHA-256), how to unpack it, and which keys to press in its setup programs. For example,
+it creates LORD's data file with `LORDCFG`, and for Trade Wars 2002 it builds the universe
+with `BIGBANG` and defines its node in `TEDIT`.
+
+```bash
+lantern-server door browse --auto          # doors that install with no questions
+sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
+sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
+```
+
+Short names like `lord` and `tw2002` work as well as the full id.
+
+### 2. From the catalog
+
+Lantern ships a catalog of about 300 classic doors, built from public door archives
+(The Fool's Quarter BBS and Break Into Chat). Browse and search it from the command line:
+
+```bash
+lantern-server door browse                 # every door Lantern can run
+lantern-server door browse dragon          # search titles, authors, descriptions
+lantern-server door browse --linux         # native Linux versions only
+lantern-server door browse --keys          # doors with a registration key available
+lantern-server door info ant-raid          # details, downloads, registration
+sudo -u lantern lantern-server door install ant-raid
+```
+
+For a door without a recipe, Lantern downloads and checks the archive, unpacks it, looks
+inside to see what it is (DOS or Linux) and which program starts the game (it skips
+setup, editor and key-generator programs), and suggests a menu name, hotkey, command and
+drop file. Press Enter to accept each suggestion, or type your own.
+
+Many DOS doors want their own setup program run once (look for `*CFG.EXE`, `SETUP.EXE`
+or `INSTALL.BAT`; Lantern lists the sysop docs it finds). Run it on your terminal with:
+
+```bash
+sudo -u lantern lantern-server door dos ant-raid INSTALL
+```
+
+### 3. Your own archive
+
+Have a door that isn't in the catalog? Point Lantern at the .zip, or a link to it:
+
+```bash
+sudo -u lantern lantern-server door add ~/Downloads/BRE095.ZIP
+sudo -u lantern lantern-server door add https://example.org/doors/mygame.zip
+```
+
+It works like a catalog install: unpack, detect, suggest, ask, check. Anything it can't
+guess can be given up front:
+
+```bash
+sudo -u lantern lantern-server door add mygame.zip --name "My Game" --key M --dos \
+    --command 'MYGAME.EXE {drop_dir}DOOR.SYS' --drop-file door.sys --multi-node --yes
+```
+
+### 4. By hand
+
+Unpack the door yourself and write its config: see [Configuring a door](#configuring-a-door)
+below. Everything the commands above write is an ordinary door config you can edit later.
+
+### Linux first, your choice
+
+When a door comes in more than one form, Lantern installs the most native one: a Linux
+version first, then a Linux build from source, then the original DOS game under DOSEMU2.
+`door info` lists the choices and `--build dos` (or `linux`, `source`) picks one. Doors
+that exist only for Windows or OS/2 are listed with `door browse --all` but can't be run.
+
+A word on trust: DOS doors run inside DOSEMU2, but a Linux door is a program that runs
+directly on your machine as the `lantern` user. Before installing a Linux program from
+the catalog or a URL, Lantern tells you what it is and where it came from and asks first;
+`--yes` doesn't skip that question. Answer it in advance with `--trust-native` once you've
+decided you trust the source.
+
+### Registration keys
+
+Many classic doors are shareware. `door info` and `door browse` (the `key` note) show
+when a registration key or key generator has been published for a door. Installing such
+a door downloads it into the door's `KEYS/` folder; run a generator with `door dos`.
+Doors whose owners still sell them (Legend of the Red Dragon, Trade Wars 2002) install
+unregistered, with a pointer to where to buy a key.
+
+### Making sure doors work
+
+Every install ends with a check, and you can rerun it any time (for one door or all):
+
+```bash
+sudo -u lantern lantern-server door verify                 # every installed door
+sudo -u lantern lantern-server door verify lord --transcripts /tmp/doors
+```
+
+The check starts the door exactly as it would for a caller (same launcher, same
+connection to the caller), plays a short script (doors with a recipe must show specific
+screens; others must draw a screen), then hangs up and requires the door and its
+emulator to be gone within 5 seconds. A weekly GitHub workflow runs the automatic
+installs and checks from scratch, so a dead download mirror is caught early.
+
+### Other commands
+
+```bash
+sudo -u lantern lantern-server door list   # installed doors and their hotkeys
+sudo -u lantern lantern-server door remove lord       # remove the door and its files
+sudo -u lantern lantern-server door install lord --force   # reinstall from scratch (saved games are lost)
+```
+
+Installed doors live in `<data_dir>/doors/<id>/` (default `/var/lib/lantern/doors/`), their
+configs in `paths.doors_dir` (default `/etc/lantern/doors/`), and downloads are cached in
+`<data_dir>/cache/doors/` so reinstalling works offline. Installing needs `curl` and
+`unzip`; DOS doors need DOSEMU2 (see [DOS doors](#dos-doors)).
+
 ## Configuring a door
 
 Each door is one TOML file in `paths.doors_dir` (default `/etc/lantern/doors/`), named
@@ -83,13 +242,18 @@ dosemu = "/usr/bin/dosemu"   # relative paths are under paths.data_dir
 port_wait_secs = 30          # how long DOSEMU gets to boot and open COM1
 ```
 
-### Example: Legend of the Red Dragon
+### Example: Legend of the Red Dragon by hand
+
+`sudo -u lantern lantern-server door install lord` does all of this for you; this is what it does,
+for setting up a door the same way by hand. Its recipe,
+`assets/doors/recipes/legend-of-the-red-dragon.toml`, has the exact steps.
 
 Use LORD **4.06**. 4.07 stops with "Internal error" under DOSEMU2 (both LORD.EXE and
 LORDCFG.EXE fail their startup checks). Unpack `LORD.ZIP` from `lord406.zip` into
 `/var/lib/lantern/doors/lord`, keeping the original upper-case names, and run LORDCFG once
-to create `LORD.DAT` (`dosemu -t -K /var/lib/lantern/doors/lord`, then `LORDCFG`). The
-node settings come from the door file, so LORDCFG's node editor isn't needed:
+to create `LORD.DAT` (`sudo -u lantern lantern-server door dos lord LORDCFG`: choose "Create a NEW
+LORD.DAT file with defaults", then Esc and save). The node settings come from the door
+file, so LORDCFG's node editor isn't needed:
 
 ```toml
 name = "Legend of the Red Dragon"
@@ -165,7 +329,13 @@ COM1 as soon as DOSEMU creates it, before DOS has booted.
 **TradeWars 2002 v3.09** (`2002V309.ZIP`, the door build, not TWGS). Unregistered copies
 allow one node, so it is the single-player door (`multi_node = false`). Install runs
 self-extracting archives and BIGBANG, then TEDIT for node settings (drop file path and
-type, FOSSIL on port 1); launch with `TW2002 TWNODE=<n>`. Not yet installed.
+type, FOSSIL on port 1). Unregistered TEDIT refuses any node but 1 ("Only registered
+versions support more than one node"), so Lantern defines TW node 1 and always launches
+`TW2002 TWNODE=1`: the caller's drop file is on `G:` whatever Lantern node they're on.
+`door install tw2002` does all of this (see its recipe). Two quirks found while
+automating it: the BigBang menu reads a whole line (Z needs Enter), and in DOSEMU's
+terminal mode prompts must be matched on the rendered screen, since only changed
+characters are redrawn.
 
 **Through Lantern:** LORD 4.06 runs from the doors menu over telnet, in colour. On a
 UTF-8 terminal the CP437 art is translated. Its ANSI screens assume exactly 80 columns

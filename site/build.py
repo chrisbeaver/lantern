@@ -31,7 +31,7 @@ DOCS = [
     ("roadmap", "Roadmap", "PLAN.md",
      "Every phase from capturing the original to FidoNet, with acceptance checks.", "map"),
     ("doors", "Doors", "docs/doors.md",
-     "Native Linux and DOS doors: config, drop files, DOSEMU2 and LORD.", "door"),
+     "Install door games in one command: the catalog, automatic setup, your own .zip.", "door"),
     ("design", "Design & architecture", "CLAUDE.md",
      "Look-and-feel rules, workspace layout, crates and architecture.", "layers"),
     ("capture", "Capture tools", "tools/capture/README.md",

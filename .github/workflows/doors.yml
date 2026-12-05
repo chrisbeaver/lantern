@@ -1,0 +1,103 @@
+# Prove the automatic door installs still work end to end: every recipe mirror still serves
+# the right file, and each door installs from scratch (download, setup programs under
+# DOSEMU2) and passes `door verify` (plays as a caller, hangs up, emulator gone in 5 s).
+name: Doors
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "assets/doors/recipes/**"
+      - "crates/lantern-catalog/**"
+      - "crates/lantern-doors/**"
+      - ".github/workflows/doors.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mirrors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every recipe download, from every mirror
+        run: |
+          python3 - <<'EOF'
+          import hashlib, pathlib, sys, tomllib, urllib.request
+          bad = 0
+          for p in sorted(pathlib.Path("assets/doors/recipes").glob("*.toml")):
+              r = tomllib.loads(p.read_text())
+              for b in r["build"]:
+                  for d in b.get("download", []):
+                      for url in d["urls"]:
+                          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; lantern-door-installer)"})
+                          try:
+                              data = urllib.request.urlopen(req, timeout=120).read()
+                              ok = hashlib.sha256(data).hexdigest() == d["sha256"]
+                              msg = "ok" if ok else "WRONG FILE"
+                          except Exception as e:
+                              ok, msg = False, f"FAILED: {e}"
+                          print(f"{r['id']:<28} {d['name']:<16} {msg:<10} {url}")
+                          bad += not ok
+          sys.exit(1 if bad else 0)
+          EOF
+
+  install:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        door: [lord, tw2002]
+    env:
+      SQLX_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools (lrzsz, unzip, curl, DOSEMU2 from its PPA)
+        run: |
+          sudo add-apt-repository -y ppa:dosemu2/ppa
+          sudo apt-get update
+          sudo apt-get install -y dosemu2 unzip curl lrzsz
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: doors-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Build
+        run: cargo build -p lantern-server
+      - name: Scratch board
+        run: |
+          mkdir -p "$RUNNER_TEMP/bbs"/{data,doors,run}
+          cat > "$RUNNER_TEMP/bbs/lantern.toml" <<EOF
+          [bbs]
+          name = "Lantern CI"
+          [telnet]
+          listen = "127.0.0.1:2399"
+          [ssh]
+          enabled = false
+          [nodes]
+          max = 2
+          [paths]
+          data_dir = "$RUNNER_TEMP/bbs/data"
+          assets_dir = "$GITHUB_WORKSPACE/assets"
+          sysop_socket = "$RUNNER_TEMP/bbs/run/sysop.sock"
+          run_dir = "$RUNNER_TEMP/bbs/run"
+          doors_dir = "$RUNNER_TEMP/bbs/doors"
+          [dos]
+          dosemu = "/usr/bin/dosemu"
+          EOF
+      - name: Install and verify ${{ matrix.door }}
+        run: |
+          ./target/debug/lantern-server --config "$RUNNER_TEMP/bbs/lantern.toml" \
+            door install ${{ matrix.door }} --yes
+          ./target/debug/lantern-server --config "$RUNNER_TEMP/bbs/lantern.toml" \
+            door verify ${{ matrix.door }} --transcripts "$RUNNER_TEMP/transcripts"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: transcript-${{ matrix.door }}
+          path: ${{ runner.temp }}/transcripts
+          if-no-files-found: ignore
