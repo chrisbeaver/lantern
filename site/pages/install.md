@@ -1,0 +1,101 @@
+# Install & configure
+
+Lantern runs on Linux (Debian and Ubuntu, x86_64 and arm64, are the reference targets) as an
+unprivileged `lantern` user under systemd. It never needs root to run: only the installer does.
+
+## Try it from the source tree
+
+You need a stable Rust toolchain (the repo pins the version in `rust-toolchain.toml`) and,
+for file transfers, `lrzsz`.
+
+```bash
+git clone https://github.com/chrisbeaver/lantern.git
+cd lantern
+cargo run -p lantern-server -- --config ./dev/lantern.toml
+```
+
+`dev/lantern.toml` keeps everything under `./dev/data/`, so a local run never touches
+`/var/lib/lantern`. Then call the board from another terminal:
+
+```bash
+syncterm telnet://localhost:2323      # best: full ANSI colour and CP437 line drawing
+telnet localhost 2323                 # quick sanity check
+ssh -p 2222 new@localhost             # SSH callers get the same screens
+```
+
+SSH users named in `ssh.anonymous_users` (by default `new`, `bbs` and `guest`) skip the
+SSH password and land at the board's own login prompt, which is how new callers sign up.
+
+### Checks before a commit
+
+```bash
+make check        # cargo fmt --check, clippy -D warnings, cargo test --workspace
+```
+
+The integration tests open real TCP connections to a spawned server, so they cover
+sign-up, messaging across nodes, chat, the sysop console, transfers and doors end to end.
+
+## Install as a service
+
+From the source tree:
+
+```bash
+sudo packaging/install.sh              # build, install, enable and start
+sudo packaging/install.sh --uninstall  # stop and remove (keeps config and data)
+```
+
+The script builds as you (not root), creates the `lantern` system user, installs the
+binaries and assets, writes `/etc/lantern/lantern.toml` if there isn't one yet, and
+enables `lantern.service`. Re-running it upgrades in place and never overwrites your config.
+
+| What | Where |
+|------|-------|
+| Binaries | `/usr/local/bin/lantern-server`, `/usr/local/bin/lantern-sysop` |
+| Screens, menus, strings | `/usr/local/share/lantern/` |
+| Config | `/etc/lantern/lantern.toml`, door configs in `/etc/lantern/doors/` |
+| Data (SQLite, uploads, doors) | `/var/lib/lantern/` |
+| Per-node scratch, sysop socket | `/run/lantern/` |
+| Logs | journald: `journalctl -u lantern -f` |
+
+After the first install, create the sysop account and open the console:
+
+```bash
+sudo -u lantern lantern-server --config /etc/lantern/lantern.toml adduser SYSOP --sysop
+lantern-sysop     # watch nodes, chat, page, kick, edit users
+```
+
+The installer adds you to the `lantern` group so you can reach the sysop socket; log out and
+back in once for that to take effect.
+
+### Ports 23 and 22
+
+Lantern listens on 2323 (telnet) and 2222 (SSH) by default. To answer on the classic ports,
+change `telnet.listen` / `ssh.listen` and give the unit
+`AmbientCapabilities=CAP_NET_BIND_SERVICE`. The server still runs as `lantern`, never as root.
+
+## Runtime dependencies
+
+```bash
+sudo apt install lrzsz      # Xmodem and Zmodem transfers (sz / rz)
+```
+
+DOS doors need DOSEMU2 (on Ubuntu, from the dosemu2 PPA: `dosemu2`, `fdpp`, `comcom64`).
+See [Doors](doors.html) for the full setup.
+
+## Customising the board
+
+- **Menus are data.** Layout, hotkeys, help text and access levels live in
+  `assets/menus/*.toml`; the server implements the commands they name.
+- **Every word is yours.** All caller-facing text lives in `assets/strings.toml`, with
+  colour markup such as `{heading}` and `{input}`. Point `paths.strings` at your own copy to
+  reword the board without touching code.
+- **Screens** are CP437 `.ans` files in `assets/screens/`; draw your own welcome screen.
+
+## The configuration file
+
+This is the example `lantern.toml` the installer puts in `/etc/lantern/`, straight from
+`packaging/lantern.toml`:
+
+```toml
+{{include packaging/lantern.toml}}
+```

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lantern BBS · A light left on for late-night callers</title>
+  <meta name="description" content="Lantern is a multi-node telnet and SSH bulletin board system written in Rust, inspired by the look and feel of Searchlight BBS.">
+  <meta name="theme-color" content="#090a12">
+  <meta property="og:title" content="Lantern BBS">
+  <meta property="og:description" content="A multi-node telnet/SSH bulletin board system in Rust, with lightbar menus, a full-screen editor, node chat and DOS doors.">
+  <link rel="icon" href="assets/lantern.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="assets/lantern.svg" alt="">Lantern BBS</a>
+      <nav class="topnav" aria-label="Site">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#docs">Docs</a>
+        <a class="gh" href="{{repo}}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Telnet · SSH · ANSI · CP437</p>
+          <h1>A light left on for <em>late-night callers.</em></h1>
+          <p class="lede">Lantern is a multi-node bulletin board system written in Rust, built so that
+            anyone who dialed into a Searchlight board in 1995 feels at home within ten seconds:
+            lightbar menus, a full-screen editor, node-to-node chat and real DOS doors, now running
+            as a quiet systemd service on a modern Linux box.</p>
+          <div class="cta">
+            <a class="btn primary" href="install.html">Light it up <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="#docs">Read the docs</a>
+          </div>
+          <div class="hero-meta">
+            <span>Rust 2021</span><span>Multi-node</span><span>Linux / systemd</span><span>MIT or Apache-2.0</span>
+          </div>
+        </div>
+        <div class="lantern-stage" aria-hidden="true">
+          {{lantern}}
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap story">
+        <div class="prose-lg">
+          <p class="eyebrow">Why Lantern</p>
+          <h2>The board you remember, rebuilt from the bytes up.</h2>
+          <p>Searchlight BBS, written by Frank LaRosa between 1987 and 1999, had a feel all its own:
+            a lightbar you could steer with the arrow keys, colours that told you where you were, and
+            a full-screen editor that made a 2400-baud line feel roomy. Lantern brings that
+            experience back for today's callers on telnet and SSH.</p>
+          <p>It is a clean-room reimplementation. The original was run in an emulator and its
+            screens captured byte by byte as reference; Lantern then draws its own screens in the same
+            places with the same colours, and writes all of its own wording. No original code, text
+            or artwork ships with it.</p>
+          <blockquote>Generic "BBS-style" output is a failure, even if it works.</blockquote>
+        </div>
+        <figure class="crt" style="margin:0">
+          <div class="crt-bar"><i class="on"></i><i></i><i></i><span>TELNET · NODE 1 · 80×24</span></div>
+          {{screen}}
+          <figcaption class="crt-caption">The main menu, drawn from <code>assets/menus/main.toml</code>.
+            Click the screen, then use ← → or a hotkey to steer the lightbar.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What's on the board</p>
+          <h2>Everything a sysop needs, nothing the caller has to learn.</h2>
+          <p>Each phase ends with a board you can call into and use. Here is what answers the phone today.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            {{icon:terminal}}
+            <h3>Telnet and SSH, one board</h3>
+            <p>Full telnet option negotiation (NAWS, TTYPE, ECHO, SGA, BINARY) and an SSH listener
+              via russh. Both callers land on the same screens and see each other online.</p>
+          </article>
+          <article class="feature">
+            {{icon:menu}}
+            <h3>Lightbar menus as data</h3>
+            <p>Menus, hotkeys, help text and access levels live in TOML. Arrow keys walk the
+              lightbar; a letter jumps straight to its command.</p>
+          </article>
+          <article class="feature">
+            {{icon:mail}}
+            <h3>Messages and mail</h3>
+            <p>Subboards with access levels, new-message scans with per-user last-read pointers,
+              replies with quoting, and private mail.</p>
+          </article>
+          <article class="feature">
+            {{icon:edit}}
+            <h3>A real full-screen editor</h3>
+            <p>Insert and overwrite, word wrap, quoting, save and abort, with a line editor
+              fallback for callers on dumb terminals.</p>
+          </article>
+          <article class="feature">
+            {{icon:files}}
+            <h3>Files and Zmodem</h3>
+            <p>File libraries with descriptions and quick search. Xmodem, Xmodem-1K and Zmodem
+              uploads and downloads through lrzsz, with size limits and duplicate checks.</p>
+          </article>
+          <article class="feature">
+            {{icon:door}}
+            <h3>Doors, native and DOS</h3>
+            <p>Linux programs over stdio, or classic DOS doors under DOSEMU2 with FOSSIL on COM1.
+              DOOR.SYS, DORINFO and CHAIN.TXT drop files. Two nodes have played LORD together.</p>
+          </article>
+          <article class="feature">
+            {{icon:chat}}
+            <h3>Multi-node chat</h3>
+            <p>Who's online, page the sysop or another node, and split-screen node-to-node chat,
+              coordinated by a single node manager over message passing.</p>
+          </article>
+          <article class="feature">
+            {{icon:monitor}}
+            <h3>Sysop console</h3>
+            <p>A local ratatui console over a Unix socket: watch a live node, chat into it, page,
+              kick, and edit users without ever logging in as a caller.</p>
+          </article>
+          <article class="feature">
+            {{icon:server}}
+            <h3>Runs like a modern service</h3>
+            <p>Unprivileged <code>lantern</code> user, systemd unit, FHS paths, journald logs,
+              SQLite in WAL mode and argon2 password hashes. Survives a reboot.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Under the hood</p>
+          <h2>Small crates, one lamp.</h2>
+          <p>A tokio task per connected node, a transport-agnostic session, and a workspace split
+            along the lines a sysop would recognise.</p>
+        </div>
+        <div class="pillars">
+          <div class="pillar">
+            <h3>Transport-agnostic sessions</h3>
+            <p>Telnet and SSH both produce the same <code>Session</code>. Nothing above the telnet
+              crate knows which one a caller used.</p>
+          </div>
+          <div class="pillar">
+            <h3>One owner of shared state</h3>
+            <p>The node manager owns the node table and chat channels; everything else talks to it
+              by message passing.</p>
+          </div>
+          <div class="pillar">
+            <h3>A bad caller ends only their call</h3>
+            <p>No panics on client input. Doors and transfers run in their own process group with a
+              timeout, and die with the carrier.</p>
+          </div>
+        </div>
+        <div class="crates">
+          <div class="crate"><code>lantern-server</code><span>Config, listeners, node manager, signals</span></div>
+          <div class="crate"><code>lantern-telnet</code><span>Option negotiation and IAC escaping</span></div>
+          <div class="crate"><code>lantern-term</code><span>ANSI and CP437 output, lightbar menus, .ANS display</span></div>
+          <div class="crate"><code>lantern-editor</code><span>Full-screen message editor, line-mode fallback</span></div>
+          <div class="crate"><code>lantern-core</code><span>Users, nodes, message bases, file areas</span></div>
+          <div class="crate"><code>lantern-store</code><span>SQLite persistence with sqlx migrations</span></div>
+          <div class="crate"><code>lantern-doors</code><span>Drop files, native doors, DOSEMU2 launcher</span></div>
+          <div class="crate"><code>lantern-xfer</code><span>Xmodem and Zmodem through lrzsz</span></div>
+          <div class="crate"><code>lantern-sysop</code><span>Local ratatui console over a Unix socket</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Roadmap</p>
+          <h2>Built in phases, each one callable.</h2>
+          <p>No phase starts until the last one passes its acceptance checks, including a
+            side-by-side screen comparison against the original. Status is read straight from
+            <a href="roadmap.html"><code>PLAN.md</code></a>.</p>
+        </div>
+        <ol class="timeline">
+          {{roadmap}}
+        </ol>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Quick start</p>
+          <h2>From clone to first caller in three steps.</h2>
+        </div>
+        <div class="quick">
+          <div class="step">
+            <h3>Run it locally</h3>
+<pre><span class="p">$ </span>git clone {{repo}}.git
+<span class="p">$ </span>cd lantern
+<span class="p">$ </span>cargo run -p lantern-server -- \
+    --config ./dev/lantern.toml</pre>
+            <p>The dev config keeps all data under <code>./dev/data/</code>.</p>
+          </div>
+          <div class="step">
+            <h3>Call in</h3>
+<pre><span class="p">$ </span>syncterm telnet://localhost:2323
+<span class="cm"># or</span>
+<span class="p">$ </span>ssh -p 2222 new@localhost</pre>
+            <p>SyncTERM gives you full colour and CP437 line drawing. SSH as <code>new</code> to sign up.</p>
+          </div>
+          <div class="step">
+            <h3>Install the service</h3>
+<pre><span class="p">$ </span>sudo packaging/install.sh
+<span class="p">$ </span>lantern-sysop
+<span class="p">$ </span>journalctl -u lantern -f</pre>
+            <p>Runs as the unprivileged <code>lantern</code> user. <a href="install.html">Full guide →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Documentation</p>
+          <h2>Read by lamplight.</h2>
+          <p>Every page below is rendered from the Markdown in the source tree, so it always matches the code.</p>
+        </div>
+        <div class="doc-cards">
+          {{docs}}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Lantern BBS is an independent, clean-room project inspired by Searchlight BBS. It is not
+        affiliated with the original authors and contains none of their code, text or artwork.
+        Dual-licensed MIT or Apache-2.0.</p>
+      <nav aria-label="Footer">
+        <a href="install.html">Install</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="doors.html">Doors</a>
+        <a href="design.html">Architecture</a>
+        <a href="{{repo}}">Source</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>
