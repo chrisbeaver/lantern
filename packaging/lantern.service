@@ -22,6 +22,8 @@ RuntimeDirectoryMode=0750
 StateDirectory=lantern
 StateDirectoryMode=0750
 ConfigurationDirectory=lantern
+# The config is readable by the lantern group only.
+ConfigurationDirectoryMode=0750
 UMask=0007
 
 # To listen on ports 23/22 instead of 2323/2222, uncomment (never run as root):

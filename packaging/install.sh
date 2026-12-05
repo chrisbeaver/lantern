@@ -60,6 +60,9 @@ if [[ ! -e $CONF_DIR/lantern.toml ]]; then
   echo "Wrote $CONF_DIR/lantern.toml - edit the board name and areas."
 fi
 
+# Directory for the example config's UPLOADS library.
+install -d -m 0750 -o lantern -g lantern /var/lib/lantern /var/lib/lantern/files /var/lib/lantern/files/uploads
+
 install -m 0644 packaging/lantern.service "$UNIT"
 systemctl daemon-reload
 systemctl enable lantern.service
