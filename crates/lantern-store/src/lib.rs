@@ -223,6 +223,20 @@ impl Store {
         row.map(User::try_from).transpose()
     }
 
+    /// Every user, by name.
+    pub async fn users(&self) -> StoreResult<Vec<User>> {
+        let rows = sqlx::query_as!(
+            UserRow,
+            "SELECT id, name, location, system_type, phone, bbs_access, files_access,
+                    time_limit_minutes, help_level, ansi, screen_length, first_call, last_call,
+                    total_calls
+             FROM users ORDER BY name"
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        rows.into_iter().map(User::try_from).collect()
+    }
+
     pub async fn user_count(&self) -> StoreResult<u64> {
         let n = sqlx::query_scalar!("SELECT COUNT(*) FROM users")
             .fetch_one(&self.pool)
@@ -405,6 +419,7 @@ mod tests {
             Login::Ok(_)
         ));
         assert_eq!(store.user_count().await.unwrap(), 1);
+        assert_eq!(store.users().await.unwrap()[0].name, "JOE USER");
     }
 
     #[tokio::test]

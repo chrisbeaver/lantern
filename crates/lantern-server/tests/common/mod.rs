@@ -34,7 +34,7 @@ impl Server {
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let config = format!(
             "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n\n\
-             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\n\n{extra}",
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\n\n{extra}",
             dir.path().display(),
             assets.display()
         );
@@ -58,6 +58,10 @@ impl Server {
         server
     }
 
+    pub fn socket_path(&self) -> PathBuf {
+        self.dir.path().join("sysop.sock")
+    }
+
     pub fn config_path(&self) -> PathBuf {
         self.dir.path().join("lantern.toml")
     }
@@ -65,7 +69,10 @@ impl Server {
     fn wait_listening(&self) {
         let deadline = Instant::now() + Duration::from_secs(20);
         while Instant::now() < deadline {
-            if std::net::TcpStream::connect(("127.0.0.1", self.telnet)).is_ok() {
+            // Ready once telnet answers and the console socket exists.
+            if std::net::TcpStream::connect(("127.0.0.1", self.telnet)).is_ok()
+                && self.socket_path().exists()
+            {
                 return;
             }
             std::thread::sleep(Duration::from_millis(50));

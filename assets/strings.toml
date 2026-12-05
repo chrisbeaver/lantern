@@ -106,18 +106,20 @@ left = "Time left     : {command}{minutes} {normal}minutes"
 date = "Today         : {date}"
 
 [who]
-title = "Who's On"
 # {count}
 active = "{normal}Nodes in use: {alternate}{count}"
-# {node} {name} {activity}
-line = "{normal}Node {highlight}{node}{normal}: {heading}{name}{normal}  -  {activity}"
-# {node}
-waiting = "{normal}Node {highlight}{node}{normal}: waiting for a caller"
+# {node} {name}
+node = "{normal}Node {highlight}{node}{normal}: {heading}{name}"
 no_name = "(signing in)"
+# {count}
+free = "{normal}Free nodes: {alternate}{count}"
+sysop_here = "{normal}Sysop: {command}available to chat"
+sysop_away = "{normal}Sysop: not available"
 
 [activity]
 logging_in = "Signing in"
 main_menu = "At the main menu"
+chatting = "Chatting"
 logging_off = "Signing off"
 
 [version]
@@ -142,6 +144,8 @@ idle = "{error}No keys for {minutes} minutes, so we're hanging up. Call back any
 time_up = "{error}That's all the time you have for this call. Goodbye!"
 login_time_up = "{error}Took too long to sign in. Goodbye."
 shutdown = "{error}The board is shutting down. Please call back later."
+# {message}
+kicked = "{error}The sysop has ended your call: {message}"
 
 [format]
 # chrono strftime formats
@@ -342,3 +346,33 @@ area_title = "File Libraries"
 area_header = " Library                                          Files "
 area_prompt = "{prompt}Library name [? to list]: "
 area_not_found = "{error}There's no library by that name open to you."
+
+# ---- Phase 3: pages and chat -------------------------------------------------------
+
+[chat]
+title = "Chat"
+prompt = "{prompt}Node to chat with (0 = page the sysop, ENTER to leave): "
+sysop_name = "Sysop"
+self = "{error}That's your own node."
+# {node}
+no_node = "{error}Nobody is signed in on node {node}."
+sysop_away = "{error}The sysop isn't around right now."
+paging = "{prompt}Paging"
+no_answer = "{error}No answer this time."
+# {name}
+declined = "{error}{name} can't chat right now."
+# {name}
+gone = "{error}{name} has already left."
+# {name} {node}
+invite = "{highlight}{name}{normal} on node {node} would like to chat. Join in? "
+# {name} {node}
+notice_from = "{command}Message from {name} on node {node}:"
+notice_sysop = "{command}Message from the sysop:"
+# {text}
+notice_text = "{heading}  {text}"
+# {me} {them}
+divider = " ↑ {me} ↑ │ ↓ {them} ↓ │"
+# {minutes}
+elapsed = "Chat time: {minutes} min "
+# {name}
+left = "{special}{name} has left the chat."

@@ -1,5 +1,6 @@
 //! One caller's session, from connect to hang-up.
 
+mod chat;
 mod files;
 mod login;
 mod mail;
@@ -20,7 +21,7 @@ use tokio::sync::watch;
 use tokio::time::Instant;
 
 use crate::app::App;
-use crate::nodes::NodeLease;
+use crate::nodes::{ConsoleEvent, NodeEvent, NodeLease};
 
 /// Why a session flow stopped early.
 #[derive(Debug, thiserror::Error)]
@@ -57,6 +58,8 @@ pub struct Caller {
     pub file_area: Option<FileArea>,
     /// Files tagged for download this call.
     pub tagged: Vec<FileEntry>,
+    /// Pages and chat requests for this node.
+    pub inbox: tokio::sync::mpsc::UnboundedReceiver<NodeEvent>,
     /// When the current call must end.
     deadline: watch::Sender<Instant>,
 }
@@ -146,6 +149,7 @@ impl Caller {
 fn spawn_limiter(
     mut shutdown: watch::Receiver<Option<Interrupt>>,
     mut deadline: watch::Receiver<Instant>,
+    mut kick: tokio::sync::mpsc::UnboundedReceiver<String>,
     interrupt: watch::Sender<Option<Interrupt>>,
 ) {
     tokio::spawn(async move {
@@ -158,6 +162,10 @@ fn spawn_limiter(
             tokio::select! {
                 r = shutdown.changed() => if r.is_err() { return },
                 r = deadline.changed() => if r.is_err() { return },
+                Some(msg) = kick.recv() => {
+                    interrupt.send_replace(Some(Interrupt::Kicked(msg)));
+                    return;
+                }
                 _ = tokio::time::sleep_until(when) => {
                     interrupt.send_replace(Some(Interrupt::TimeUp));
                     return;
@@ -171,7 +179,7 @@ fn spawn_limiter(
 /// Run a caller's session to completion. Never panics; errors end only this session.
 pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
     let peer = session.peer.clone();
-    let Some(lease) = app.nodes.acquire(transport).await else {
+    let Some((lease, channels)) = app.nodes.acquire(transport).await else {
         tracing::info!(%peer, transport, "all nodes busy");
         let (_tx, rx) = watch::channel(None);
         let mut term = Terminal::new(session, rx);
@@ -186,10 +194,32 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
     let (interrupt_tx, interrupt_rx) = watch::channel(None);
     let login_limit = Duration::from_secs(app.config.limits.login_time_limit_secs);
     let (deadline_tx, deadline_rx) = watch::channel(Instant::now() + login_limit);
-    spawn_limiter(app.shutdown.clone(), deadline_rx, interrupt_tx);
+    spawn_limiter(
+        app.shutdown.clone(),
+        deadline_rx,
+        channels.kick,
+        interrupt_tx,
+    );
 
     let preauth = session.preauth_user.clone();
     let mut term = Terminal::new(session, interrupt_rx);
+    term.set_attention(channels.attention);
+    // Mirror output to the sysop console while one is watching.
+    // The console always gets UTF-8, whatever the caller's charset.
+    let nodes = app.nodes.clone();
+    let info = term.info_watch();
+    term.set_output_tap(Box::new(move |bytes: &[u8]| {
+        if nodes.console_connected() {
+            let data = match info.borrow().charset {
+                lantern_term::Charset::Cp437 => lantern_term::cp437::stream_to_utf8(bytes),
+                lantern_term::Charset::Utf8 => bytes.to_vec(),
+            };
+            nodes.to_console(ConsoleEvent::Output {
+                node,
+                data: Arc::new(data),
+            });
+        }
+    }));
     term.set_idle_timeout(Some(Duration::from_secs(
         app.config.limits.idle_timeout_secs,
     )));
@@ -204,6 +234,7 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
         area: None,
         file_area: None,
         tagged: Vec::new(),
+        inbox: channels.inbox,
         deadline: deadline_tx,
     };
 
@@ -226,6 +257,12 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
         Err(Flow::Term(TermError::Interrupted(Interrupt::Shutdown(_)))) => {
             Some(caller.s("session.shutdown"))
         }
+        Err(Flow::Term(TermError::Interrupted(Interrupt::Kicked(msg)))) => {
+            tracing::info!(%peer, %node, "caller disconnected by the sysop");
+            Some(caller.f("session.kicked", &[("message", msg)]))
+        }
+        // An attention signal that escaped a screen: not fatal, but the flow is over.
+        Err(Flow::Term(TermError::Attention)) => None,
         Err(Flow::Term(TermError::Io(e))) => {
             tracing::warn!(%peer, %node, error = %e, "session i/o error");
             None

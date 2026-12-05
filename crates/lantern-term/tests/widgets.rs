@@ -197,3 +197,20 @@ async fn read_line_with_initial_text() {
     .unwrap();
     assert_eq!(s, "Re: text");
 }
+
+#[tokio::test]
+async fn attention_only_when_armed() {
+    let mut h = harness(Charset::Cp437);
+    let n = std::sync::Arc::new(tokio::sync::Notify::new());
+    h.term.set_attention(n.clone());
+    // Unarmed: the signal waits; a key still comes through.
+    n.notify_one();
+    h.remote.write_all(b"x").await.unwrap();
+    assert_eq!(
+        h.term.read_key().await.unwrap(),
+        lantern_term::Key::Char('x')
+    );
+    // Armed: the stored signal is delivered.
+    h.term.arm_attention(true);
+    assert!(matches!(h.term.read_key().await, Err(TermError::Attention)));
+}

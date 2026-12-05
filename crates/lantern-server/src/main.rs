@@ -2,6 +2,7 @@
 
 mod app;
 mod config;
+mod console;
 mod filescan;
 mod menu;
 mod nodes;
@@ -135,6 +136,15 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         tracing::info!(addr = %app.config.ssh.listen, "ssh listening");
         listeners.spawn(async move { server.run(listener).await });
     }
+    let socket_path = app.config.resolve(&app.config.paths.sysop_socket);
+    match console::bind(&socket_path) {
+        Ok(listener) => {
+            tracing::info!(path = %socket_path.display(), "sysop console socket ready");
+            listeners.spawn(console::serve(app.clone(), listener));
+        }
+        // The BBS still runs without a console; say why.
+        Err(e) => tracing::error!(error = %format!("{e:#}"), "sysop console unavailable"),
+    }
     tracing::info!(bbs = %app.config.bbs.name, nodes = app.config.nodes.max, "lantern ready");
 
     wait_for_signal().await;
@@ -153,6 +163,7 @@ async fn serve(config: Config) -> anyhow::Result<()> {
         tracing::warn!(left, "sessions still open at shutdown");
     }
     app.store.close().await;
+    let _ = std::fs::remove_file(&socket_path);
     tracing::info!("stopped");
     Ok(())
 }

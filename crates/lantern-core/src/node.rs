@@ -16,6 +16,7 @@ impl std::fmt::Display for NodeNumber {
 pub enum NodeActivity {
     LoggingIn,
     MainMenu,
+    Chatting,
     LoggingOff,
 }
 
@@ -25,6 +26,7 @@ impl NodeActivity {
         match self {
             NodeActivity::LoggingIn => "logging_in",
             NodeActivity::MainMenu => "main_menu",
+            NodeActivity::Chatting => "chatting",
             NodeActivity::LoggingOff => "logging_off",
         }
     }
