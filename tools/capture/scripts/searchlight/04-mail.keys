@@ -1,0 +1,21 @@
+# Private mail: new-mail prompt at logon, reading, disposition, mail menu, send (aborted).
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]><UNTIL Read new mail now?>
+y<EXPECT Subject:>
+<MARK mail-read>
+q<EXPECT Mail Disposition>
+<MARK mail-disposition>
+u<EXPECT Command:>
+m<ENTER><EXPECT Inquire>
+<MARK mail-menu>
+s<EXPECT To :>
+<MARK mail-send-to>
+SYSOP<ENTER><EXPECT cc To>
+<MARK mail-send-cc>
+<ENTER><EXPECT Subject>
+<MARK mail-send-subject>
+Capture test<ENTER><EXPECT Ins>
+<MARK mail-editor>
+<ESC><EXPECT Editor Command>a<EXPECT Abort the message>y<WAIT 2000>
+<MARK mail-after-abort>
+<UNTIL Command:>
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Reset?>y<EXPECT Waiting Since>

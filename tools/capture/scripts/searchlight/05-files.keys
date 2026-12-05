@@ -1,0 +1,50 @@
+# File areas: menu, listing with tagging, search, archive view, download/upload prompts.
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]><UNTIL Read new mail now?>n<EXPECT Command:>
+f<ENTER><EXPECT Active Directory>
+<MARK files-enter>
+<ENTER><EXPECT Files System>
+<MARK files-menu>
+f<ENTER><EXPECT Wildcard>
+<MARK file-list-prompt>
+<ENTER><EXPECT long file>
+<MARK file-list-long-prompt>
+<ENTER><EXPECT More...>
+<MARK file-list>
+t<EXPECT Tag Items>
+<MARK file-tag-prompt>
+b<ENTER><EXPECT Command:>
+<MARK file-tagged>
+w<ENTER><WAIT 2000>
+<MARK file-widedir>
+<UNTIL Command:>
+z<ENTER><EXPECT Search For>
+<MARK file-search-prompt>
+sample<ENTER><EXPECT all directories>
+<MARK file-search-scope>
+y<EXPECT long file><ENTER><EXPECT More...>
+<MARK file-search-results>
+s<EXPECT Command:>
+v<ENTER><EXPECT Enter Filename>
+<MARK archive-view-prompt>
+SAMPLE.ZIP<ENTER><EXPECT 2 Files>
+<MARK archive-view>
+x<ENTER><EXPECT Select Transfer Protocol>
+<MARK protocol-select>
+x<EXPECT Command:>
+# XProto just set the protocol, so Download goes straight to the tagged-files question
+d<ENTER><EXPECT Tagged>
+<MARK download-tagged-prompt>
+y<EXPECT ENTER when Done>
+<MARK download-file-entry>
+<ENTER><EXPECT Local Download>
+<MARK local-download-dialog>
+<ESC><EXPECT Download aborted>
+u<ENTER><EXPECT Local Upload>
+<MARK local-upload-dialog>
+<ESC><WAIT 1500>
+<UNTIL Command:>
+s<ENTER><WAIT 2000>
+<MARK files-status>
+<UNTIL Command:>
+q<ENTER><EXPECT Command:>
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Reset?>y<EXPECT Waiting Since>

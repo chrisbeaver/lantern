@@ -1,0 +1,58 @@
+# Message subboards: list, jump, scan, new scan, read, reply with quoting, editor.
+# Posts are aborted so reruns don't add messages (seed messages are created once by hand;
+# see docs/reference/setup.md).
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]><UNTIL Read new mail now?>n<EXPECT Command:>
+l<ENTER><EXPECT Enter Conf Name>
+<MARK subboard-list>
+<ENTER><WAIT 800>
+j<ENTER><EXPECT Enter Conf Name>?<ENTER><WAIT 1000>
+<MARK jump-list>
+TECHTALK<ENTER><EXPECT messages total>
+<MARK jump-enter>
+s<ENTER><EXPECT Forward>
+<MARK scan-prompt>
+f<EXPECT Command:>
+<MARK scan-list>
+r<ENTER><EXPECT Message No.>
+<MARK read-prompt>
+1<ENTER><EXPECT Pause Between>
+<MARK read-pause-prompt>
+<ENTER><EXPECT Subject:>
+<MARK read-message>
+<RIGHT><WAIT 400>
+<MARK read-lightbar-moved>
+r<EXPECT To :>
+<MARK reply-to>
+<ENTER><EXPECT Subject :>
+<MARK reply-subject>
+<ENTER><EXPECT Ins>
+<MARK editor-empty>
+<F4><EXPECT Select lines to quote>
+<MARK quote-select>
+<SPACE><WAIT 500>
+<MARK quote-marked>
+<ENTER><WAIT 1000>
+<MARK editor-quoted>
+This is a reply typed by the capture script. It runs long on purpose so the editor has to wrap this sentence onto the next line.<ENTER><ENTER>Second paragraph.<WAIT 500>
+<MARK editor-text>
+<F1><WAIT 800>
+<MARK editor-help-1>
+<F1><WAIT 800>
+<MARK editor-help-2>
+<F1><WAIT 800>
+<MARK editor-help-3>
+<ESC><EXPECT Editor Command>
+<MARK editor-command>
+a<EXPECT Abort the message>
+<MARK editor-abort-confirm>
+y<WAIT 1500>
+<MARK read-after-abort>
+q<EXPECT Conference Disposition>
+<MARK conference-disposition>
+<ENTER><EXPECT Command:>
+n<ENTER><EXPECT Joined>
+<MARK newscan-prompt>
+a<EXPECT New Message>
+<MARK newscan-subboard>
+q<EXPECT Command:>
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Reset?>y<EXPECT Waiting Since>

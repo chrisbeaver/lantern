@@ -1,0 +1,14 @@
+# Door menu, launch a test door (TESTDOOR.COM, see setup.md), pause after door, return.
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]><UNTIL Read new mail now?>n<EXPECT Command:>
+d<ENTER><EXPECT Select Program>
+<MARK doors-prompt>
+<ENTER><EXPECT External Doors Menu>
+<MARK doors-menu-list>
+T<EXPECT started by Searchlight>
+<MARK door-running>
+<SPACE><EXPECT Press any key to continue>
+<MARK door-pause>
+<SPACE><WAIT 1500>
+<MARK door-return>
+Q<EXPECT Command:>
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Reset?>y<EXPECT Waiting Since>

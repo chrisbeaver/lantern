@@ -1,0 +1,43 @@
+# Who, info, version, bulletins, quotes, chat (page + split screen), doors, options, sysop.
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]><UNTIL Read new mail now?>n<EXPECT Command:>
+w<ENTER><EXPECT Active Node>
+<MARK who>
+i<ENTER><WAIT 2000>
+<MARK info>
+<UNTIL Command:>
+v<ENTER><EXPECT Registration>
+<MARK version>
+b<ENTER><EXPECT Read Bulletin>
+<MARK bulletin-list>
+1<ENTER><EXPECT Subject:>
+<MARK bulletin-read>
+q<EXPECT Read Bulletin><ENTER><EXPECT Command:>
+q<ENTER><EXPECT quotes>
+<MARK quotes>
+c<ENTER><EXPECT Paging>
+<WAIT 2000>
+<MARK chat-paging>
+<SPACE><EXPECT Minutes Elapsed>
+<MARK chat-mode>
+Hello from the sysop console.<ENTER><WAIT 500>
+<MARK chat-mode-text>
+<ESC><EXPECT Command:>
+d<ENTER><EXPECT Select Program>
+<MARK doors-menu>
+Q<EXPECT Command:>
+o<ENTER><EXPECT Preference>
+<MARK options-menu>
+p<EXPECT Options for>
+<MARK options-preferences>
+<ESC><EXPECT View or change>
+i<EXPECT Options for>
+<MARK options-info>
+<ESC><EXPECT View or change>
+s<WAIT 1500>
+<MARK options-stats>
+<ENTER><EXPECT Access>
+q<EXPECT Command:>
+2<ENTER><EXPECT Sysop Options Menu>
+<MARK sysop-menu>
+q<EXPECT Command:>
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Reset?>y<EXPECT Waiting Since>

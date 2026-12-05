@@ -1,0 +1,20 @@
+# NEW at the login prompt: new-user menu. Registration (R) is refused by this demo install
+# (see docs/open-questions.md), so continue as GUEST: user lists and who's online.
+<ENTER><EXPECT Local RIP mode?>n<EXPECT Enter your name>NEW<ENTER><EXPECT Select -->
+<MARK newuser-menu>
+g<EXPECT Press [ENTER]>
+<MARK guest-logon>
+<UNTIL Command:>
+<MARK guest-main-prompt>
+u<ENTER><EXPECT CallLog>
+<MARK user-menu>
+l<EXPECT Starting Name>
+<MARK userlist-prompt>
+<ENTER><EXPECT Press [ENTER]>
+<MARK user-list>
+<ENTER><WAIT 1000>
+q<EXPECT Command:>
+w<ENTER><EXPECT Active Node>
+<MARK who-online>
+# GUEST logoff has no console 'Reset?' step
+g<ENTER><EXPECT Are You Sure>y<EXPECT quote><ENTER><EXPECT Waiting Since>

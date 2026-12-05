@@ -1,0 +1,34 @@
+# Login (bad then good password), logon sequence, main menu and lightbar, logoff.
+<ENTER><EXPECT Local RIP mode?>
+<MARK login-rip-prompt>
+n<EXPECT Enter your name>
+<MARK welcome-login>
+SYSOP<ENTER><EXPECT Password?>
+<MARK login-password>
+WRONG<ENTER><EXPECT Password Incorrect>
+<MARK login-bad-password>
+SYSOP<ENTER><EXPECT Password?>REFPASS<ENTER><EXPECT Press [ENTER]>
+<MARK logon-welcome>
+<UNTIL Read new mail now?>
+<MARK logon-mail-notice>
+n<EXPECT Command:>
+<MARK main-prompt>
+h<WAIT 400>
+<MARK main-lightbar-hotkey>
+<ENTER><EXPECT Main Menu>
+<MARK main-menu>
+<RIGHT><WAIT 400>
+<MARK main-lightbar-next>
+<DOWN><DOWN><WAIT 400>
+<MARK main-lightbar-down>
+?<EXPECT Help!>
+<MARK main-item-help>
+t<ENTER><EXPECT Today's Date>
+<MARK time-info>
+g<ENTER><EXPECT Are You Sure>
+<MARK logoff-confirm>
+y<EXPECT quote>
+<MARK logoff-quote>
+<ENTER><EXPECT Reset?>
+<MARK goodbye>
+y<EXPECT Waiting Since>

@@ -1,0 +1,7 @@
+# Remote dial-in probe (raw TCP to the DOSBox softmodem). Currently goes silent after the connect banner.
+<WAIT 2000>
+<MARK connect-banner>
+<EXPECT Graphics>
+C
+<MARK login-prompt>
+<WAIT 3000>

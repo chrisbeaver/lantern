@@ -1,0 +1,6 @@
+/target/
+/vendor/
+/docs/reference/
+/dev/data/
+__pycache__/
+*.pyc

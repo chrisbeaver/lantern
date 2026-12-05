@@ -1,0 +1,3 @@
+# Sysop console only (run with --rows 25): waiting-for-call screen.
+<WAIT 500>
+<MARK local-wfc>
