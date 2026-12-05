@@ -176,5 +176,6 @@ terminals (SyncTERM, NetRunner) are always 80 columns.
 the LORD directory as `H:`) played at the same time; each saw the other in the player
 list, with no sharing errors. DOSEMU's host-filesystem drives need no separate SHARE.
 
-**Still to do:** TradeWars installed and run; hang-up in the middle of a DOS door
-through Lantern.
+**Hang-up:** closing the caller's connection mid-LORD leaves no `dosemu` process behind.
+
+**Still to do:** TradeWars installed and run.
