@@ -69,8 +69,43 @@ pub fn decode(bytes: &[u8]) -> String {
     bytes.iter().map(|&b| to_char(b)).collect()
 }
 
+/// Convert a CP437 terminal stream (text plus ANSI escapes) to UTF-8, leaving escape
+/// sequences and the usual control codes (CR, LF, BS, TAB, BEL) alone. Used to mirror a
+/// caller's screen to the sysop console.
+pub fn stream_to_utf8(data: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(data.len() + data.len() / 4);
+    let mut in_escape = false;
+    let mut buf = [0u8; 4];
+    for &b in data {
+        if in_escape {
+            out.push(b);
+            // CSI parameters continue until a final byte; a bare ESC x is two bytes.
+            if (0x40..=0x7e).contains(&b) && b != b'[' {
+                in_escape = false;
+            }
+            continue;
+        }
+        match b {
+            0x1b => {
+                in_escape = true;
+                out.push(b);
+            }
+            0x00 | 0x07 | 0x08 | b'\t' | b'\n' | b'\r' => out.push(b),
+            0x20..=0x7e => out.push(b),
+            _ => out.extend_from_slice(to_char(b).encode_utf8(&mut buf).as_bytes()),
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn stream_conversion_keeps_escapes() {
+        let s = super::stream_to_utf8(b"\x1b[1;33m\xdb\x19\r\n\x1b[0m");
+        assert_eq!(String::from_utf8(s).unwrap(), "\x1b[1;33m█↓\r\n\x1b[0m");
+    }
+
     use super::*;
 
     #[test]

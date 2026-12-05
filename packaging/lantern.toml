@@ -1,0 +1,46 @@
+# Lantern BBS configuration. See dev/lantern.toml in the source tree for a short example.
+
+[bbs]
+name = "My Lantern BBS"
+
+[telnet]
+listen = "0.0.0.0:2323"
+
+[ssh]
+listen = "0.0.0.0:2222"
+# Generated on first start if missing (relative to data_dir).
+host_key = "ssh_host_ed25519_key"
+# SSH user names that get the BBS login prompt without a password (for new callers).
+anonymous_users = ["new", "bbs", "guest"]
+
+[nodes]
+max = 8
+
+[paths]
+data_dir = "/var/lib/lantern"
+assets_dir = "/usr/local/share/lantern"
+sysop_socket = "/run/lantern/sysop.sock"
+
+[limits]
+idle_timeout_secs = 300
+login_attempts = 3
+
+[new_users]
+allow = true
+bbs_access = 10
+files_access = 10
+time_limit_minutes = 60
+
+[guest]
+enabled = true
+time_limit_minutes = 30
+
+[[message_area]]
+name = "GENERAL"
+description = "General Messages"
+
+[[file_area]]
+name = "UPLOADS"
+description = "New Uploads"
+# Relative to data_dir. Put files here (and descriptions in FILES.BBS).
+path = "files/uploads"

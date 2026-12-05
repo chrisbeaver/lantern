@@ -3,6 +3,7 @@
 //! Nothing here performs I/O. Persistence lives in `lantern-store`, terminal handling in
 //! `lantern-term`, and session flow in `lantern-server`.
 
+pub mod console;
 pub mod file;
 pub mod message;
 pub mod node;

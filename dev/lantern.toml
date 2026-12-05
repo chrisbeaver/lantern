@@ -16,6 +16,7 @@ max = 4
 [paths]
 data_dir = "./dev/data"
 assets_dir = "./assets"
+sysop_socket = "sysop.sock"
 
 [limits]
 idle_timeout_secs = 300

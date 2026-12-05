@@ -1,9 +1,10 @@
 //! Buffered terminal output and key input for one caller.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::sync::watch;
+use tokio::sync::{watch, Notify};
 use tokio::time::Instant;
 
 use crate::color::Attr;
@@ -21,6 +22,8 @@ pub enum Interrupt {
     Shutdown(String),
     /// The caller's time limit ran out.
     TimeUp,
+    /// The sysop disconnected the caller; message for them.
+    Kicked(String),
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -31,6 +34,11 @@ pub enum TermError {
     Idle,
     #[error("session interrupted: {0:?}")]
     Interrupted(Interrupt),
+    /// Something for this caller arrived (a page, a chat request) while the screen had
+    /// asked to be told (see [`Terminal::arm_attention`]). Not an error: the screen
+    /// handles the event and carries on.
+    #[error("attention")]
+    Attention,
     #[error(transparent)]
     Io(#[from] std::io::Error),
 }
@@ -52,7 +60,13 @@ pub struct Terminal {
     last_input: Instant,
     interrupt: watch::Receiver<Option<Interrupt>>,
     eof: bool,
+    attention: Option<Arc<Notify>>,
+    attention_armed: bool,
+    tap: Option<OutputTap>,
 }
+
+/// Receives a copy of everything sent to the caller (for the sysop's node monitor).
+pub type OutputTap = Box<dyn FnMut(&[u8]) + Send>;
 
 impl Terminal {
     pub fn new(session: Session, interrupt: watch::Receiver<Option<Interrupt>>) -> Terminal {
@@ -69,7 +83,32 @@ impl Terminal {
             last_input: Instant::now(),
             interrupt,
             eof: false,
+            attention: None,
+            attention_armed: false,
+            tap: None,
         }
+    }
+
+    /// Mirror all output to `tap` (called with each flushed chunk).
+    pub fn set_output_tap(&mut self, tap: OutputTap) {
+        self.tap = Some(tap);
+    }
+
+    /// Connect the signal the server raises when events arrive for this caller.
+    pub fn set_attention(&mut self, notify: Arc<Notify>) {
+        self.attention = Some(notify);
+    }
+
+    /// While armed, a raised attention signal makes key reads return
+    /// [`TermError::Attention`]. Screens arm it only where they can handle events (the
+    /// command prompt, waiting for a chat partner, chat itself). Returns the old setting.
+    pub fn arm_attention(&mut self, armed: bool) -> bool {
+        std::mem::replace(&mut self.attention_armed, armed)
+    }
+
+    /// A handle that follows terminal changes (size, charset).
+    pub fn info_watch(&self) -> watch::Receiver<TermInfo> {
+        self.info.clone()
     }
 
     pub fn info(&self) -> TermInfo {
@@ -217,6 +256,9 @@ impl Terminal {
     /// Send buffered output.
     pub async fn flush(&mut self) -> TermResult<()> {
         if !self.out.is_empty() {
+            if let Some(tap) = self.tap.as_mut() {
+                tap(&self.out);
+            }
             let r = self.writer.write_all(&self.out).await;
             self.out.clear();
             if r.is_err() {
@@ -285,6 +327,13 @@ impl Terminal {
                 .flatten()
                 .min();
             let mut buf = [0u8; 512];
+            let attention = self.attention.clone().filter(|_| self.attention_armed);
+            let notified = async {
+                match &attention {
+                    Some(n) => n.notified().await,
+                    None => std::future::pending().await,
+                }
+            };
             let read = self.reader.read(&mut buf);
             let sleep = async {
                 match deadline {
@@ -304,6 +353,7 @@ impl Terminal {
                     }
                 },
                 _ = self.interrupt.changed() => {}
+                _ = notified => return Err(TermError::Attention),
                 _ = sleep => {
                     let now = Instant::now();
                     if esc_deadline.is_some_and(|d| now >= d) {

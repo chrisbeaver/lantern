@@ -164,13 +164,24 @@ Side-by-side scripts: `tools/capture/scripts/lantern/02-messages.keys`, `05-file
 
 ## Phase 3 — It's alive (multi-node)
 
-- Who's online, node status line
-- Page sysop / page another node, node-to-node chat (split-screen)
-- `lantern-sysop` TUI over a Unix socket: watch nodes, kick/chat, edit users
-- systemd unit file and install script (`/etc/lantern`, `/var/lib/lantern`, `lantern` user)
+**Status: done, except the reboot check.** Covered by `crates/lantern-server/tests/chat.rs`
+and `tests/console.rs` (node-to-node chat, sysop watch/notice/chat/page/kick/user edit)
+plus the Phase 1 SSH tests (SSH and telnet callers in one node table). Packaging is in
+`packaging/` (`install.sh`, `lantern.service`, example `lantern.toml`); surviving a reboot
+needs a real install and has not been verified yet.
+
+- [x] Who's online, node status line
+- [x] Page sysop / page another node, node-to-node chat (split-screen)
+- [x] `lantern-sysop` TUI over a Unix socket: watch nodes, kick/chat, edit users
+- [x] systemd unit file and install script (`/etc/lantern`, `/var/lib/lantern`, `lantern` user)
 
 **Acceptance:** sysop can watch and chat into a live node; SSH and telnet callers see each other
 online; service survives a reboot.
+
+- [x] Sysop can watch and chat into a live node (`tests/console.rs`, checked by hand)
+- [x] SSH and telnet callers see each other online (`tests/ssh.rs`)
+- [ ] **TODO (manual):** service survives a reboot — `sudo packaging/install.sh`, reboot,
+      then `systemctl status lantern` and `telnet localhost 2323`
 
 ## Phase 4 — Transfers and doors
 

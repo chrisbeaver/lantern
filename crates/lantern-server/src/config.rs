@@ -181,6 +181,14 @@ pub struct PathsConfig {
     /// Optional strings file overriding entries of `assets/strings.toml`.
     #[serde(default)]
     pub strings: Option<PathBuf>,
+    /// Unix socket for the sysop console (`lantern-sysop`). Relative paths are under
+    /// `data_dir`.
+    #[serde(default = "default_sysop_socket")]
+    pub sysop_socket: PathBuf,
+}
+
+fn default_sysop_socket() -> PathBuf {
+    PathBuf::from("/run/lantern/sysop.sock")
 }
 
 impl Default for PathsConfig {
@@ -189,6 +197,7 @@ impl Default for PathsConfig {
             data_dir: default_data_dir(),
             assets_dir: default_assets_dir(),
             strings: None,
+            sysop_socket: default_sysop_socket(),
         }
     }
 }
@@ -457,6 +466,17 @@ mod tests {
             c.host_key_path(),
             PathBuf::from("/var/lib/lantern/ssh_host_ed25519_key")
         );
+    }
+
+    #[test]
+    fn shipped_configs_parse() {
+        let prod = Config::parse(include_str!("../../../packaging/lantern.toml")).unwrap();
+        assert_eq!(
+            prod.paths.sysop_socket,
+            PathBuf::from("/run/lantern/sysop.sock")
+        );
+        assert_eq!(prod.file_areas.len(), 1);
+        Config::parse(include_str!("../../../dev/lantern.toml")).unwrap();
     }
 
     #[test]

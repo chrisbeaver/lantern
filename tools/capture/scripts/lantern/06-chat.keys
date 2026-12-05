@@ -1,0 +1,14 @@
+# Lantern counterpart of the chat marks in scripts/searchlight/06-misc.keys. Needs a
+# sysop console connected that answers the page (see docs: lantern-sysop, key C).
+<EXPECT to sign up>SYSOP<ENTER><EXPECT Password:>devpass1<ENTER><EXPECT to go on><ENTER><EXPECT Command:>
+w<ENTER><EXPECT Nodes in use>
+<MARK who>
+c<ENTER><EXPECT Node to chat with>0<ENTER><EXPECT Paging>
+<WAIT 2000>
+<MARK chat-paging>
+<EXPECT Chat time>
+<MARK chat-mode>
+Hello from the caller.<ENTER><WAIT 2500>
+<MARK chat-mode-text>
+<ESC><EXPECT Command:>
+g<ENTER><EXPECT Log off now>y<EXPECT next caller><ENTER><EXPECT Call again>

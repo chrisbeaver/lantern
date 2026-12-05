@@ -2,10 +2,10 @@
 
 use chrono::Utc;
 use lantern_core::NodeActivity;
-use lantern_term::markup;
 use lantern_term::widgets::{self, CommandAction, LineOpts};
+use lantern_term::{markup, TermError};
 
-use super::{files, mail, messages, Caller, Flow, FlowResult};
+use super::{chat, files, mail, messages, Caller, Flow, FlowResult};
 use crate::app::VERSION;
 use crate::menu::{layout, Menu, MenuCommand};
 
@@ -57,10 +57,24 @@ async fn run_menu(c: &mut Caller, name: &str) -> FlowResult<bool> {
     }
     let mut sel = 0;
     loop {
+        // Pages and chat requests show up at the prompt.
+        chat::handle_events(c).await?;
         let area = area_for(c, name, menu);
         let prompt = c.f("menu.prompt", &[("area_name", &area)]);
         c.term.newline();
-        match widgets::command_line(&mut c.term, &theme, &prompt, &items, sel).await? {
+        let was = c.term.arm_attention(true);
+        let action = widgets::command_line(&mut c.term, &theme, &prompt, &items, sel).await;
+        c.term.arm_attention(was);
+        let action = match action {
+            Err(TermError::Attention) => {
+                // Something arrived while waiting: show it, then redraw the prompt.
+                c.term.newline();
+                c.term.newline();
+                continue;
+            }
+            other => other?,
+        };
+        match action {
             CommandAction::Help(i) => {
                 sel = i;
                 show_command_help(c, &prompt, commands[i]);
@@ -90,7 +104,7 @@ async fn dispatch(
         "menu.show" => show_menu(c, menu, commands),
         "menu.back" => return Ok(Next::Back),
         "time" => time_info(c, &area),
-        "who" => who(c, &area).await,
+        "who" => who(c).await,
         "version" => version(c),
         "logoff" => {
             if goodbye(c, &area).await? {
@@ -111,6 +125,7 @@ async fn dispatch(
             messages::kill(c).await?
         }
         "mail" => mail::command(c).await?,
+        "chat" => chat::command(c).await?,
         "files" => {
             if files::enter(c).await? && Box::pin(run_menu(c, "files")).await? {
                 return Ok(Next::LogOff);
@@ -223,27 +238,9 @@ fn time_info(c: &mut Caller, area: &str) {
     c.sayln(&line);
 }
 
-async fn who(c: &mut Caller, area: &str) {
-    let title = c.s("who.title");
-    c.header(&title, area);
-    c.term.newline();
-    let nodes = c.app.nodes.list().await;
-    let line = c.f("who.active", &[("count", &nodes.len().to_string())]);
-    c.sayln(&line);
-    c.term.newline();
-    for n in nodes {
-        let activity = c.s(&format!("activity.{}", n.activity.key()));
-        let name = n.user.unwrap_or_else(|| c.s("who.no_name"));
-        let line = c.f(
-            "who.line",
-            &[
-                ("node", &format!("{:>2}", n.node)),
-                ("name", &name),
-                ("activity", &activity),
-            ],
-        );
-        c.sayln(&line);
-    }
+/// Who's on: printed below the prompt (no screen clear), as in the reference.
+async fn who(c: &mut Caller) {
+    chat::print_nodes(c).await;
 }
 
 fn version(c: &mut Caller) {

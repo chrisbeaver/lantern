@@ -13,5 +13,5 @@ pub mod widgets;
 pub use color::{Attr, Color};
 pub use input::Key;
 pub use session::{charset_for_term, Charset, Session, TermInfo};
-pub use terminal::{Interrupt, TermError, TermResult, Terminal};
+pub use terminal::{Interrupt, OutputTap, TermError, TermResult, Terminal};
 pub use theme::Theme;

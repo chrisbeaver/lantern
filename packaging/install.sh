@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Install Lantern BBS as a systemd service. Run from the source tree as root (sudo).
+#
+#   sudo packaging/install.sh            # build (if needed), install, enable, start
+#   sudo packaging/install.sh --uninstall  # stop and remove (keeps /etc/lantern and data)
+#
+# Layout: binaries in /usr/local/bin, assets in /usr/local/share/lantern, config in
+# /etc/lantern, data in /var/lib/lantern, runtime in /run/lantern. The service runs as the
+# unprivileged system user "lantern". Re-running upgrades in place and never overwrites
+# an existing /etc/lantern/lantern.toml.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+BIN_DIR=/usr/local/bin
+SHARE_DIR=/usr/local/share/lantern
+CONF_DIR=/etc/lantern
+UNIT=/etc/systemd/system/lantern.service
+
+if [[ $EUID -ne 0 ]]; then
+  echo "run as root: sudo $0 $*" >&2
+  exit 1
+fi
+
+if [[ ${1:-} == --uninstall ]]; then
+  systemctl disable --now lantern.service 2>/dev/null || true
+  rm -f "$UNIT" "$BIN_DIR/lantern-server" "$BIN_DIR/lantern-sysop"
+  rm -rf "$SHARE_DIR"
+  systemctl daemon-reload
+  echo "Removed Lantern. Config ($CONF_DIR) and data (/var/lib/lantern) were kept."
+  exit 0
+fi
+
+# Build as the invoking user, not root, if binaries aren't there yet.
+if [[ ! -x target/release/lantern-server || ! -x target/release/lantern-sysop ]]; then
+  if [[ -n ${SUDO_USER:-} ]]; then
+    sudo -u "$SUDO_USER" -- bash -lc "cd '$PWD' && cargo build --release -p lantern-server -p lantern-sysop"
+  else
+    cargo build --release -p lantern-server -p lantern-sysop
+  fi
+fi
+
+if ! getent group lantern >/dev/null; then
+  groupadd --system lantern
+fi
+if ! getent passwd lantern >/dev/null; then
+  useradd --system --gid lantern --home-dir /var/lib/lantern --no-create-home \
+    --shell /usr/sbin/nologin --comment "Lantern BBS" lantern
+fi
+
+install -m 0755 target/release/lantern-server "$BIN_DIR/lantern-server"
+install -m 0755 target/release/lantern-sysop "$BIN_DIR/lantern-sysop"
+rm -rf "$SHARE_DIR"
+mkdir -p "$SHARE_DIR"
+cp -r assets/. "$SHARE_DIR/"
+chmod -R a+rX "$SHARE_DIR"
+
+install -d -m 0750 -o root -g lantern "$CONF_DIR"
+if [[ ! -e $CONF_DIR/lantern.toml ]]; then
+  install -m 0640 -o root -g lantern packaging/lantern.toml "$CONF_DIR/lantern.toml"
+  echo "Wrote $CONF_DIR/lantern.toml - edit the board name and areas."
+fi
+
+install -m 0644 packaging/lantern.service "$UNIT"
+systemctl daemon-reload
+systemctl enable lantern.service
+systemctl restart lantern.service
+
+# Let the person who ran sudo use the sysop console.
+if [[ -n ${SUDO_USER:-} ]] && ! id -nG "$SUDO_USER" | tr ' ' '\n' | grep -qx lantern; then
+  usermod -a -G lantern "$SUDO_USER"
+  echo "Added $SUDO_USER to group lantern (log out and back in to use lantern-sysop)."
+fi
+
+cat <<MSG
+
+Lantern is running:   systemctl status lantern
+Logs:                 journalctl -u lantern -f
+Create the sysop:     sudo -u lantern lantern-server --config $CONF_DIR/lantern.toml adduser SYSOP --sysop
+Sysop console:        lantern-sysop
+Callers:              telnet <host> 2323   /   ssh -p 2222 new@<host>
+MSG
