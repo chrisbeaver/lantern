@@ -167,9 +167,14 @@ allow one node, so it is the single-player door (`multi_node = false`). Install 
 self-extracting archives and BIGBANG, then TEDIT for node settings (drop file path and
 type, FOSSIL on port 1); launch with `TW2002 TWNODE=<n>`. Not yet installed.
 
+**Through Lantern:** LORD 4.06 runs from the doors menu over telnet, in colour. On a
+UTF-8 terminal the CP437 art is translated. Its ANSI screens assume exactly 80 columns
+(some lines rely on wrapping at column 80); in a wider window the art tears. BBS
+terminals (SyncTERM, NetRunner) are always 80 columns.
+
 **Two nodes at once:** two LORD 4.06 callers (nodes 1 and 2, one DOSEMU each, both with
 the LORD directory as `H:`) played at the same time; each saw the other in the player
 list, with no sharing errors. DOSEMU's host-filesystem drives need no separate SHARE.
 
-**Still to do:** TradeWars installed and run; a run through Lantern itself with real
-DOSEMU.
+**Still to do:** TradeWars installed and run; hang-up in the middle of a DOS door
+through Lantern.
