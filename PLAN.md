@@ -187,7 +187,9 @@ online; service survives a reboot.
 **Status: in progress.** Transfers done (`crates/lantern-xfer`, `session/transfer.rs`,
 tests in `lantern-xfer/tests/roundtrip.rs` and `lantern-server/tests/transfers.rs`).
 Native doors done (`crates/lantern-doors`, `session/doors.rs`, `tests/doors.rs`, sysop
-docs in `docs/doors.md`). DOS doors not started.
+docs in `docs/doors.md`). DOS door launcher written (DOSEMU2, COM1 on a pseudo-terminal,
+FOSSIL; tested with a stand-in emulator); LORD 4.06 plays over COM1 by hand. Still to
+check: two LORD nodes at once, TradeWars, and a real-DOSEMU run through Lantern.
 
 - [x] ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
       (also Xmodem, Xmodem/CRC, Xmodem/1K; telnet BINARY now passes CR/NUL through untouched)

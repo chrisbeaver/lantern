@@ -40,8 +40,63 @@ fn write_door(data: &Path, id: &str, script: &str, toml: &str) {
     std::fs::write(data.join("doors").join(format!("{id}.toml")), toml).unwrap();
 }
 
+/// Stands in for DOSEMU: reads the rc file (`-f`) for the COM1 path and the node
+/// directory (`-K`), brings COM1 up as a pseudo-terminal there, and acts like a FOSSIL
+/// door: reports its batch file and DOOR.SYS, echoes one key, exits.
+const FAKE_DOSEMU: &str = r#"#!/usr/bin/env python3
+import os, re, sys, time
+args = sys.argv[1:]
+rc = open(args[args.index("-f") + 1]).read()
+node_dir = args[args.index("-K") + 1]
+door_dir = args[args.index("-d") + 1]
+port = re.search(r'pts ([^"]+)"', rc).group(1)
+master, slave = os.openpty()
+os.symlink(os.ttyname(slave), port)
+time.sleep(0.3)
+batch = open(os.path.join(node_dir, "RUN.BAT"), "rb").read().decode().split("\r\n")
+door_sys = open(os.path.join(node_dir, "DOOR.SYS"), "rb").read().decode().split("\r\n")
+node_file = open(os.path.join(door_dir, "NODE1.DAT"), "rb").read().decode().split("\r\n")
+def say(s): os.write(master, (s + "\r\n").encode())
+say("DOS door on " + door_sys[0] + " for " + door_sys[9])
+say("batch: " + " | ".join(l for l in batch if l))
+say("node file: " + node_file[0])
+os.write(master, b"Key? ")
+key = os.read(master, 1)
+say("Got " + key.decode())
+time.sleep(0.2)
+"#;
+
 fn server() -> Server {
-    let s = Server::start_with("", |data| {
+    let s = Server::start_with(DOS_CONFIG, |data| {
+        let bin = data.join("door-bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let fake = bin.join("dosemu");
+        std::fs::write(&fake, FAKE_DOSEMU).unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let dos_dir = data.join("dosdoor");
+        std::fs::create_dir_all(&dos_dir).unwrap();
+        std::fs::create_dir_all(data.join("doors")).unwrap();
+        std::fs::write(
+            data.join("doors").join("dosgame.toml"),
+            format!(
+                r#"name = "DOS Game"
+key = "G"
+kind = "dos"
+working_dir = "{}"
+command = ["CALL START.BAT {{node}}"]
+drop_files = ["door.sys"]
+
+[[node_file]]
+path = "NODE{{node}}.DAT"
+text = "BBSDROP {{drop_dir}}"
+"#,
+                dos_dir.display()
+            ),
+        )
+        .unwrap();
         write_door(
             data,
             "echo",
@@ -74,6 +129,8 @@ multi_node = false
     s.adduser("BOB", "bob-pass", false);
     s
 }
+
+const DOS_CONFIG: &str = "[dos]\ndosemu = \"door-bin/dosemu\"\nport_wait_secs = 5\n";
 
 async fn login(c: &mut Caller, name: &str, password: &str) {
     c.expect("to sign up").await;
@@ -174,4 +231,25 @@ async fn single_node_door_is_busy_elsewhere_and_hangup_kills_it() {
     b.send("s").await;
     b.expect("Stuck door running").await;
     assert!(started.elapsed() < Duration::from_secs(8));
+}
+
+#[tokio::test]
+async fn dos_door_runs_over_com1() {
+    let server = server();
+    let mut c = Caller::connect_telnet(server.telnet).await;
+    login(&mut c, "alice", "alice-pass").await;
+    c.send("d\r").await;
+    c.expect("DOS Game").await;
+    c.expect("Which door?").await;
+    c.send("g").await;
+    c.expect("DOS door on COM1: for ALICE").await;
+    c.expect("batch: @echo off | fossil.com >NUL | H: | cd \\ | CALL START.BAT 1")
+        .await;
+    c.expect("node file: BBSDROP G:\\").await;
+    c.expect("Key?").await;
+    c.send("z").await;
+    c.expect("Got z").await;
+    c.expect("Press any key to go on").await;
+    c.send(" ").await;
+    c.expect("Which door?").await;
 }

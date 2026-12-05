@@ -125,7 +125,10 @@ fn fresh_dir(dir: &Path) -> std::io::Result<()> {
 /// Run one door. Returns false if it didn't start (busy, unavailable, error), having
 /// told the caller why. Hang-ups and server interrupts end the call.
 async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
-    if door.kind == DoorKind::Dos {
+    let dos = door.kind == DoorKind::Dos;
+    let dosemu = c.app.config.resolve(&c.app.config.dos.dosemu);
+    if dos && !dosemu.exists() {
+        tracing::warn!(door = %door.id, dosemu = %dosemu.display(), "DOSEMU not installed");
         let msg = c.f("doors.dos_unavailable", &[("name", &door.name)]);
         c.sayln(&msg);
         return Ok(false);
@@ -150,6 +153,12 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
     let node_dir = c.app.config.node_dir(node);
     let time_left = c.time_left();
     let info = c.term.info();
+    // DOS doors see the node directory as drive G: and the caller on COM1.
+    let drop_dir = if dos {
+        format!("{}\\", lantern_doors::DOS_NODE_DRIVE)
+    } else {
+        node_dir.display().to_string()
+    };
     let drop = DropInfo {
         bbs_name: c.app.config.bbs.name.clone(),
         sysop_name: c.app.config.bbs.sysop.clone(),
@@ -169,8 +178,8 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
         ansi: c.term.ansi(),
         screen_rows: u8::try_from(info.height).unwrap_or(24),
         expert: u.help_level == HelpLevel::Expert,
-        node_dir: node_dir.display().to_string(),
-        com_port: 0,
+        node_dir: drop_dir.clone(),
+        com_port: u8::from(dos),
         baud: 38400,
     };
     let drop_files = match fresh_dir(&node_dir)
@@ -183,6 +192,7 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
     let ctx = LaunchContext {
         node,
         node_dir: node_dir.clone(),
+        drop_dir,
         drop_files,
         user: u.name.clone(),
         seconds_left: time_left.as_secs(),
@@ -190,7 +200,18 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
         width: info.width,
         height: info.height,
     };
-    let cmd = lantern_doors::native_command(door, &ctx);
+    let dos_launch = if dos {
+        let runtime = lantern_doors::DosRuntime {
+            dosemu,
+            port_wait: Duration::from_secs(c.app.config.dos.port_wait_secs),
+        };
+        match lantern_doors::dos_command(door, &ctx, &runtime) {
+            Ok(l) => Some((l, runtime.port_wait)),
+            Err(e) => return failed(c, door, &e.to_string()),
+        }
+    } else {
+        None
+    };
     let door_limit = door
         .max_minutes
         .map(|m| Duration::from_secs(m * 60))
@@ -206,7 +227,25 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
     let cancel = c.interrupted();
     let result = {
         let (r, w) = c.term.begin_raw().await?;
-        bridge::run(cmd, &door.id, r, w, &limits, cancel).await
+        match dos_launch {
+            Some((launch, port_wait)) => {
+                bridge::run_serial(
+                    launch.command,
+                    &door.id,
+                    &launch.port,
+                    port_wait,
+                    r,
+                    w,
+                    &limits,
+                    cancel,
+                )
+                .await
+            }
+            None => {
+                let cmd = lantern_doors::native_command(door, &ctx);
+                bridge::run(cmd, &door.id, r, w, &limits, cancel).await
+            }
+        }
     };
     c.set_activity(NodeActivity::MainMenu);
     if let Err(e) = fresh_dir(&node_dir) {

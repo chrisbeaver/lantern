@@ -199,3 +199,128 @@ async fn cancel_and_input_cap_stop_the_program() {
     assert_eq!(r.end, End::Cancelled);
     assert!(r.elapsed < Duration::from_secs(3));
 }
+
+/// A stand-in for DOSEMU: makes a pseudo-terminal, links it at the given path (like
+/// `$_com1 = "pts <path>"`), greets, echoes input in upper case until it sees Q.
+const FAKE_EMULATOR: &str = r#"
+import os, sys, time
+master, slave = os.openpty()
+os.symlink(os.ttyname(slave), sys.argv[1])
+time.sleep(0.3)
+os.write(master, b"READY\r\n")
+while True:
+    data = os.read(master, 1024)
+    if not data:
+        break
+    os.write(master, data.upper())
+    if b"Q" in data.upper():
+        break
+time.sleep(0.2)
+"#;
+
+fn fake_emulator(port: &std::path::Path) -> tokio::process::Command {
+    let mut cmd = tokio::process::Command::new("python3");
+    cmd.arg("-I").arg("-c").arg(FAKE_EMULATOR).arg(port);
+    cmd
+}
+
+#[tokio::test]
+async fn serial_port_bridge_carries_both_ways() {
+    let dir = tempfile::tempdir().unwrap();
+    let port = dir.path().join("com1");
+    let (bbs, remote) = tokio::io::duplex(1024);
+    let (mut br, mut bw) = tokio::io::split(bbs);
+    let (mut rr, mut rw) = tokio::io::split(remote);
+    let caller = async {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut seen = Vec::new();
+        let mut buf = [0u8; 256];
+        while !String::from_utf8_lossy(&seen).contains("READY") {
+            let n = rr.read(&mut buf).await.unwrap();
+            seen.extend_from_slice(&buf[..n]);
+        }
+        rw.write_all(b"hello\xff q").await.unwrap();
+        loop {
+            let n = rr.read(&mut buf).await.unwrap();
+            if n == 0 {
+                break;
+            }
+            seen.extend_from_slice(&buf[..n]);
+            if seen.ends_with(b"HELLO\xff Q") {
+                break;
+            }
+        }
+        seen
+    };
+    let l = limits();
+    let (r, seen) = tokio::join!(
+        bridge::run_serial(
+            fake_emulator(&port),
+            "fake",
+            &port,
+            Duration::from_secs(5),
+            &mut br,
+            &mut bw,
+            &l,
+            std::future::pending(),
+        ),
+        caller
+    );
+    assert_eq!(r.unwrap().end, End::Exited(Some(0)));
+    assert!(seen.ends_with(b"HELLO\xff Q"), "{seen:?}");
+}
+
+#[tokio::test]
+async fn serial_port_that_never_appears_is_an_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cmd = tokio::process::Command::new("sleep");
+    cmd.arg("30");
+    let (bbs, _remote) = tokio::io::duplex(1024);
+    let (mut br, mut bw) = tokio::io::split(bbs);
+    let started = std::time::Instant::now();
+    let r = bridge::run_serial(
+        cmd,
+        "sleep",
+        &dir.path().join("com1"),
+        Duration::from_millis(500),
+        &mut br,
+        &mut bw,
+        &limits(),
+        std::future::pending(),
+    )
+    .await;
+    assert!(r.is_err());
+    assert!(started.elapsed() < Duration::from_secs(4));
+}
+
+#[tokio::test]
+async fn serial_hangup_kills_the_emulator() {
+    let dir = tempfile::tempdir().unwrap();
+    let port = dir.path().join("com1");
+    let (bbs, remote) = tokio::io::duplex(1024);
+    let (mut br, mut bw) = tokio::io::split(bbs);
+    let hangup = async move {
+        // Wait for the greeting, then drop the line.
+        let (mut rr, _rw) = tokio::io::split(remote);
+        let mut buf = [0u8; 64];
+        use tokio::io::AsyncReadExt;
+        let _ = rr.read(&mut buf).await;
+    };
+    let l = limits();
+    let started = std::time::Instant::now();
+    let (r, ()) = tokio::join!(
+        bridge::run_serial(
+            fake_emulator(&port),
+            "fake",
+            &port,
+            Duration::from_secs(5),
+            &mut br,
+            &mut bw,
+            &l,
+            std::future::pending(),
+        ),
+        hangup
+    );
+    assert_eq!(r.unwrap().end, End::Disconnected);
+    assert!(started.elapsed() < Duration::from_secs(5));
+}

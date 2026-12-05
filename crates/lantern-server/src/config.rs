@@ -27,6 +27,8 @@ pub struct Config {
     pub messages: MessagesConfig,
     #[serde(default)]
     pub transfers: TransfersConfig,
+    #[serde(default)]
+    pub dos: DosConfig,
     /// Public message areas, in display order. Defaults to a single GENERAL area.
     #[serde(default = "default_message_areas", rename = "message_area")]
     pub message_areas: Vec<MessageAreaConfig>,
@@ -238,6 +240,35 @@ fn default_data_dir() -> PathBuf {
 
 fn default_assets_dir() -> PathBuf {
     PathBuf::from("/usr/share/lantern")
+}
+
+/// DOS doors (DOSEMU2).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DosConfig {
+    /// The `dosemu` launcher; relative paths are under `paths.data_dir`.
+    #[serde(default = "default_dosemu")]
+    pub dosemu: PathBuf,
+    /// How long DOSEMU gets to start and bring up COM1.
+    #[serde(default = "default_port_wait")]
+    pub port_wait_secs: u64,
+}
+
+impl Default for DosConfig {
+    fn default() -> DosConfig {
+        DosConfig {
+            dosemu: default_dosemu(),
+            port_wait_secs: default_port_wait(),
+        }
+    }
+}
+
+fn default_dosemu() -> PathBuf {
+    PathBuf::from("/usr/bin/dosemu")
+}
+
+fn default_port_wait() -> u64 {
+    30
 }
 
 /// File transfers (lrzsz).

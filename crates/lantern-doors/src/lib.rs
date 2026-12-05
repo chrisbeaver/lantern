@@ -37,7 +37,7 @@ pub enum DoorKind {
     /// A Linux program on stdin/stdout.
     #[default]
     Native,
-    /// A DOS program under an emulator (not available yet).
+    /// A DOS program under DOSEMU2, talking to the caller through COM1 (FOSSIL).
     Dos,
 }
 
@@ -59,12 +59,20 @@ pub struct DoorConfig {
     pub access: u8,
     #[serde(default)]
     pub kind: DoorKind,
-    /// Program and arguments. Placeholders: `{node}`, `{node_dir}`, `{dropfile}` (path of
-    /// the first drop file), `{user}`, `{minutes}`, `{seconds}`.
+    /// Native doors: program and arguments. DOS doors: batch-file lines, run from the
+    /// door's directory (drive `H:`), e.g. `["CALL START.BAT {node}"]`.
+    /// Placeholders: `{node}`, `{node_dir}`, `{drop_dir}` (where the drop files are, as
+    /// the door sees it: `G:\` for DOS doors), `{dropfile}` (first drop file),
+    /// `{user}`, `{minutes}`, `{seconds}`.
     pub command: Vec<String>,
-    /// Directory to run in (the door's own files). Defaults to the node directory.
+    /// Directory to run in (the door's own files). Native doors default to the node
+    /// directory; DOS doors require it (it becomes drive `H:`).
     #[serde(default)]
     pub working_dir: Option<PathBuf>,
+    /// Files written into the door's directory before each run (placeholders filled in,
+    /// CRLF line ends), for doors that keep per-node settings in their own files.
+    #[serde(default, rename = "node_file")]
+    pub node_files: Vec<NodeFile>,
     /// Drop files to write before launch: "door.sys", "dorinfo", "chain.txt".
     #[serde(default)]
     pub drop_files: Vec<DropFile>,
@@ -83,6 +91,15 @@ fn yes() -> bool {
     true
 }
 
+/// A per-node settings file a door expects in its own directory.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NodeFile {
+    /// File name relative to the door's directory, e.g. `NODE{node}.DAT`.
+    pub path: String,
+    pub text: String,
+}
+
 impl DoorConfig {
     pub fn parse(id: &str, path: &Path, text: &str) -> Result<DoorConfig, DoorError> {
         let mut d: DoorConfig =
@@ -98,6 +115,19 @@ impl DoorConfig {
         }
         if !d.key.is_ascii_alphanumeric() || d.key == 'Q' {
             return bad("key must be a letter or digit other than Q");
+        }
+        if d.kind == DoorKind::Dos && d.working_dir.is_none() {
+            return bad("DOS doors need working_dir (the door's own directory)");
+        }
+        for f in &d.node_files {
+            let p = Path::new(&f.path);
+            if f.path.is_empty()
+                || p.is_absolute()
+                || p.components()
+                    .any(|c| !matches!(c, std::path::Component::Normal(_)))
+            {
+                return bad("node_file path must be a plain name inside the door directory");
+            }
         }
         Ok(d)
     }
@@ -175,11 +205,13 @@ pub fn write_drop_files(
     Ok(paths)
 }
 
-/// Values for a native door's command-line placeholders and environment.
+/// Values for a door's placeholders and environment.
 #[derive(Debug, Clone)]
 pub struct LaunchContext {
     pub node: u16,
     pub node_dir: PathBuf,
+    /// Where the drop files are, as the door sees it.
+    pub drop_dir: String,
     pub drop_files: Vec<PathBuf>,
     pub user: String,
     pub seconds_left: u64,
@@ -196,6 +228,7 @@ fn expand(arg: &str, ctx: &LaunchContext) -> String {
         .unwrap_or_default();
     arg.replace("{node}", &ctx.node.to_string())
         .replace("{node_dir}", &ctx.node_dir.display().to_string())
+        .replace("{drop_dir}", &ctx.drop_dir)
         .replace("{dropfile}", &dropfile)
         .replace("{user}", &ctx.user)
         .replace("{minutes}", &(ctx.seconds_left / 60).to_string())
@@ -224,6 +257,93 @@ pub fn native_command(door: &DoorConfig, ctx: &LaunchContext) -> Command {
         cmd.env("LANTERN_DROPFILE", first);
     }
     cmd
+}
+
+/// The drive letters a DOS door sees (fixed by the command line [`dos_command`] builds).
+pub const DOS_NODE_DRIVE: &str = "G:";
+pub const DOS_DOOR_DRIVE: &str = "H:";
+
+/// Where DOSEMU is and how long to wait for it to bring up COM1.
+#[derive(Debug, Clone)]
+pub struct DosRuntime {
+    pub dosemu: PathBuf,
+    pub port_wait: std::time::Duration,
+}
+
+/// A DOS door ready to start: the command, and the COM1 pseudo-terminal it will create.
+pub struct DosLaunch {
+    pub command: Command,
+    pub port: PathBuf,
+}
+
+fn crlf(text: &str) -> Vec<u8> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        lantern_term::cp437::encode(line, &mut out);
+        out.extend_from_slice(b"\r\n");
+    }
+    out
+}
+
+/// Prepare a DOS door run: write its node files, a DOSEMU rc file with COM1 on a
+/// pseudo-terminal in the node directory, and a batch file that loads the FOSSIL driver
+/// and runs the door's command lines from its directory. The node directory becomes
+/// `G:` (drop files) and the door's directory `H:`.
+pub fn dos_command(
+    door: &DoorConfig,
+    ctx: &LaunchContext,
+    runtime: &DosRuntime,
+) -> Result<DosLaunch, DoorError> {
+    let door_dir = door
+        .working_dir
+        .as_deref()
+        .ok_or_else(|| DoorError::Invalid(door.id.clone(), "no working_dir".into()))?;
+    for f in &door.node_files {
+        std::fs::write(
+            door_dir.join(expand(&f.path, ctx)),
+            crlf(&expand(&f.text, ctx)),
+        )?;
+    }
+    let node_dir = &ctx.node_dir;
+    let node_str = node_dir.display().to_string();
+    if node_str.contains('"') {
+        return Err(DoorError::Invalid(
+            door.id.clone(),
+            "node directory path has a quote".into(),
+        ));
+    }
+    let port = node_dir.join("com1");
+    let rc = node_dir.join("dosemurc");
+    std::fs::write(&rc, format!("$_com1 = \"pts {}\"\n", port.display()))?;
+    let mut batch = String::from("@echo off\nfossil.com >NUL\n");
+    batch.push_str(&format!("{DOS_DOOR_DRIVE}\ncd \\\n"));
+    for line in &door.command {
+        batch.push_str(&expand(line, ctx));
+        batch.push('\n');
+    }
+    std::fs::write(node_dir.join("RUN.BAT"), crlf(&batch))?;
+    let local = node_dir.join("dosemu");
+    std::fs::create_dir_all(&local)?;
+
+    let mut cmd = Command::new(&runtime.dosemu);
+    cmd.arg("-f")
+        .arg(&rc)
+        .arg("--Flocal_dir")
+        .arg(&local)
+        .arg("-dumb")
+        .arg("-d")
+        .arg(door_dir)
+        .arg("-K")
+        .arg(node_dir)
+        .arg("-E")
+        .arg("RUN.BAT")
+        .current_dir(node_dir)
+        .env_clear()
+        .env("PATH", "/usr/local/bin:/usr/bin:/bin")
+        .env("HOME", node_dir)
+        .env("LANG", "C")
+        .env("TERM", "dumb");
+    Ok(DosLaunch { command: cmd, port })
 }
 
 #[cfg(test)]
@@ -308,6 +428,7 @@ multi_node = false
         let ctx = LaunchContext {
             node: 3,
             node_dir: PathBuf::from("/run/lantern/node3"),
+            drop_dir: "/run/lantern/node3".into(),
             drop_files: vec![PathBuf::from("/run/lantern/node3/DOOR.SYS")],
             user: "ALICE".into(),
             seconds_left: 600,
@@ -317,5 +438,83 @@ multi_node = false
         };
         assert_eq!(expand("{dropfile}", &ctx), "/run/lantern/node3/DOOR.SYS");
         assert_eq!(expand("-n{node} -t{minutes}", &ctx), "-n3 -t10");
+    }
+
+    #[test]
+    fn dos_door_files_and_command() {
+        let door_dir = tempfile::tempdir().unwrap();
+        let node_dir = tempfile::tempdir().unwrap();
+        let toml = format!(
+            r#"
+name = "LORD"
+key = "L"
+kind = "dos"
+working_dir = "{}"
+command = ["CALL START.BAT {{node}}"]
+drop_files = ["door.sys"]
+
+[[node_file]]
+path = "NODE{{node}}.DAT"
+text = """
+BBSTYPE DOORSYS
+BBSDROP {{drop_dir}}
+"""
+"#,
+            door_dir.path().display()
+        );
+        let door = DoorConfig::parse("lord", Path::new("lord.toml"), &toml).unwrap();
+        let ctx = LaunchContext {
+            node: 2,
+            node_dir: node_dir.path().to_owned(),
+            drop_dir: "G:\\".into(),
+            drop_files: vec![],
+            user: "ALICE".into(),
+            seconds_left: 600,
+            ansi: true,
+            width: 80,
+            height: 24,
+        };
+        let runtime = DosRuntime {
+            dosemu: PathBuf::from("/usr/bin/dosemu"),
+            port_wait: std::time::Duration::from_secs(5),
+        };
+        let launch = dos_command(&door, &ctx, &runtime).unwrap();
+        assert_eq!(launch.port, node_dir.path().join("com1"));
+        assert_eq!(
+            std::fs::read(door_dir.path().join("NODE2.DAT")).unwrap(),
+            b"BBSTYPE DOORSYS\r\nBBSDROP G:\\\r\n"
+        );
+        assert_eq!(
+            std::fs::read_to_string(node_dir.path().join("RUN.BAT")).unwrap(),
+            "@echo off\r\nfossil.com >NUL\r\nH:\r\ncd \\\r\nCALL START.BAT 2\r\n"
+        );
+        let rc = std::fs::read_to_string(node_dir.path().join("dosemurc")).unwrap();
+        assert_eq!(
+            rc,
+            format!("$_com1 = \"pts {}/com1\"\n", node_dir.path().display())
+        );
+        let args: Vec<String> = launch
+            .command
+            .as_std()
+            .get_args()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args[args.len() - 2..],
+            ["-E".to_string(), "RUN.BAT".to_string()]
+        );
+    }
+
+    #[test]
+    fn dos_doors_need_a_directory_and_safe_node_files() {
+        let p = Path::new("x.toml");
+        assert!(DoorConfig::parse(
+            "d",
+            p,
+            "name = \"D\"\nkey = \"D\"\nkind = \"dos\"\ncommand = [\"X\"]"
+        )
+        .is_err());
+        let bad = "name = \"D\"\nkey = \"D\"\nkind = \"dos\"\nworking_dir = \"/x\"\ncommand = [\"X\"]\n[[node_file]]\npath = \"../evil\"\ntext = \"\"";
+        assert!(DoorConfig::parse("d", p, bad).is_err());
     }
 }

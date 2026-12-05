@@ -7,6 +7,7 @@
 
 use std::future::Future;
 use std::io;
+use std::path::Path;
 use std::process::{ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -14,7 +15,7 @@ use std::time::Duration;
 use nix::sys::signal::{killpg, Signal};
 use nix::unistd::Pid;
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
-use tokio::process::{Child, ChildStdin, ChildStdout, Command};
+use tokio::process::{Child, Command};
 use tokio::time::Instant;
 
 /// How long a child gets to exit after SIGTERM before SIGKILL.
@@ -90,7 +91,7 @@ impl Drop for GroupGuard {
 ///
 /// Errors only if the program can't be started; everything after that is a [`Report`].
 pub async fn run<R, W, C>(
-    mut cmd: Command,
+    cmd: Command,
     label: &str,
     reader: &mut R,
     writer: &mut W,
@@ -102,56 +103,199 @@ where
     W: AsyncWrite + Unpin + ?Sized,
     C: Future<Output = ()>,
 {
+    let (mut child, guard) = spawn(cmd, label)?;
+    let (Some(mut stdin), Some(mut stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        return Err(io::Error::other("child pipes missing"));
+    };
+    log_lines(child.stderr.take(), label);
+    let cancel = std::pin::pin!(cancel);
+    Ok(drive(
+        &mut child,
+        guard,
+        label,
+        &mut stdout,
+        &mut stdin,
+        reader,
+        writer,
+        limits,
+        cancel,
+    )
+    .await)
+}
+
+/// Like [`run`], but the caller is joined to a serial port the child creates as a
+/// pseudo-terminal at `port` (DOSEMU's `$_com1 = "pts <path>"`), not to its stdio. The
+/// child's stdin is held open (and never written) and its output only logged.
+///
+/// Waits up to `port_wait` for the port to appear; if it doesn't, the child is killed
+/// and an error returned.
+#[allow(clippy::too_many_arguments)]
+pub async fn run_serial<R, W, C>(
+    cmd: Command,
+    label: &str,
+    port: &Path,
+    port_wait: Duration,
+    reader: &mut R,
+    writer: &mut W,
+    limits: &Limits,
+    cancel: C,
+) -> io::Result<Report>
+where
+    R: AsyncRead + Unpin + ?Sized,
+    W: AsyncWrite + Unpin + ?Sized,
+    C: Future<Output = ()>,
+{
+    let (mut child, guard) = spawn(cmd, label)?;
+    // Held open: DOSEMU quits at EOF on stdin.
+    let _stdin = child.stdin.take();
+    log_lines(child.stdout.take(), label);
+    log_lines(child.stderr.take(), label);
+    let mut cancel = std::pin::pin!(cancel);
+    let start = Instant::now();
+
+    // Wait for the port, or for the child to give up first.
+    let opened = loop {
+        if port.exists() {
+            break open_raw(port);
+        }
+        if start.elapsed() >= port_wait {
+            break Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                format!("{} never appeared", port.display()),
+            ));
+        }
+        tokio::select! {
+            status = child.wait() => {
+                let end = End::Exited(status.ok().and_then(|s| s.code()));
+                guard.signal(Signal::SIGKILL);
+                return Ok(Report { end, bytes_in: 0, bytes_out: 0, elapsed: start.elapsed() });
+            }
+            () = cancel.as_mut() => {
+                stop(&mut child, &guard).await;
+                return Ok(Report { end: End::Cancelled, bytes_in: 0, bytes_out: 0, elapsed: start.elapsed() });
+            }
+            () = tokio::time::sleep(Duration::from_millis(50)) => {}
+        }
+    };
+    let (mut port_r, mut port_w) = match opened {
+        Ok(files) => files,
+        Err(e) => {
+            stop(&mut child, &guard).await;
+            return Err(e);
+        }
+    };
+    Ok(drive(
+        &mut child,
+        guard,
+        label,
+        &mut port_r,
+        &mut port_w,
+        reader,
+        writer,
+        limits,
+        cancel,
+    )
+    .await)
+}
+
+/// Open a pseudo-terminal in raw mode, as separate read and write handles (a pending
+/// read on one never holds up writes on the other).
+fn open_raw(path: &Path) -> io::Result<(tokio::fs::File, tokio::fs::File)> {
+    use nix::sys::termios::{cfmakeraw, tcgetattr, tcsetattr, SetArg};
+    use std::os::unix::fs::OpenOptionsExt;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(nix::libc::O_NOCTTY)
+        .open(path)?;
+    let mut t = tcgetattr(&file).map_err(io::Error::from)?;
+    cfmakeraw(&mut t);
+    tcsetattr(&file, SetArg::TCSANOW, &t).map_err(io::Error::from)?;
+    let writer = file.try_clone()?;
+    Ok((
+        tokio::fs::File::from_std(file),
+        tokio::fs::File::from_std(writer),
+    ))
+}
+
+/// Start `cmd` in its own process group, with all stdio piped.
+fn spawn(mut cmd: Command, label: &str) -> io::Result<(Child, GroupGuard)> {
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .process_group(0)
         .kill_on_drop(true);
-    let mut child = cmd.spawn()?;
-    let mut guard = GroupGuard {
+    let child = cmd.spawn()?;
+    tracing::debug!(program = %label, pid = child.id(), "started");
+    let guard = GroupGuard {
         pgid: child
             .id()
             .and_then(|id| i32::try_from(id).ok())
             .map(Pid::from_raw),
     };
-    let (Some(mut stdin), Some(mut stdout)) = (child.stdin.take(), child.stdout.take()) else {
-        return Err(io::Error::other("child pipes missing"));
-    };
-    if let Some(stderr) = child.stderr.take() {
-        let label = label.to_owned();
-        tokio::spawn(async move {
-            let mut lines = BufReader::new(stderr).lines();
-            while let Ok(Some(line)) = lines.next_line().await {
-                let line = line.trim();
-                if !line.is_empty() {
-                    tracing::debug!(program = %label, "{line}");
-                }
-            }
-        });
-    }
+    Ok((child, guard))
+}
 
+/// Log a child's output line by line at debug level (and keep the pipe drained).
+fn log_lines<S>(stream: Option<S>, label: &str)
+where
+    S: AsyncRead + Unpin + Send + 'static,
+{
+    let Some(stream) = stream else { return };
+    let label = label.to_owned();
+    tokio::spawn(async move {
+        let mut lines = BufReader::new(stream).split(b'\n');
+        while let Ok(Some(line)) = lines.next_segment().await {
+            let line = String::from_utf8_lossy(&line);
+            let line = line.trim();
+            if !line.is_empty() {
+                tracing::debug!(program = %label, "{line}");
+            }
+        }
+    });
+}
+
+/// Pump between the caller and the child's link (stdio or serial port) until the child
+/// exits or a limit is hit; then make sure the whole group is gone.
+#[allow(clippy::too_many_arguments)]
+async fn drive<LR, LW, R, W, C>(
+    child: &mut Child,
+    mut guard: GroupGuard,
+    label: &str,
+    link_r: &mut LR,
+    link_w: &mut LW,
+    reader: &mut R,
+    writer: &mut W,
+    limits: &Limits,
+    cancel: std::pin::Pin<&mut C>,
+) -> Report
+where
+    LR: AsyncRead + Unpin,
+    LW: AsyncWrite + Unpin,
+    R: AsyncRead + Unpin + ?Sized,
+    W: AsyncWrite + Unpin + ?Sized,
+    C: Future<Output = ()>,
+{
     let start = Instant::now();
     let counters = Counters::new(start);
     let end = tokio::select! {
-        e = pump_in(reader, &mut stdin, &counters, limits.max_input) => e,
-        () = pump_out(&mut stdout, writer, &counters, false) => End::Disconnected,
+        e = pump_in(reader, link_w, &counters, limits.max_input) => e,
+        () = pump_out(link_r, writer, &counters, false) => End::Disconnected,
         status = child.wait() => End::Exited(status.ok().and_then(|s: ExitStatus| s.code())),
         () = tokio::time::sleep_until(start + limits.wall) => End::TimedOut,
         () = counters.idle(limits.idle) => End::Idle,
         () = cancel => End::Cancelled,
     };
-    drop(stdin);
 
     match end {
         End::Exited(_) => {
             // Forward whatever the child wrote just before exiting.
             let _ =
-                tokio::time::timeout(DRAIN_TIME, pump_out(&mut stdout, writer, &counters, true))
-                    .await;
+                tokio::time::timeout(DRAIN_TIME, pump_out(link_r, writer, &counters, true)).await;
             // Anything the child left running in its group goes too.
             guard.signal(Signal::SIGKILL);
         }
-        _ => stop(&mut child, &guard).await,
+        _ => stop(child, &guard).await,
     }
     guard.pgid = None;
     let _ = writer.flush().await;
@@ -163,7 +307,7 @@ where
         elapsed: start.elapsed(),
     };
     tracing::debug!(program = %label, ?report, "bridge finished");
-    Ok(report)
+    report
 }
 
 /// SIGTERM the group, then SIGKILL if it hasn't exited after a grace period.
@@ -216,14 +360,10 @@ impl Counters {
 }
 
 /// Caller → child. Returns only when the caller hangs up or sends too much.
-async fn pump_in<R>(
-    reader: &mut R,
-    stdin: &mut ChildStdin,
-    counters: &Counters,
-    max: Option<u64>,
-) -> End
+async fn pump_in<R, L>(reader: &mut R, stdin: &mut L, counters: &Counters, max: Option<u64>) -> End
 where
     R: AsyncRead + Unpin + ?Sized,
+    L: AsyncWrite + Unpin,
 {
     let mut buf = [0u8; 8192];
     let mut stdin_open = true;
@@ -249,12 +389,9 @@ where
 /// Child → caller. Returns if the caller's side can't be written (hung up). At end of
 /// stdout it returns if `stop_at_eof`, otherwise it just stops forwarding and waits
 /// (the child's exit ends the run).
-async fn pump_out<W>(
-    stdout: &mut ChildStdout,
-    writer: &mut W,
-    counters: &Counters,
-    stop_at_eof: bool,
-) where
+async fn pump_out<L, W>(stdout: &mut L, writer: &mut W, counters: &Counters, stop_at_eof: bool)
+where
+    L: AsyncRead + Unpin,
     W: AsyncWrite + Unpin + ?Sized,
 {
     let mut buf = [0u8; 8192];

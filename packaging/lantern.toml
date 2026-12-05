@@ -40,6 +40,11 @@ max_batch = 40
 # Give up on a transfer when nothing moves for this long.
 idle_timeout_secs = 60
 
+[dos]
+# DOS doors run under DOSEMU2 (docs/doors.md).
+dosemu = "/usr/bin/dosemu"
+port_wait_secs = 30
+
 [new_users]
 allow = true
 bbs_access = 10
