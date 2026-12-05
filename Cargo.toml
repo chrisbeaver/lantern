@@ -15,6 +15,7 @@ lantern-store = { path = "crates/lantern-store" }
 lantern-editor = { path = "crates/lantern-editor" }
 lantern-xfer = { path = "crates/lantern-xfer" }
 lantern-doors = { path = "crates/lantern-doors" }
+lantern-catalog = { path = "crates/lantern-catalog" }
 
 anyhow = "1"
 argon2 = "0.6"

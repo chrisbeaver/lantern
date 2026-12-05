@@ -699,3 +699,38 @@ footer a:hover { color: var(--amber); }
 .hl .o, .hl .p { color: #c9c1b2; }
 .hl .gp { color: var(--amber); user-select: none; }
 .hl .err { color: inherit; background: none; }
+
+/* Door games section */
+.door-demo {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.door-demo pre { font-size: .84rem; line-height: 1.7; }
+.door-demo pre .ok { color: var(--ok); font-weight: 600; }
+.methods { display: grid; gap: .8rem; }
+.method {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--night-3), var(--night-2));
+  border: 1px solid var(--line);
+}
+.method h3 { font: 600 1.08rem/1.3 var(--display); margin: 0 0 .25rem; }
+.method p { margin: 0; color: var(--ink-soft); font-size: .93rem; }
+.method-n {
+  flex: 0 0 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 181, 71, .14);
+  color: var(--amber);
+  font: 600 .9rem/1 var(--mono);
+}
+.door-foot { margin: 1.6rem 0 0; color: var(--ink-soft); }
+@media (max-width: 960px) {
+  .door-demo { grid-template-columns: 1fr; }
+}

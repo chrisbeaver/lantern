@@ -196,6 +196,12 @@ once with shared data, hang-up kills the emulator. Still to check: TradeWars.
 - [x] File area upload processing (size limits, duplicate check, description prompt)
 - [x] Door menu config, time-limit handoff, cleanup on carrier loss
 - [x] Native Linux doors via stdio (simple case, build first to prove the door plumbing)
+- [x] Door catalog and installer (`crates/lantern-catalog`, `lantern-server door ...`): a
+      catalog of ~300 doors generated from public archives (`tools/doors/catalog.py`),
+      recipes that install and set up LORD and Trade Wars 2002 with no questions (scripted
+      LORDCFG / BIGBANG / TEDIT under `dosemu -t`), `door add` for any .zip or URL, and
+      `door verify`, which plays each door as a caller through the real bridge and checks
+      hang-up frees the node within 5 s. Weekly CI: `.github/workflows/doors.yml`.
 
 ### DOS doors (required feature)
 

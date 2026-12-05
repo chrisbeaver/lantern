@@ -68,14 +68,17 @@ crates/
   lantern-core/     # domain types: User, Node, MessageBase, Message, FileArea, access levels
   lantern-store/    # SQLite persistence via sqlx, migrations in migrations/
   lantern-doors/    # drop-file writers (DOOR.SYS, DORINFO1.DEF) and DOSEMU2/DOSBox-X launcher
+  lantern-catalog/  # door catalog, installer (recipes, scripted DOS setup), `door verify`
   lantern-xfer/     # file transfer (ZMODEM via lrzsz subprocess first; native later)
   lantern-import/   # reader for original Searchlight data files (see docs/sl-formats.md)
   lantern-sysop/    # local TUI sysop console (ratatui) over a Unix socket
 assets/
   screens/          # our own original ANSI screens (CP437 .ans files)
   menus/            # menu definitions (TOML)
+  doors/            # catalog.toml (generated: facts + links, no game files) and recipes/
 tools/
   capture/          # TCP keystroke-script capture -> .ans + PNG renders (committed)
+  doors/            # catalog.py: rebuilds assets/doors/catalog.toml from public door archives
   searchlight/      # DOSBox-X config and run.sh for the reference install (committed)
 vendor/searchlight/ # downloaded Searchlight demos + extracted installs (GITIGNORED)
 docs/reference/     # captures, manual, behavior/palette notes (GITIGNORED)

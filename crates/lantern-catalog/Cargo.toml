@@ -1,0 +1,24 @@
+[package]
+name = "lantern-catalog"
+description = "Lantern BBS door catalog: browse, download, install, set up and verify door games"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+lantern-doors.workspace = true
+lantern-xfer.workspace = true
+nix = { workspace = true, features = ["user"] }
+serde.workspace = true
+sha2 = "0.10"
+thiserror.workspace = true
+tokio.workspace = true
+vt100.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
