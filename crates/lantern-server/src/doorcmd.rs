@@ -219,8 +219,26 @@ fn stop_children_on_signal() {
     let _ = ready_rx.recv_timeout(Duration::from_secs(5));
 }
 
+/// Commands that change the board.
+fn changes_board(cmd: &DoorCommand) -> bool {
+    matches!(
+        cmd,
+        DoorCommand::Install { .. }
+            | DoorCommand::Add { .. }
+            | DoorCommand::Dos { .. }
+            | DoorCommand::Remove { .. }
+    )
+}
+
 pub async fn run(config: Config, cmd: DoorCommand) -> anyhow::Result<()> {
     stop_children_on_signal();
+    if changes_board(&cmd) && nix::unistd::geteuid().is_root() {
+        eprintln!(
+            "Tip: run door commands as the lantern user (sudo -u lantern lantern-server door ...) \
+             so downloads and setup programs don't run as root. Continuing; files will be given \
+             to the board's owner."
+        );
+    }
     let paths = catalog_paths(&config);
     let port_wait = Duration::from_secs(config.dos.port_wait_secs.max(5));
     match cmd {
@@ -372,7 +390,7 @@ fn browse(
     }
     println!(
         "\n{} of {} doors. \"auto\": installs with no questions. \"key\": a registration key or key \
-         generator is available.\nMore: lantern-server door info <ID>    Install: sudo lantern-server door install <ID>",
+         generator is available.\nMore: lantern-server door info <ID>    Install: sudo -u lantern lantern-server door install <ID>",
         found.len(),
         cat.doors.len()
     );
@@ -458,7 +476,7 @@ fn info(paths: &Paths, id: &str) -> anyhow::Result<()> {
         }
     }
     say(&format!(
-        "\n  Install: sudo lantern-server door install {}",
+        "\n  Install: sudo -u lantern lantern-server door install {}",
         recipe.as_ref().map(|r| r.id.as_str()).unwrap_or(key)
     ));
     Ok(())
@@ -621,7 +639,7 @@ fn offer_keys(paths: &Paths, e: &Entry, dir: &Path, log: install::Log) -> anyhow
         say(&format!("Registration files: {}", g.display()));
     }
     say(&format!(
-        "To make a key, run the generator in DOS: sudo lantern-server door dos {} KEYS\\<folder>\\<program>",
+        "To make a key, run the generator in DOS: sudo -u lantern lantern-server door dos {} KEYS\\<folder>\\<program>",
         e.id
     ));
     Ok(())
@@ -777,13 +795,13 @@ fn add(
         match setup {
             Some(p) => say(&format!(
                 "{} comes with {p}, which most doors need run once before the first caller \
-                 (it writes the door's own settings). Run it with:\n  sudo lantern-server door dos {} {}",
+                 (it writes the door's own settings). Run it with:\n  sudo -u lantern lantern-server door dos {} {}",
                 done.door.name,
                 done.id,
                 p.trim_end_matches(".EXE").trim_end_matches(".exe")
             )),
             None => say(&format!(
-                "If the door has its own setup program, run it once with: sudo lantern-server door dos {}",
+                "If the door has its own setup program, run it once with: sudo -u lantern lantern-server door dos {}",
                 done.id
             )),
         }
@@ -937,6 +955,8 @@ fn dos_shell(paths: &Paths, id: &str, program: Option<String>) -> anyhow::Result
     std::fs::write(k.join("SHELL.BAT"), batch)?;
     say(&format!("Starting DOS in {} (drive H:) ...", dir.display()));
     let st = std::process::Command::new(&paths.dosemu)
+        // DOSEMU keeps its own files under $HOME; keep them out of the lantern user's home.
+        .env("HOME", &scratch)
         .arg("--Flocal_dir")
         .arg(scratch.join("dosemu"))
         .arg("-t")

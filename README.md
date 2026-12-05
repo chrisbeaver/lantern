@@ -29,7 +29,7 @@ recreates the experience, not the code: no original code, text or artwork ships 
 - **Lightbar menus defined as data** in TOML; every caller-facing string is in one editable table
 - **Message areas and private mail**, new-message scans and a full-screen editor with quoting
 - **File libraries** with search, plus Xmodem and Zmodem transfers through `lrzsz`
-- **Doors in one command**: `sudo lantern-server door install lord` downloads, sets up and
+- **Doors in one command**: `sudo -u lantern lantern-server door install lord` downloads, sets up and
   tests a door game. Browse a catalog of about 300 classic doors, or add any door from a
   .zip or URL. Native Linux versions are preferred; DOS doors run under DOSEMU2.
 - **Multi-node**: who's online, paging and split-screen chat
@@ -54,8 +54,8 @@ Then add some door games:
 
 ```bash
 lantern-server door browse                     # the catalog: search it, filter by --linux
-sudo lantern-server door install lord          # Legend of the Red Dragon, set up and tested
-sudo lantern-server door add ~/Downloads/mygame.zip   # any door you have, from a file or URL
+sudo -u lantern lantern-server door install lord          # Legend of the Red Dragon, set up and tested
+sudo -u lantern lantern-server door add ~/Downloads/mygame.zip   # any door you have, from a file or URL
 ```
 
 The [doors guide](https://blog.chrisbeaver.net/lantern/doors.html) covers every way to add one.

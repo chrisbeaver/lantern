@@ -21,6 +21,7 @@ lantern-store.workspace = true
 lantern-telnet.workspace = true
 lantern-term.workspace = true
 lantern-xfer.workspace = true
+nix = { workspace = true, features = ["user"] }
 rand.workspace = true
 russh.workspace = true
 serde.workspace = true

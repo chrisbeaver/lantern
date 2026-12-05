@@ -69,14 +69,14 @@ back in once for that to take effect.
 
 ### Add some doors
 
-Door games install with one command each. Lantern downloads the game, sets it up, adds it
-to the doors menu and checks it works:
+Door games install with one command each, run as the `lantern` user. Lantern downloads
+the game, sets it up, adds it to the doors menu and checks it works:
 
 ```bash
 lantern-server door browse                 # about 300 classic doors; try --linux or a search word
-sudo lantern-server door install lord      # Legend of the Red Dragon
-sudo lantern-server door install tw2002    # Trade Wars 2002
-sudo lantern-server door add mygame.zip    # any door you have, from a file or URL
+sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
+sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
+sudo -u lantern lantern-server door add mygame.zip    # any door you have, from a file or URL
 sudo systemctl restart lantern             # pick up the new doors
 ```
 

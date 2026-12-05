@@ -8,7 +8,7 @@ runs its setup programs for you, puts it on the doors menu, and then plays it li
 caller would to prove it works:
 
 ```bash
-sudo lantern-server door install lord
+sudo -u lantern lantern-server door install lord
 ```
 
 ```
@@ -21,7 +21,8 @@ Checking Legend of the Red Dragon ...
   OK: answered as expected; sent 3570 bytes; stopped 0.2 s after hang-up
 ```
 
-Restart Lantern (`sudo systemctl restart lantern`) and the door is on the menu.
+Restart Lantern (`sudo systemctl restart lantern`) and the door is on the menu. Door
+commands run as the `lantern` user, the same user the BBS runs as; see below.
 
 ## Four ways to add a door
 
@@ -34,9 +35,19 @@ Pick whichever fits; they all end with the same kind of door config, and you can
 | 3. Your own archive | `door add <file.zip or URL>` | a .zip or a link to one | a few, with answers suggested |
 | 4. By hand | write `<doors_dir>/<id>.toml` | the door unpacked somewhere | it's all yours |
 
-All commands are `lantern-server door ...`. Use `sudo` for anything that changes the
-board (install, add, remove) so the files end up owned by the `lantern` user; browsing
-and checking don't need it. Add `--yes` to accept every suggested answer.
+All commands are `lantern-server door ...`. Run the ones that change the board (install,
+add, dos, remove) **as the `lantern` user**, with `sudo -u lantern`:
+
+```bash
+sudo -u lantern lantern-server door install lord
+```
+
+That way downloaded archives and DOS setup programs never run as root, and every file
+belongs to the user the BBS runs as (the install script gives `lantern` the doors
+directory `/etc/lantern/doors/`). Browsing (`door browse`, `door info`) works as anyone;
+`door verify` and `door list` need to read the board's files, so run them as `lantern`
+too. Run as root instead and it still works (files are handed to `lantern`), but there's
+no need. Add `--yes` to accept every suggested answer.
 
 ### 1. Automatic install
 
@@ -48,8 +59,8 @@ with `BIGBANG` and defines its node in `TEDIT`.
 
 ```bash
 lantern-server door browse --auto          # doors that install with no questions
-sudo lantern-server door install lord      # Legend of the Red Dragon
-sudo lantern-server door install tw2002    # Trade Wars 2002
+sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
+sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
 ```
 
 Short names like `lord` and `tw2002` work as well as the full id.
@@ -65,7 +76,7 @@ lantern-server door browse dragon          # search titles, authors, description
 lantern-server door browse --linux         # native Linux versions only
 lantern-server door browse --keys          # doors with a registration key available
 lantern-server door info ant-raid          # details, downloads, registration
-sudo lantern-server door install ant-raid
+sudo -u lantern lantern-server door install ant-raid
 ```
 
 For a door without a recipe, Lantern downloads and checks the archive, unpacks it, looks
@@ -77,7 +88,7 @@ Many DOS doors want their own setup program run once (look for `*CFG.EXE`, `SETU
 or `INSTALL.BAT`; Lantern lists the sysop docs it finds). Run it on your terminal with:
 
 ```bash
-sudo lantern-server door dos ant-raid INSTALL
+sudo -u lantern lantern-server door dos ant-raid INSTALL
 ```
 
 ### 3. Your own archive
@@ -85,15 +96,15 @@ sudo lantern-server door dos ant-raid INSTALL
 Have a door that isn't in the catalog? Point Lantern at the .zip, or a link to it:
 
 ```bash
-sudo lantern-server door add ~/Downloads/BRE095.ZIP
-sudo lantern-server door add https://example.org/doors/mygame.zip
+sudo -u lantern lantern-server door add ~/Downloads/BRE095.ZIP
+sudo -u lantern lantern-server door add https://example.org/doors/mygame.zip
 ```
 
 It works like a catalog install: unpack, detect, suggest, ask, check. Anything it can't
 guess can be given up front:
 
 ```bash
-sudo lantern-server door add mygame.zip --name "My Game" --key M --dos \
+sudo -u lantern lantern-server door add mygame.zip --name "My Game" --key M --dos \
     --command 'MYGAME.EXE {drop_dir}DOOR.SYS' --drop-file door.sys --multi-node --yes
 ```
 
@@ -128,8 +139,8 @@ unregistered, with a pointer to where to buy a key.
 Every install ends with a check, and you can rerun it any time (for one door or all):
 
 ```bash
-lantern-server door verify                 # every installed door
-lantern-server door verify lord --transcripts /tmp/doors   # keep what each door sent
+sudo -u lantern lantern-server door verify                 # every installed door
+sudo -u lantern lantern-server door verify lord --transcripts /tmp/doors
 ```
 
 The check starts the door exactly as it would for a caller (same launcher, same
@@ -141,9 +152,9 @@ installs and checks from scratch, so a dead download mirror is caught early.
 ### Other commands
 
 ```bash
-lantern-server door list                   # installed doors and their hotkeys
-sudo lantern-server door remove lord       # remove the door and its files
-sudo lantern-server door install lord --force   # reinstall from scratch (saved games are lost)
+sudo -u lantern lantern-server door list   # installed doors and their hotkeys
+sudo -u lantern lantern-server door remove lord       # remove the door and its files
+sudo -u lantern lantern-server door install lord --force   # reinstall from scratch (saved games are lost)
 ```
 
 Installed doors live in `<data_dir>/doors/<id>/` (default `/var/lib/lantern/doors/`), their
@@ -233,14 +244,14 @@ port_wait_secs = 30          # how long DOSEMU gets to boot and open COM1
 
 ### Example: Legend of the Red Dragon by hand
 
-`sudo lantern-server door install lord` does all of this for you; this is what it does,
+`sudo -u lantern lantern-server door install lord` does all of this for you; this is what it does,
 for setting up a door the same way by hand. Its recipe,
 `assets/doors/recipes/legend-of-the-red-dragon.toml`, has the exact steps.
 
 Use LORD **4.06**. 4.07 stops with "Internal error" under DOSEMU2 (both LORD.EXE and
 LORDCFG.EXE fail their startup checks). Unpack `LORD.ZIP` from `lord406.zip` into
 `/var/lib/lantern/doors/lord`, keeping the original upper-case names, and run LORDCFG once
-to create `LORD.DAT` (`sudo lantern-server door dos lord LORDCFG`: choose "Create a NEW
+to create `LORD.DAT` (`sudo -u lantern lantern-server door dos lord LORDCFG`: choose "Create a NEW
 LORD.DAT file with defaults", then Esc and save). The node settings come from the door
 file, so LORDCFG's node editor isn't needed:
 

@@ -1658,6 +1658,7 @@ dependencies = [
  "lantern-telnet",
  "lantern-term",
  "lantern-xfer",
+ "nix 0.32.0",
  "rand 0.10.4",
  "russh",
  "serde",
