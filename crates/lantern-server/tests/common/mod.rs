@@ -7,8 +7,12 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
+
+/// Any byte stream a test caller can use.
+pub trait Stream: AsyncRead + AsyncWrite + Unpin + Send {}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send> Stream for T {}
 
 pub fn free_port() -> u16 {
     StdListener::bind("127.0.0.1:0")
@@ -34,7 +38,7 @@ impl Server {
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let config = format!(
             "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n\n\
-             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\n\n{extra}",
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\n\n{extra}",
             dir.path().display(),
             assets.display()
         );
@@ -122,7 +126,7 @@ impl Drop for Server {
 /// A caller on a raw TCP connection that answers the server's ANSI probe like a real
 /// terminal and strips telnet negotiation from what it sees.
 pub struct Caller {
-    stream: TcpStream,
+    stream: Box<dyn Stream>,
     /// Everything received so far (telnet commands removed).
     pub seen: Vec<u8>,
     /// Where the next `expect` starts looking, in the ANSI-stripped text.
@@ -134,6 +138,20 @@ pub struct Caller {
 impl Caller {
     pub async fn connect(port: u16) -> Caller {
         let stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        Caller::over(Box::new(stream))
+    }
+
+    /// Connect like a real telnet terminal program: agree to BINARY, SGA and ECHO,
+    /// report 80x24 and an ANSI terminal type, and handle IAC escaping, so the caller
+    /// sees an 8-bit clean stream (needed for file transfers).
+    pub async fn connect_telnet(port: u16) -> Caller {
+        let stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        let (app, proxy) = tokio::io::duplex(64 * 1024);
+        tokio::spawn(telnet_client(stream, proxy));
+        Caller::over(Box::new(app))
+    }
+
+    fn over(stream: Box<dyn Stream>) -> Caller {
         Caller {
             stream,
             seen: Vec::new(),
@@ -234,10 +252,139 @@ impl Caller {
         }
     }
 
+    /// The raw stream, for running a transfer program over it.
+    pub fn raw(&mut self) -> &mut Box<dyn Stream> {
+        &mut self.stream
+    }
+
     /// Text seen so far with escape sequences removed.
     pub fn text(&self) -> String {
         String::from_utf8_lossy(&strip_ansi(&self.seen)).into_owned()
     }
+}
+
+/// Client side of telnet for [`Caller::connect_telnet`].
+async fn telnet_client(net: TcpStream, app: tokio::io::DuplexStream) {
+    const IAC: u8 = 255;
+    const WILL: u8 = 251;
+    const WONT: u8 = 252;
+    const DO: u8 = 253;
+    const DONT: u8 = 254;
+    const SB: u8 = 250;
+    const SE: u8 = 240;
+    const BINARY: u8 = 0;
+    const ECHO: u8 = 1;
+    const SGA: u8 = 3;
+    const TTYPE: u8 = 24;
+    const NAWS: u8 = 31;
+
+    let (mut nr, mut nw) = tokio::io::split(net);
+    let (mut ar, mut aw) = tokio::io::split(app);
+    let (reply_tx, mut reply_rx) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+
+    // App -> network (IAC doubled), plus negotiation replies.
+    let writer = tokio::spawn(async move {
+        let mut buf = [0u8; 4096];
+        loop {
+            let out = tokio::select! {
+                r = ar.read(&mut buf) => match r {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => {
+                        let mut out = Vec::with_capacity(n + 8);
+                        for &b in &buf[..n] {
+                            out.push(b);
+                            if b == IAC {
+                                out.push(IAC);
+                            }
+                        }
+                        out
+                    }
+                },
+                Some(reply) = reply_rx.recv() => reply,
+            };
+            if nw.write_all(&out).await.is_err() {
+                break;
+            }
+        }
+        let _ = nw.shutdown().await;
+    });
+
+    // Network -> app, answering negotiation.
+    let mut buf = [0u8; 4096];
+    let mut state = 0u8; // 0 data, 1 IAC, 2 negotiate, 3 SB, 4 SB IAC
+    let mut cmd = 0u8;
+    let mut sb: Vec<u8> = Vec::new();
+    let mut agreed: std::collections::HashSet<(u8, u8)> = Default::default();
+    'outer: loop {
+        let n = match nr.read(&mut buf).await {
+            Ok(0) | Err(_) => break,
+            Ok(n) => n,
+        };
+        let mut data = Vec::with_capacity(n);
+        for &b in &buf[..n] {
+            match state {
+                0 if b == IAC => state = 1,
+                0 => data.push(b),
+                1 => match b {
+                    IAC => {
+                        data.push(IAC);
+                        state = 0;
+                    }
+                    WILL | WONT | DO | DONT => {
+                        cmd = b;
+                        state = 2;
+                    }
+                    SB => {
+                        sb.clear();
+                        state = 3;
+                    }
+                    _ => state = 0,
+                },
+                2 => {
+                    state = 0;
+                    if !agreed.insert((cmd, b)) {
+                        continue;
+                    }
+                    let reply: Vec<u8> = match (cmd, b) {
+                        (WILL, BINARY | ECHO | SGA) => vec![IAC, DO, b],
+                        (WILL, _) => vec![IAC, DONT, b],
+                        (DO, BINARY | SGA | TTYPE) => vec![IAC, WILL, b],
+                        (DO, NAWS) => vec![IAC, WILL, NAWS, IAC, SB, NAWS, 0, 80, 0, 24, IAC, SE],
+                        (DO, _) => vec![IAC, WONT, b],
+                        _ => Vec::new(),
+                    };
+                    if !reply.is_empty() && reply_tx.send(reply).is_err() {
+                        break 'outer;
+                    }
+                }
+                3 if b == IAC => state = 4,
+                3 => sb.push(b),
+                _ => {
+                    // SB IAC
+                    if b == SE {
+                        state = 0;
+                        if sb.first() == Some(&TTYPE) && sb.get(1) == Some(&1) {
+                            let mut r = vec![IAC, SB, TTYPE, 0];
+                            r.extend_from_slice(b"ANSI");
+                            r.extend_from_slice(&[IAC, SE]);
+                            if reply_tx.send(r).is_err() {
+                                break 'outer;
+                            }
+                        }
+                    } else {
+                        sb.push(b);
+                        state = 3;
+                    }
+                }
+            }
+        }
+        if !data.is_empty() && aw.write_all(&data).await.is_err() {
+            break;
+        }
+    }
+    let _ = aw.shutdown().await;
+    drop(reply_tx);
+    let _ = writer.await;
 }
 
 fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {

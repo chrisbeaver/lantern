@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT a.name FROM files f JOIN file_areas a ON a.id = f.area_id\n             WHERE a.active = 1 AND f.filename = ? COLLATE NOCASE\n             ORDER BY a.sort_order, a.name LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "name": "name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "file_areas",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "43c7ccbb61e770757cde42157c1e0966c306a291a3c8bb52b16bc9340bf1aa97"
+}

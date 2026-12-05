@@ -184,8 +184,13 @@ online; service survives a reboot.
 
 ## Phase 4 — Transfers and doors
 
-- ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
-- File area upload processing (size limits, duplicate check, description prompt)
+**Status: in progress.** Transfers done (`crates/lantern-xfer`, `session/transfer.rs`,
+tests in `lantern-xfer/tests/roundtrip.rs` and `lantern-server/tests/transfers.rs`); doors
+not started.
+
+- [x] ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
+      (also Xmodem, Xmodem/CRC, Xmodem/1K; telnet BINARY now passes CR/NUL through untouched)
+- [x] File area upload processing (size limits, duplicate check, description prompt)
 - Door menu config, time-limit handoff, cleanup on carrier loss
 - Native Linux doors via stdio (simple case, build first to prove the door plumbing)
 

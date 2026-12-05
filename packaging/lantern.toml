@@ -20,10 +20,23 @@ max = 8
 data_dir = "/var/lib/lantern"
 assets_dir = "/usr/local/share/lantern"
 sysop_socket = "/run/lantern/sysop.sock"
+# Per-node scratch: uploads in progress, door drop files.
+run_dir = "/run/lantern"
 
 [limits]
 idle_timeout_secs = 300
 login_attempts = 3
+
+[transfers]
+# lrzsz programs (Debian/Ubuntu package "lrzsz").
+sz = "/usr/bin/sz"
+rz = "/usr/bin/rz"
+# Largest single upload kept, in kilobytes.
+max_upload_k = 102400
+# Most files one Download or Upload may name.
+max_batch = 40
+# Give up on a transfer when nothing moves for this long.
+idle_timeout_secs = 60
 
 [new_users]
 allow = true
@@ -44,3 +57,5 @@ name = "UPLOADS"
 description = "New Uploads"
 # Relative to data_dir. Put files here (and descriptions in FILES.BBS).
 path = "files/uploads"
+# Callers may upload here; set false for download-only libraries.
+uploads = true

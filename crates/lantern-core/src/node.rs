@@ -17,6 +17,8 @@ pub enum NodeActivity {
     LoggingIn,
     MainMenu,
     Chatting,
+    Transferring,
+    InDoor,
     LoggingOff,
 }
 
@@ -27,6 +29,8 @@ impl NodeActivity {
             NodeActivity::LoggingIn => "logging_in",
             NodeActivity::MainMenu => "main_menu",
             NodeActivity::Chatting => "chatting",
+            NodeActivity::Transferring => "transferring",
+            NodeActivity::InDoor => "in_door",
             NodeActivity::LoggingOff => "logging_off",
         }
     }

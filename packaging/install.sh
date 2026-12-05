@@ -30,12 +30,20 @@ if [[ ${1:-} == --uninstall ]]; then
   exit 0
 fi
 
-# Build as the invoking user, not root, if binaries aren't there yet.
-if [[ ! -x target/release/lantern-server || ! -x target/release/lantern-sysop ]]; then
-  if [[ -n ${SUDO_USER:-} ]]; then
-    sudo -u "$SUDO_USER" -- bash -lc "cd '$PWD' && cargo build --release -p lantern-server -p lantern-sysop"
+# Build as the invoking user, not root. Always run it: cargo only rebuilds what changed,
+# and skipping it would reinstall stale binaries on an upgrade.
+if [[ -n ${SUDO_USER:-} ]]; then
+  sudo -u "$SUDO_USER" -- bash -lc "cd '$PWD' && cargo build --release -p lantern-server -p lantern-sysop"
+else
+  cargo build --release -p lantern-server -p lantern-sysop
+fi
+
+# File transfers (Xmodem/Zmodem) run lrzsz's sz and rz.
+if ! command -v sz >/dev/null || ! command -v rz >/dev/null; then
+  if command -v apt-get >/dev/null; then
+    apt-get install -y lrzsz
   else
-    cargo build --release -p lantern-server -p lantern-sysop
+    echo "warning: install lrzsz (sz/rz) or file transfers won't work" >&2
   fi
 fi
 

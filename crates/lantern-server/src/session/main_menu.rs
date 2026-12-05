@@ -5,7 +5,7 @@ use lantern_core::NodeActivity;
 use lantern_term::widgets::{self, CommandAction, LineOpts};
 use lantern_term::{markup, TermError};
 
-use super::{chat, files, mail, messages, Caller, Flow, FlowResult};
+use super::{chat, files, mail, messages, transfer, Caller, Flow, FlowResult};
 use crate::app::VERSION;
 use crate::menu::{layout, Menu, MenuCommand};
 
@@ -138,10 +138,15 @@ async fn dispatch(
             c.term.newline();
             files::jump(c).await?
         }
-        "files.download" | "files.upload" => {
+        "files.download" => {
             c.term.newline();
-            files::transfers_later(c)
+            transfer::download(c).await?
         }
+        "files.upload" => {
+            c.term.newline();
+            transfer::upload(c).await?
+        }
+        "files.protocol" => transfer::choose_protocol_command(c).await?,
         _ => {
             let msg = c.s("common.not_available");
             c.sayln(&msg);

@@ -18,6 +18,7 @@ lantern-editor.workspace = true
 lantern-store.workspace = true
 lantern-telnet.workspace = true
 lantern-term.workspace = true
+lantern-xfer.workspace = true
 rand.workspace = true
 russh.workspace = true
 serde.workspace = true
@@ -30,6 +31,7 @@ tracing-subscriber.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+lantern-xfer.workspace = true
 serde_json.workspace = true
 
 [lints]

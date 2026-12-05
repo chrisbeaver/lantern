@@ -1,5 +1,5 @@
 # File libraries menu. Actions: files.list, files.search, files.areas, files.jump,
-# files.download, files.upload, menu.show, menu.back, logoff.
+# files.download, files.upload, files.protocol, menu.show, menu.back, logoff.
 
 title = "File Libraries"
 area = "FILES"
@@ -60,6 +60,13 @@ label = "Upload"
 desc = "Send files to the board"
 action = "files.upload"
 help = "Receives files from you with your file transfer program."
+
+[[command]]
+key = "X"
+label = "XProto"
+desc = "Pick transfer method"
+action = "files.protocol"
+help = "Chooses the transfer method (Xmodem, Xmodem/CRC, Xmodem/1K or Zmodem) for the rest of this call, so Download and Upload stop asking."
 
 [[command]]
 key = "Z"

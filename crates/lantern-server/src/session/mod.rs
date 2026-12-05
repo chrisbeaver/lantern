@@ -7,6 +7,7 @@ mod mail;
 mod main_menu;
 mod messages;
 mod register;
+mod transfer;
 mod ui;
 
 use std::sync::Arc;
@@ -58,6 +59,8 @@ pub struct Caller {
     pub file_area: Option<FileArea>,
     /// Files tagged for download this call.
     pub tagged: Vec<FileEntry>,
+    /// Transfer protocol picked this call (asked once, then reused).
+    pub protocol: Option<lantern_xfer::Protocol>,
     /// Pages and chat requests for this node.
     pub inbox: tokio::sync::mpsc::UnboundedReceiver<NodeEvent>,
     /// When the current call must end.
@@ -125,6 +128,12 @@ impl Caller {
         self.logged_in_at
             .map(|(i, _)| i.elapsed().as_secs() / 60)
             .unwrap_or(0)
+    }
+
+    pub fn time_left(&self) -> Duration {
+        self.deadline
+            .borrow()
+            .saturating_duration_since(Instant::now())
     }
 
     pub fn minutes_left(&self) -> u64 {
@@ -234,6 +243,7 @@ pub async fn run(app: Arc<App>, session: Session, transport: &'static str) {
         area: None,
         file_area: None,
         tagged: Vec::new(),
+        protocol: None,
         inbox: channels.inbox,
         deadline: deadline_tx,
     };

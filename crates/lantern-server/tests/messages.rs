@@ -309,7 +309,11 @@ async fn file_listing_and_search() {
     c.expect("More...").await;
     c.send("s").await;
     c.send("d\r").await;
-    c.expect("later update").await;
+    c.expect("Download the 1 file(s) you tagged?").await;
+    c.send("n").await;
+    c.expect("Name up to 40 files").await;
+    c.send("\r").await;
+    c.expect("Nothing to send.").await;
     c.send("q\r").await;
     c.expect("[GENERAL] Command:").await;
 }
