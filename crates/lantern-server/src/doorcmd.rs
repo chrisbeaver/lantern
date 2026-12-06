@@ -1048,7 +1048,14 @@ fn dos_shell(paths: &Paths, id: &str, program: Option<String>) -> anyhow::Result
     let scratch = paths.work_dir.join(format!("dos-{id}"));
     let k = scratch.join("k");
     std::fs::create_dir_all(&k)?;
-    let mut batch = String::from("@echo off\r\nH:\r\ncd \\\r\n");
+    let mut batch = String::from("@echo off\r\n");
+    let date = lantern_doors::dos_date(door.dos_years_back, chrono::Local::now().date_naive())
+        .unwrap_or_default();
+    if !date.is_empty() {
+        batch.push_str(&date);
+        batch.push_str("\r\n");
+    }
+    batch.push_str("H:\r\ncd \\\r\n");
     if let Some(p) = &program {
         batch.push_str(p);
         batch.push_str("\r\n");
@@ -1266,7 +1273,8 @@ fn record(
     let _ = std::fs::remove_dir_all(&scratch);
     let recording = {
         let _raw = RawTerminal::new()?;
-        let mut session = install::dos_session(paths, &dir, program, &scratch)?;
+        let mut session =
+            install::dos_session(paths, &dir, program, door.dos_years_back, &scratch)?;
         let mut stdout = std::io::stdout();
         let r = rec::record(&mut session, std::io::stdin(), &mut stdout);
         session.finish(Duration::from_secs(5));

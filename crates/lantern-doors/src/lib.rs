@@ -93,6 +93,10 @@ pub struct DoorConfig {
     /// terminals) or "utf8" (passed through as is).
     #[serde(default)]
     pub charset: DoorCharset,
+    /// DOS doors: run with DOS's clock this many years behind today, for games that stop
+    /// working after 1999. A multiple of 28 keeps weekdays and leap years in step.
+    #[serde(default)]
+    pub dos_years_back: u16,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -134,6 +138,12 @@ impl DoorConfig {
         }
         if d.kind == DoorKind::Dos && d.working_dir.is_none() {
             return bad("DOS doors need working_dir (the door's own directory)");
+        }
+        if d.dos_years_back > 0 && d.kind != DoorKind::Dos {
+            return bad("dos_years_back is for DOS doors");
+        }
+        if dos_date(d.dos_years_back, chrono::Local::now().date_naive()).is_none() {
+            return bad("dos_years_back goes before 1980, DOS's first year");
         }
         for f in &d.node_files {
             let p = Path::new(&f.path);
@@ -309,6 +319,24 @@ pub struct DosLaunch {
     pub port: PathBuf,
 }
 
+/// The `DATE` command that sets DOS's clock `years_back` years before `today`, or an empty
+/// string for 0. None if that is before 1980, where DOS dates start. February 29 becomes
+/// the 28th in a year without one.
+pub fn dos_date(years_back: u16, today: chrono::NaiveDate) -> Option<String> {
+    use chrono::Datelike;
+    if years_back == 0 {
+        return Some(String::new());
+    }
+    let year = today.year() - i32::from(years_back);
+    if year < 1980 {
+        return None;
+    }
+    let day = today
+        .with_year(year)
+        .or_else(|| today.with_day(28).and_then(|d| d.with_year(year)))?;
+    Some(format!("DATE {}", day.format("%m-%d-%Y")))
+}
+
 fn crlf(text: &str) -> Vec<u8> {
     let mut out = Vec::new();
     for line in text.lines() {
@@ -349,6 +377,12 @@ pub fn dos_command(
     let rc = node_dir.join("dosemurc");
     std::fs::write(&rc, format!("$_com1 = \"pts {}\"\n", port.display()))?;
     let mut batch = String::from("@echo off\nfossil.com >NUL\n");
+    if let Some(date) =
+        dos_date(door.dos_years_back, chrono::Local::now().date_naive()).filter(|d| !d.is_empty())
+    {
+        batch.push_str(&date);
+        batch.push('\n');
+    }
     batch.push_str(&format!("{DOS_DOOR_DRIVE}\ncd \\\n"));
     for line in &door.command {
         batch.push_str(&expand(line, ctx));
@@ -576,6 +610,57 @@ BBSDROP {{drop_dir}}
             args[args.len() - 2..],
             ["-E".to_string(), "RUN.BAT".to_string()]
         );
+    }
+
+    #[test]
+    fn dos_dates_go_back_whole_years() {
+        let day = |y, m, d| chrono::NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        assert_eq!(dos_date(0, day(2026, 12, 6)).unwrap(), "");
+        assert_eq!(dos_date(28, day(2026, 12, 6)).unwrap(), "DATE 12-06-1998");
+        assert_eq!(dos_date(27, day(2028, 2, 29)).unwrap(), "DATE 02-28-2001");
+        assert_eq!(dos_date(28, day(2028, 2, 29)).unwrap(), "DATE 02-29-2000");
+        assert!(dos_date(47, day(2026, 12, 6)).is_none());
+    }
+
+    #[test]
+    fn years_back_sets_the_dos_clock_and_needs_a_dos_door() {
+        let dir = tempfile::tempdir().unwrap();
+        let node_dir = tempfile::tempdir().unwrap();
+        let toml = format!(
+            "name = \"BRE\"\nkey = \"B\"\nkind = \"dos\"\nworking_dir = \"{}\"\n\
+             command = [\"BRE\"]\ndos_years_back = 28\n",
+            dir.path().display()
+        );
+        let door = DoorConfig::parse("bre", Path::new("bre.toml"), &toml).unwrap();
+        let ctx = LaunchContext {
+            node: 1,
+            node_dir: node_dir.path().to_owned(),
+            drop_dir: "G:\\".into(),
+            drop_files: vec![],
+            user: "ALICE".into(),
+            seconds_left: 600,
+            ansi: true,
+            utf8: false,
+            width: 80,
+            height: 24,
+        };
+        let runtime = DosRuntime {
+            dosemu: PathBuf::from("/usr/bin/dosemu"),
+            port_wait: std::time::Duration::from_secs(5),
+        };
+        dos_command(&door, &ctx, &runtime).unwrap();
+        let bat = std::fs::read_to_string(node_dir.path().join("RUN.BAT")).unwrap();
+        let date = dos_date(28, chrono::Local::now().date_naive()).unwrap();
+        assert_eq!(
+            bat,
+            format!("@echo off\r\nfossil.com >NUL\r\n{date}\r\nH:\r\ncd \\\r\nBRE\r\n")
+        );
+
+        let p = Path::new("x.toml");
+        let native = "name = \"D\"\nkey = \"D\"\ncommand = [\"x\"]\ndos_years_back = 28";
+        assert!(DoorConfig::parse("d", p, native).is_err());
+        let too_far = toml.replace("= 28", "= 60");
+        assert!(DoorConfig::parse("d", p, &too_far).is_err());
     }
 
     #[test]
