@@ -1,0 +1,17 @@
+# Lantern counterpart of the new-user application captures. The reference comes from the
+# Searchlight 4.5 demo (the 5.1 demo can't register users; see docs/open-questions.md), so
+# the marks use its newuser45-* names. Run against a board where TEST CALLER isn't on file.
+<EXPECT to sign up>
+NEW<ENTER><EXPECT Your choice>
+r<EXPECT New Caller Application><WAIT 500>
+<MARK newuser45-form-empty>
+Test Caller<ENTER><WAIT 400>
+<MARK newuser45-form-name>
+Springfield, IL<ENTER>IBM PC<ENTER>555-555-1234<ENTER>TESTPASS<WAIT 400>
+<MARK newuser45-form-password>
+<ENTER><EXPECT same password again>TESTPASS<WAIT 400>
+<MARK newuser45-password-retype>
+<ENTER><EXPECT Terminal type><WAIT 400>
+<MARK newuser45-terminal-type>
+2<ENTER><EXPECT account has been saved><WAIT 400>
+<MARK newuser45-saved>

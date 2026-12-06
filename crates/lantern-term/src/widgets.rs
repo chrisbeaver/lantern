@@ -466,13 +466,11 @@ async fn plain_command(
 
 // ---- full-screen form -------------------------------------------------------------------
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FieldKind {
     Text,
-    /// Shown as `<not shown>` style placeholder once filled; typed as dots.
+    /// Typed as dots; when not being edited it always shows the "hidden" marker.
     Password,
-    /// Cycles through the options with Space or Left/Right.
-    Choice(Vec<String>),
 }
 
 #[derive(Debug, Clone)]
@@ -481,23 +479,64 @@ pub struct FormField {
     pub value: String,
     pub max_len: usize,
     pub kind: FieldKind,
+    /// Upper-case letters as they are typed (names).
+    pub uppercase: bool,
+}
+
+impl FormField {
+    pub fn text(label: impl Into<String>, max_len: usize) -> FormField {
+        FormField {
+            label: label.into(),
+            value: String::new(),
+            max_len,
+            kind: FieldKind::Text,
+            uppercase: false,
+        }
+    }
+
+    pub fn password(label: impl Into<String>, max_len: usize) -> FormField {
+        FormField {
+            kind: FieldKind::Password,
+            ..FormField::text(label, max_len)
+        }
+    }
+
+    /// Upper-case this field as it is typed.
+    pub fn upper(mut self) -> FormField {
+        self.uppercase = true;
+        self
+    }
 }
 
 /// Text used by the form, from the strings table.
 #[derive(Debug, Clone)]
 pub struct FormText {
-    /// Marked-up help bar text (shown in inverse on the bottom row).
-    pub help_bar: String,
-    /// What a filled password field shows.
+    /// Left footer bar (how to finish), marked up, drawn in inverse.
+    pub done_bar: String,
+    /// Right footer bar (how to restore a field), marked up, drawn in inverse.
+    pub restore_bar: String,
+    /// What a password field shows when it isn't being edited.
     pub hidden: String,
 }
 
-const LABEL_WIDTH: usize = 32;
+/// Column where field labels start (after ` 1. `).
+const LABEL_COL: u16 = 5;
+/// Column where the input bar starts; the value itself starts one column later.
+const BAR_COL: u16 = 36;
 
-/// Full-screen form like Searchlight's options/CONFIG editors: numbered fields, dot
-/// leaders, current field highlighted, help bar at the bottom. Up/Down/Enter/Tab move;
-/// typing replaces the field (first key) then edits; Backspace deletes; ESC finishes.
-/// `top` is the first screen row used. Returns the edited fields.
+/// `Label ......` filling the columns from [`LABEL_COL`] up to the input bar.
+fn label_leader(label: &str) -> String {
+    let width = usize::from(BAR_COL - LABEL_COL);
+    let label: String = label.chars().take(width.saturating_sub(2)).collect();
+    let dots = width - label.chars().count() - 1;
+    format!("{label} {}", ".".repeat(dots))
+}
+
+/// Full-screen form in the layout of Searchlight's options/new-user editors: ` 1. Label
+/// ....` rows from `top`, the current field as an inverse bar, two help bars on the bottom
+/// row. Up/Down/Tab move (wrapping); Enter moves on and finishes on the last field; ESC
+/// finishes anywhere; F2 or ^U restores the value the field had when the cursor arrived;
+/// ^Y clears it. The first key typed in a field replaces its value.
 pub async fn form(
     term: &mut Terminal,
     theme: &Theme,
@@ -512,22 +551,24 @@ pub async fn form(
         return plain_form(term, theme, fields).await;
     }
     let rows = term.info().height.clamp(20, 60);
-    let value_col = (4 + LABEL_WIDTH + 1) as u16;
     let draw_field = |term: &mut Terminal, i: usize, f: &FormField, active: bool| {
         term.goto(top + i as u16, 1);
-        term.put(theme.alternate, &format!("{:>2}. ", i + 1));
-        let dots = LABEL_WIDTH.saturating_sub(f.label.chars().count() + 1);
-        term.put(theme.normal, &format!("{} {}", f.label, ".".repeat(dots)));
         term.put(theme.normal, " ");
-        let shown = match f.kind {
-            FieldKind::Password if !f.value.is_empty() => text.hidden.clone(),
-            _ => f.value.clone(),
-        };
+        term.put(theme.alternate, &format!("{}.", i + 1));
+        term.put(theme.normal, &format!(" {}", label_leader(&f.label)));
         if active {
+            let shown = match f.kind {
+                FieldKind::Password => ".".repeat(f.value.chars().count()),
+                FieldKind::Text => f.value.clone(),
+            };
             let width = f.max_len.max(shown.chars().count());
-            term.put(theme.inverse, &format!("{shown:<width$}"));
+            term.put(theme.inverse, &format!(" {shown:<width$}"));
         } else {
-            term.put(theme.normal, &shown);
+            term.put(theme.normal, " ");
+            match f.kind {
+                FieldKind::Password => term.put(theme.command, &text.hidden),
+                FieldKind::Text => term.put(theme.normal, &f.value),
+            }
         }
         term.color(theme.normal);
         term.clear_eol();
@@ -536,58 +577,40 @@ pub async fn form(
         draw_field(term, i, f, false);
     }
     term.goto(rows - 1, 1);
-    markup::render(term, theme, theme.inverse, &text.help_bar);
+    markup::render(term, theme, theme.inverse, &text.done_bar);
+    term.put(theme.normal, " ");
+    markup::render(term, theme, theme.inverse, &text.restore_bar);
     term.color(theme.normal);
     term.clear_eol();
 
+    let last = fields.len() - 1;
     let mut cur = 0usize;
+    let mut old = fields[0].value.clone();
     let mut fresh = true; // next typed key replaces the value
     loop {
         draw_field(term, cur, &fields[cur], true);
-        let f = &fields[cur];
-        let len = match f.kind {
-            FieldKind::Password if !fresh => f.value.chars().count(),
-            FieldKind::Password => 0,
-            _ => f.value.chars().count(),
-        };
-        term.goto(top + cur as u16, value_col + len as u16);
+        let len = fields[cur].value.chars().count();
+        term.goto(top + cur as u16, BAR_COL + 1 + len as u16);
         let key = term.read_key().await?;
         let field = &mut fields[cur];
         match key {
-            Key::Esc => {
-                draw_field(term, cur, field, false);
-                term.goto(rows - 1, 1);
-                term.color(theme.normal);
-                term.clear_eol();
-                return Ok(());
-            }
+            Key::Esc => break,
+            Key::Enter if cur == last => break,
             Key::Up | Key::Down | Key::Enter | Key::Tab => {
                 draw_field(term, cur, field, false);
                 cur = if key == Key::Up {
-                    (cur + fields.len() - 1) % fields.len()
+                    (cur + last) % fields.len()
                 } else {
                     (cur + 1) % fields.len()
                 };
+                old = fields[cur].value.clone();
                 fresh = true;
             }
-            Key::Char(' ') | Key::Left | Key::Right
-                if matches!(field.kind, FieldKind::Choice(_)) =>
-            {
-                if let FieldKind::Choice(opts) = &field.kind {
-                    let i = opts.iter().position(|o| *o == field.value).unwrap_or(0);
-                    let n = opts.len();
-                    let next = if key == Key::Left {
-                        (i + n - 1) % n
-                    } else {
-                        (i + 1) % n
-                    };
-                    field.value = opts[next].clone();
-                }
+            Key::F(2) | Key::Ctrl('U') => {
+                field.value = old.clone();
+                fresh = true;
             }
             Key::Backspace => {
-                if fresh && field.kind == FieldKind::Password {
-                    field.value.clear();
-                }
                 field.value.pop();
                 fresh = false;
             }
@@ -595,20 +618,32 @@ pub async fn form(
                 field.value.clear();
                 fresh = false;
             }
-            Key::Char(c) if !matches!(field.kind, FieldKind::Choice(_)) && !c.is_control() => {
+            Key::Char(c) if !c.is_control() => {
                 if fresh {
                     field.value.clear();
                     fresh = false;
                 }
                 if field.value.chars().count() < field.max_len {
-                    field.value.push(c);
+                    field.value.push(if field.uppercase {
+                        c.to_ascii_uppercase()
+                    } else {
+                        c
+                    });
                 }
             }
             _ => {}
         }
     }
+    // Leave the finished form on screen, without the cursor bar or the help bars.
+    draw_field(term, cur, &fields[cur], false);
+    term.goto(rows - 1, 1);
+    term.color(theme.normal);
+    term.clear_eol();
+    Ok(())
 }
 
+/// Non-ANSI fallback: one `Label: ` line per field. Enter on an empty line keeps the
+/// current value.
 async fn plain_form(
     term: &mut Terminal,
     theme: &Theme,
@@ -616,24 +651,15 @@ async fn plain_form(
 ) -> TermResult<()> {
     for f in fields.iter_mut() {
         term.color(theme.normal);
-        let choices = match &f.kind {
-            FieldKind::Choice(o) => format!(" ({})", o.join("/")),
-            _ => String::new(),
-        };
-        term.print(&format!("{}{}: ", f.label, choices));
-        let opts = match f.kind {
+        term.print(&format!("{}: ", f.label));
+        let mut opts = match f.kind {
             FieldKind::Password => LineOpts::password(theme, f.max_len),
-            _ => LineOpts::text(theme, f.max_len),
+            FieldKind::Text => LineOpts::text(theme, f.max_len),
         };
+        opts.uppercase = f.uppercase;
         let v = read_line(term, &opts).await?;
         term.newline();
-        if let FieldKind::Choice(o) = &f.kind {
-            if let Some(m) = o.iter().find(|c| {
-                c.to_lowercase().starts_with(&v.trim().to_lowercase()) && !v.trim().is_empty()
-            }) {
-                f.value = m.clone();
-            }
-        } else if !v.is_empty() {
+        if !v.is_empty() {
             f.value = v;
         }
     }
@@ -643,6 +669,16 @@ async fn plain_form(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn form_label_leader_reaches_the_input_bar() {
+        // ` 1. Real Name ......` ends at column 35; the input bar starts at column 36.
+        let l = label_leader("Real Name");
+        assert_eq!(l.chars().count(), 31);
+        assert!(l.starts_with("Real Name ."));
+        assert!(l.ends_with('.'));
+        assert_eq!(label_leader(&"x".repeat(40)).chars().count(), 31);
+    }
 
     #[test]
     fn hotkey_positions() {
