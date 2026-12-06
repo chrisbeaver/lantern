@@ -5,3 +5,6 @@
 __pycache__/
 *.pyc
 /_site/
+# Doors installed into the dev board (absolute local paths); hello.toml is the tracked sample.
+/dev/doors/*.toml
+!/dev/doors/hello.toml

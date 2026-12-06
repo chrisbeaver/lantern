@@ -271,6 +271,57 @@ async fn serial_port_bridge_carries_both_ways() {
     assert!(seen.ends_with(b"HELLO\xff Q"), "{seen:?}");
 }
 
+/// Keys pressed while the emulator boots (before the door's first output) are the
+/// caller's type-ahead for the board, not answers for the door.
+#[tokio::test]
+async fn serial_type_ahead_before_first_output_is_dropped() {
+    let dir = tempfile::tempdir().unwrap();
+    let port = dir.path().join("com1");
+    let (bbs, remote) = tokio::io::duplex(1024);
+    let (mut br, mut bw) = tokio::io::split(bbs);
+    let (mut rr, mut rw) = tokio::io::split(remote);
+    let caller = async {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        // An Enter typed after the menu hotkey, sent before the door has said anything.
+        rw.write_all(b"x\r").await.unwrap();
+        let mut seen = Vec::new();
+        let mut buf = [0u8; 256];
+        while !String::from_utf8_lossy(&seen).contains("READY") {
+            let n = rr.read(&mut buf).await.unwrap();
+            seen.extend_from_slice(&buf[..n]);
+        }
+        rw.write_all(b"q").await.unwrap();
+        loop {
+            let n = rr.read(&mut buf).await.unwrap();
+            if n == 0 {
+                break;
+            }
+            seen.extend_from_slice(&buf[..n]);
+            if seen.ends_with(b"Q") {
+                break;
+            }
+        }
+        let ready = seen.windows(7).position(|w| w == b"READY\r\n").unwrap() + 7;
+        seen.split_off(ready)
+    };
+    let l = limits();
+    let (r, after_ready) = tokio::join!(
+        bridge::run_serial(
+            fake_emulator(&port),
+            "fake",
+            &port,
+            Duration::from_secs(5),
+            &mut br,
+            &mut bw,
+            &l,
+            std::future::pending(),
+        ),
+        caller
+    );
+    assert_eq!(r.unwrap().end, End::Exited(Some(0)));
+    assert_eq!(after_ready, b"Q", "type-ahead reached the door");
+}
+
 #[tokio::test]
 async fn serial_port_that_never_appears_is_an_error() {
     let dir = tempfile::tempdir().unwrap();

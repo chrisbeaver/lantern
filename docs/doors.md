@@ -437,7 +437,18 @@ list, with no sharing errors. DOSEMU's host-filesystem drives need no separate S
 
 **Hang-up:** closing the caller's connection mid-LORD leaves no `dosemu` process behind.
 
-**Still to do:** TradeWars installed and run.
+**Trade Wars through Lantern:** `door install tw2002` and `door verify` pass; from the
+doors menu it shows its title, takes the caller through character creation, and `X`
+returns to the board with exit status 0. Its main menu wants the letter and then Enter.
+
+**Two LORD callers, scripted:** nodes 1 and 2 entered LORD together, both created
+characters, each saw the other under "Warriors in the Realm now", and the rankings
+listed both afterwards. A caller who hangs up mid-game stays "On" in LORD's list until
+LORD times them out; that is LORD's own behaviour.
+
+**Type-ahead.** Keys a caller presses before a DOS door has written anything (an Enter
+after the menu hotkey, impatient taps while DOSEMU boots) are dropped, not passed to
+the door, where they would answer its first prompts.
 
 **The original Solar Realms Elite under DOSBox-X** (before DOSEMU2 was used, and why
 Lantern runs the native reconstruction instead). Findings from DOSBox-X 2024.03:

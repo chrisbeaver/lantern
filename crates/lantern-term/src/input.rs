@@ -43,6 +43,24 @@ pub struct KeyDecoder {
     utf8: Vec<u8>,
     /// Decode bytes >= 0x80 as UTF-8 (true) or CP437 (false).
     pub utf8_input: bool,
+    /// Where we are in a stray ZMODEM hex header (see [`Zmodem`]).
+    zmodem: Zmodem,
+}
+
+/// A terminal that finishes a file transfer late (SyncTERM sends a last header when its
+/// transfer window is closed) can put `** ZDLE B <14 hex digits> CR LF XON` on the line
+/// after the board has gone back to its prompts. Nobody types Ctrl-X then `B` then hex,
+/// so after that start the rest of the header is dropped instead of becoming keys.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum Zmodem {
+    #[default]
+    Idle,
+    /// Just saw ZDLE (Ctrl-X); it was passed on as a key.
+    Zdle,
+    /// Inside the header: this many hex digits still to drop.
+    Hex(u8),
+    /// After the digits: dropping its CR, LF and XON.
+    End,
 }
 
 impl KeyDecoder {
@@ -84,6 +102,30 @@ impl KeyDecoder {
     }
 
     fn feed_byte(&mut self, b: u8) {
+        match self.zmodem {
+            Zmodem::Zdle if b == b'B' => {
+                self.zmodem = Zmodem::Hex(14);
+                return;
+            }
+            Zmodem::Hex(n) if b.is_ascii_hexdigit() => {
+                self.zmodem = if n > 1 {
+                    Zmodem::Hex(n - 1)
+                } else {
+                    Zmodem::End
+                };
+                return;
+            }
+            // Ctrl-X then B, typed by a person: the B is a key after all.
+            Zmodem::Hex(14) => {
+                self.zmodem = Zmodem::Idle;
+                self.push_plain(b'B');
+            }
+            Zmodem::End if matches!(b, b'\r' | b'\n' | 0x8a | 0x8d | 0x11) => return,
+            _ => self.zmodem = Zmodem::Idle,
+        }
+        if b == 0x18 && self.buf.is_empty() {
+            self.zmodem = Zmodem::Zdle;
+        }
         if !self.buf.is_empty() {
             self.buf.push(b);
             self.try_sequence();
@@ -240,6 +282,31 @@ mod tests {
         d.feed(input);
         d.flush_pending();
         std::iter::from_fn(|| d.next_key()).collect()
+    }
+
+    #[test]
+    fn stray_zmodem_header_is_not_typed() {
+        // What SyncTERM sent after a transfer, as seen at a Lantern prompt.
+        assert_eq!(
+            keys(b"**\x18B070000000067d4\r\x8a\x11n"),
+            vec![
+                Key::Char('*'),
+                Key::Char('*'),
+                Key::Ctrl('X'),
+                Key::Char('n')
+            ]
+        );
+        // A real Ctrl-X keypress, and Ctrl-X then B typed by a person, still arrive.
+        assert_eq!(keys(b"\x18x"), vec![Key::Ctrl('X'), Key::Char('x')]);
+        assert_eq!(
+            keys(b"\x18Bye"),
+            vec![
+                Key::Ctrl('X'),
+                Key::Char('B'),
+                Key::Char('y'),
+                Key::Char('e')
+            ]
+        );
     }
 
     #[test]
