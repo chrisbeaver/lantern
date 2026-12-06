@@ -179,10 +179,13 @@ pub async fn identify(c: &mut Caller, preauth: Option<String>) -> FlowResult<Use
 }
 
 /// The new-caller menu. With `name`, the caller already typed a name that isn't on file
-/// and agreed to register, so go straight to registration.
+/// and agreed to register, so go straight to registration; giving up there lands on this
+/// menu, as giving up after `R` does.
 async fn new_user_menu(c: &mut Caller, name: Option<String>) -> FlowResult<Option<User>> {
     if let Some(name) = name {
-        return register_or_refuse(c, Some(name)).await;
+        if let Some(user) = register_or_refuse(c, Some(name)).await? {
+            return Ok(Some(user));
+        }
     }
     loop {
         c.term.clear_screen();

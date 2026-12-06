@@ -51,26 +51,34 @@ guest_closed = "{error}Guest access is turned off."
 chat_unavailable = "{error}The sysop can't be paged right now."
 
 [register]
-title = "{heading}Create Your Account"
-intro = "Fill in each line. Other callers never see your phone number or password."
-field_name = "Your name"
-field_location = "Calling from (city, state)"
-field_system = "Computer you're using"
-field_phone = "Phone number"
+# {bbs}
+title = "{bbs} New Caller Application"
+intro = """Fill in the lines below to open your account.  Your phone number and
+password are seen only by you and the sysop."""
+field_name = "Your Name"
+field_location = "Calling From (City, State)"
+field_system = "Computer Type"
+field_phone = "Phone Number"
 field_password = "Password"
-field_password2 = "Password again"
-field_terminal = "Terminal"
-terminal_full = "Full ANSI"
-terminal_generic = "Basic ANSI"
-terminal_none = "No ANSI"
-hidden = "(hidden)"
-help_bar = "  ESC when finished    Up/Down: next field    Space: change choice  "
-password_empty = "{error}Please choose a password."
-password_mismatch = "{error}The two passwords don't match."
-password_short = "{error}Passwords need at least 4 characters."
-name_taken = "{error}Someone already uses that name."
-retry = "Go back and fix it? "
-created = "{special}Your account is ready. Welcome aboard!"
+hidden = "<private>"
+done_bar = " ESC or Right Button: all finished   "
+restore_bar = "  F2 or ^U: undo changes to this line "
+name_taken = "That name is already taken, or uses characters that aren't allowed."
+password_empty = "Your account needs a password."
+password_short = "Passwords need at least 4 characters."
+retype = "Type the same password again to make sure:"
+retype_again = "Those didn't match.  Try again (or just ENTER to stop):"
+retry = "Go back and change your answers? "
+terminal_title = "Your Terminal"
+terminal_intro = "How much of ANSI does your terminal program understand?"
+terminal_generic = "  1. Basic - Colours, but little or no cursor movement"
+terminal_full = "  2. Full  - SyncTERM, NetRunner, Telix and other complete ANSI/VT100 programs"
+terminal_help = """Pick the one that fits.  If you aren't sure, or the screens look scrambled
+later, choose 'Basic'.  You can switch at any time from the Options
+command."""
+terminal_prompt = "Terminal type [1-2]: "
+created = """You're all set: your account has been saved.  To look over or change these
+details later, use the Options command on the main menu."""
 
 [logon]
 # {bbs} {name} {date}

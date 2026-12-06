@@ -33,7 +33,9 @@ Side findings to keep:
 
 ### 4.5 demo is local-only
 `demo450.zip` installs a RIP-graphics local showcase (auto-login as SYSOP on the console);
-it does not appear to answer calls. Usable for local screenshots only.
+it does not appear to answer calls. Usable for local screenshots only. After Goodbye →
+Reset it reaches the waiting-for-call screen, and ENTER gives a normal local login (name
+prompt, NEW, GUEST). Set "Local RIP for Local Logins" = No in CONFIG for ANSI.
 
 ### Captures come from the local console
 Because of the remote-session problem, reference screens are captured from the sysop
@@ -47,14 +49,24 @@ caller sees, except:
   whether it clears with ESC[2J, line-by-line redraws). The decoded .ans files describe the
   final screen, not the byte stream.
 
-### New-user registration hangs
-At the New User Menu, `R` does nothing visible on this install; answering Yes to "Name not
-on file. Do you want to register as a new user?" does the same. In both cases the program
-keeps reading keys (Enter moves the cursor) but draws nothing. This happens although Allow New Users = Yes
-and only SYSOP + GUEST exist (Info says the demo allows one more account). The full new-user
-application (every prompt in order) is therefore not captured. The prompt wording and order
-are in the language file / manual (Name, Location, System Type, Phone, Password, retype,
-ANSI terminal type 1–3). Theory: the registration form is drawn only to the remote side, or is blocked by the demo. To try: the 4.5 demo, or a working remote session.
+### New-user registration on the 5.1 demo (resolved: use the 4.5 demo)
+On the 5.1 demo, `R` at the New User Menu (and Yes to "Name not on file. Do you want to
+register as a new user?") never registers anyone. This is the demo build, not our setup.
+In LOGIN.EXE (file offset ~0x715E) the Register choice checks a demo flag. A registered
+copy calls the registration routine. The demo copy only calls the "maximum number of new
+user entries for this DEMO version" message, when the user file holds 3 or more records
+(it always does: USER.SL2 is preallocated to 16), and then returns. The message goes
+through a plain Pascal `Write`, which doesn't reach the local console, so locally nothing
+seems to happen. Ruled out along the way: DOSBox 0.74 vs DOSBox-X with SHARE, a hidden
+black-on-black form, and the USER.SL2 header counts (patched on a scratch copy: no
+change). We did not patch the binary or use an activation code.
+
+The **4.5 demo** (`vendor/searchlight/4.5`, `SLDEMO\LOGIN.EXE`) refuses only once the user
+file reaches 22 records, so registration works. With CONFIG → RIP General Setup → "Local
+RIP for Local Logins" = No it runs in ANSI locally. The full flow (form, retype, errors,
+terminal selection, first logon) was captured there as `newuser45-*`. The setup is in
+`docs/reference/setup.md`; the flow is in `behavior.md` §5a. 4.5 and 5.1 share the strings
+and the new-user menu layout, so we treat 4.5 as the reference for this screen.
 
 ### Node-to-node chat and paging another node
 Needs a second node running at the same time (the demo allows 2). Not attempted yet: it
@@ -73,7 +85,11 @@ to disable ANSI or Enter for RIP)." and "Do you have a Color Screen (Yes/No/Disa
 so a detected caller was probably asked about colour. Lantern detects with `ESC[6n` and
 goes straight to colour; revisit if a remote session can be captured.
 
-### The new-user application form
-Not observed (registration hangs on the demo). Lantern uses the options-editor form style
-for it. Field order follows the language file: name, location, system type, phone,
-password, password again, terminal type.
+### The new-user application form (resolved)
+Rebuilt to follow the 4.5 capture (see "New-user registration on the 5.1 demo" above): the
+password is asked again under the form, terminal type has its own page, errors print under
+the form and offer to go back with the answers kept, and No (or giving up) lands on the
+new-caller menu. Names are upper-cased as typed. `tools/capture/scripts/lantern/03-newuser.keys`
+captures our screens for the side-by-side check. The remaining differences are intentional
+(no aliases yet, 2 terminal types instead of 3, a 4-character minimum password) and are
+listed in `docs/reference/deviations.md`.
