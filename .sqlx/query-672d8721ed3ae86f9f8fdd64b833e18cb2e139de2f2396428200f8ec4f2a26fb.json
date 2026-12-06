@@ -1,0 +1,21 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT COUNT(*) AS \"n!: i64\" FROM messages\n               WHERE area_id = ? AND from_name = ? AND subject = ? AND posted_at = ?",
+  "describe": {
+    "columns": [
+      {
+        "name": "n!: i64",
+        "ordinal": 0,
+        "type_info": "Integer",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "672d8721ed3ae86f9f8fdd64b833e18cb2e139de2f2396428200f8ec4f2a26fb"
+}

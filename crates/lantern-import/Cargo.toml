@@ -1,0 +1,16 @@
+[package]
+name = "lantern-import"
+description = "Lantern BBS: read an original Searchlight BBS's users and messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

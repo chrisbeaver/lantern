@@ -299,7 +299,10 @@ async fn show_message(
         if pager.line(c).await? == More::Stop {
             break;
         }
-        c.term.put(theme.normal, line);
+        // Searchlight-style embedded colour codes (\LR ... \NO), as in imported messages.
+        for (attr, text) in lantern_term::embedded::segments(line, theme.normal) {
+            c.term.put(attr, &text);
+        }
         c.term.newline();
     }
     c.term.newline();

@@ -25,6 +25,8 @@ graphics_prompt = "Couldn't detect ANSI. [C] colour ANSI, or [N] plain text? "
 name_prompt = "Your name, or {command}NEW{normal} to sign up:"
 password_prompt = "Password: "
 bad_password = "That password isn't right."
+# An account brought over from another BBS that has no password here yet.
+locked = "This account came from the old board and has no password here yet. Please ask the sysop to set one."
 too_many_tries = "Too many tries. Goodbye for now."
 # {name}
 not_on_file = "No account named {name}. Sign up as a new caller? "

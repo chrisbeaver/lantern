@@ -3,6 +3,7 @@
 
 pub mod color;
 pub mod cp437;
+pub mod embedded;
 pub mod input;
 pub mod markup;
 pub mod session;

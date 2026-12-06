@@ -161,6 +161,13 @@ pub async fn identify(c: &mut Caller, preauth: Option<String>) -> FlowResult<Use
         c.term.newline();
         match c.app.store.login(&name, &password).await? {
             Login::Ok(user) => return Ok(user),
+            Login::Locked => {
+                tracing::info!(user = %name, node = %c.lease.number(), "locked account");
+                let msg = c.s("login.locked");
+                c.sayln(&msg);
+                c.term.newline();
+                c.term.newline();
+            }
             Login::BadPassword | Login::NoSuchUser => {
                 tracing::info!(user = %name, node = %c.lease.number(), "bad password");
                 bad_passwords += 1;

@@ -77,3 +77,13 @@ goes straight to colour; revisit if a remote session can be captured.
 Not observed (registration hangs on the demo). Lantern uses the options-editor form style
 for it. Field order follows the language file: name, location, system type, phone,
 password, password again, terminal type.
+
+## Phase 5
+
+### The flag byte at the start of message lines (resolved)
+It is a per-line compression flag: bit 2 = space bit, bit 4 = fragment table, no flag =
+literal line. Checked on every line of both demo boards; see `docs/sl-formats.md`.
+
+### Searchlight password hashes
+`USER.SL2` keeps a 3-byte hash of each password, so imported users can't sign in with
+their old password unless the hash function is recovered from the program.
