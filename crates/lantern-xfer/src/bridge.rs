@@ -128,6 +128,7 @@ where
         writer,
         limits,
         cancel,
+        Input::Immediate,
     )
     .await)
 }
@@ -203,6 +204,7 @@ where
         writer,
         limits,
         cancel,
+        Input::AfterFirstOutput,
     )
     .await)
 }
@@ -277,6 +279,7 @@ async fn drive<LR, LW, R, W, C>(
     writer: &mut W,
     limits: &Limits,
     cancel: std::pin::Pin<&mut C>,
+    input: Input,
 ) -> Report
 where
     LR: AsyncRead + Unpin,
@@ -288,7 +291,7 @@ where
     let start = Instant::now();
     let counters = Counters::new(start);
     let end = tokio::select! {
-        e = pump_in(reader, link_w, &counters, limits.max_input) => e,
+        e = pump_in(reader, link_w, &counters, limits.max_input, input) => e,
         () = pump_out(link_r, writer, &counters, false, limits.output_map) => End::Disconnected,
         status = child.wait() => End::Exited(status.ok().and_then(|s: ExitStatus| s.code())),
         () = tokio::time::sleep_until(start + limits.wall) => End::TimedOut,
@@ -377,7 +380,23 @@ impl Counters {
 }
 
 /// Caller → child. Returns only when the caller hangs up or sends too much.
-async fn pump_in<R, L>(reader: &mut R, stdin: &mut L, counters: &Counters, max: Option<u64>) -> End
+/// When the caller's keys start reaching the child.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Input {
+    Immediate,
+    /// Drop what the caller types until the child has written something: keys pressed
+    /// while a DOS door boots (an Enter after the menu hotkey, impatient taps) were
+    /// meant for the board, and would otherwise answer the door's first prompts.
+    AfterFirstOutput,
+}
+
+async fn pump_in<R, L>(
+    reader: &mut R,
+    stdin: &mut L,
+    counters: &Counters,
+    max: Option<u64>,
+    input: Input,
+) -> End
 where
     R: AsyncRead + Unpin + ?Sized,
     L: AsyncWrite + Unpin,
@@ -390,6 +409,13 @@ where
             Ok(n) => n,
         };
         counters.touch();
+        if input == Input::AfterFirstOutput && counters.bytes_out.load(Ordering::Relaxed) == 0 {
+            tracing::debug!(
+                bytes = n,
+                "dropped type-ahead before the door's first output"
+            );
+            continue;
+        }
         let total = counters.bytes_in.fetch_add(n as u64, Ordering::Relaxed) + n as u64;
         if max.is_some_and(|m| total > m) {
             return End::TooMuchInput;
@@ -420,7 +446,19 @@ async fn pump_out<L, W>(
     loop {
         let n = match stdout.read(&mut buf).await {
             Ok(0) | Err(_) if stop_at_eof => return,
-            Ok(0) | Err(_) => return std::future::pending().await,
+            // A pseudo-terminal reads EIO once the other end (DOSEMU) closes it.
+            Ok(0) => {
+                tracing::debug!("child output ended; waiting for it to exit");
+                return std::future::pending().await;
+            }
+            Err(e) if e.raw_os_error() == Some(nix::libc::EIO) => {
+                tracing::debug!("child closed its port; waiting for it to exit");
+                return std::future::pending().await;
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "can't read child output; waiting for it to exit");
+                return std::future::pending().await;
+            }
             Ok(n) => n,
         };
         counters.touch();
