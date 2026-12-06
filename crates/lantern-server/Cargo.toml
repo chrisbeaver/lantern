@@ -17,6 +17,7 @@ lantern-core.workspace = true
 lantern-catalog.workspace = true
 lantern-doors.workspace = true
 lantern-editor.workspace = true
+lantern-import.workspace = true
 lantern-store.workspace = true
 lantern-telnet.workspace = true
 lantern-term.workspace = true

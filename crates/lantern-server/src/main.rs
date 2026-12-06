@@ -5,6 +5,7 @@ mod config;
 mod console;
 mod doorcmd;
 mod filescan;
+mod import;
 mod menu;
 mod nodes;
 mod session;
@@ -48,6 +49,12 @@ enum Command {
         #[arg(long)]
         sysop: bool,
     },
+    /// Set a user's password (read from standard input). Imported accounts need this
+    /// before their owners can sign in.
+    Passwd { name: String },
+    /// Bring users and messages over from another BBS.
+    #[command(subcommand)]
+    Import(ImportCommand),
     /// Door games: browse the catalog, install, check and remove doors.
     #[command(
         subcommand,
@@ -58,6 +65,21 @@ sudo -u lantern lantern-server door add ~/Downloads/mygame.zip\n\n\
 Restart the BBS afterwards (sudo systemctl restart lantern) to put new doors on the menu."
     )]
     Door(doorcmd::DoorCommand),
+}
+
+#[derive(Subcommand)]
+enum ImportCommand {
+    /// An original Searchlight BBS (4.5 or 5.1): users, message areas and messages.
+    /// Imported users keep their settings but need a new password (`passwd`); new areas
+    /// are printed as [[message_area]] entries to add to the config. Safe to run again:
+    /// users and messages already here are skipped.
+    Searchlight {
+        /// The board's directory (the one holding USER.SL2 and SUBBOARD.SL2).
+        dir: PathBuf,
+        /// Only show what would be imported.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 fn init_logging() {
@@ -81,14 +103,16 @@ async fn main() -> anyhow::Result<()> {
     match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => serve(config).await,
         Command::Adduser { name, sysop } => adduser(config, &name, sysop).await,
+        Command::Passwd { name } => passwd(config, &name).await,
+        Command::Import(ImportCommand::Searchlight { dir, dry_run }) => {
+            import::searchlight(config, &cli.config, &dir, dry_run).await
+        }
         Command::Door(cmd) => doorcmd::run(config, cmd).await,
     }
 }
 
-async fn adduser(config: Config, name: &str, sysop: bool) -> anyhow::Result<()> {
-    let name = normalize_user_name(name).map_err(|e| anyhow::anyhow!("bad name: {e}"))?;
-    let (_tx, rx) = watch::channel(None);
-    let app = App::load(config, rx).await?;
+/// Read a password from standard input (one line).
+fn read_password(name: &str) -> anyhow::Result<String> {
     eprintln!("Password for {name} (read from standard input):");
     let mut password = String::new();
     std::io::stdin()
@@ -99,6 +123,27 @@ async fn adduser(config: Config, name: &str, sysop: bool) -> anyhow::Result<()> 
     if password.len() < 4 {
         bail!("password must be at least 4 characters");
     }
+    Ok(password)
+}
+
+async fn passwd(config: Config, name: &str) -> anyhow::Result<()> {
+    let name = normalize_user_name(name).map_err(|e| anyhow::anyhow!("bad name: {e}"))?;
+    let (_tx, rx) = watch::channel(None);
+    let app = App::load(config, rx).await?;
+    let Some(user) = app.store.user_by_name(&name).await? else {
+        bail!("no user named {name}");
+    };
+    let password = read_password(&user.name)?;
+    app.store.set_password(user.id, &password).await?;
+    println!("password set for {}", user.name);
+    Ok(())
+}
+
+async fn adduser(config: Config, name: &str, sysop: bool) -> anyhow::Result<()> {
+    let name = normalize_user_name(name).map_err(|e| anyhow::anyhow!("bad name: {e}"))?;
+    let (_tx, rx) = watch::channel(None);
+    let app = App::load(config, rx).await?;
+    let password = read_password(&name)?;
     let nu = &app.config.new_users;
     let (access, minutes) = if sysop {
         (AccessLevel::SYSOP, 1440)

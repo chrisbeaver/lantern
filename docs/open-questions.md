@@ -93,3 +93,13 @@ new-caller menu. Names are upper-cased as typed. `tools/capture/scripts/lantern/
 captures our screens for the side-by-side check. The remaining differences are intentional
 (no aliases yet, 2 terminal types instead of 3, a 4-character minimum password) and are
 listed in `docs/reference/deviations.md`.
+
+## Phase 5
+
+### The flag byte at the start of message lines (resolved)
+It is a per-line compression flag: bit 2 = space bit, bit 4 = fragment table, no flag =
+literal line. Checked on every line of both demo boards; see `docs/sl-formats.md`.
+
+### Searchlight password hashes
+`USER.SL2` keeps a 3-byte hash of each password, so imported users can't sign in with
+their old password unless the hash function is recovered from the program.

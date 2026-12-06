@@ -82,6 +82,21 @@ sudo systemctl restart lantern             # pick up the new doors
 
 See [Doors](doors.html) for every way to add one.
 
+### Coming from Searchlight
+
+If you're moving an original Searchlight board (4.5 or 5.1) over, import its users, message
+areas and mail, then give each imported caller a new password (Searchlight's password hashes
+can't be carried over):
+
+```bash
+sudo -u lantern lantern-server import searchlight /srv/oldbbs/SLBBS --dry-run   # look first
+sudo -u lantern lantern-server import searchlight /srv/oldbbs/SLBBS
+echo 'new-password' | sudo -u lantern lantern-server passwd "JANE CALLER"
+```
+
+The import prints a `[[message_area]]` entry for each new area to add to `lantern.toml`.
+See [Import a Searchlight board](import.html) for what carries over.
+
 ### Ports 23 and 22
 
 Lantern listens on 2323 (telnet) and 2222 (SSH) by default. To answer on the classic ports,

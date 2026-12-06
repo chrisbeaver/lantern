@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO message_areas (name, description, read_access, post_access, active)\n             VALUES (?, ?, ?, ?, 0)\n             ON CONFLICT(name) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": []
+  },
+  "hash": "6e1f375ce9121bfa0b0e1e083e1529f2d7d79a76282dbec218daae780cf6cc2b"
+}

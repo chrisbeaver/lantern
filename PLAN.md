@@ -266,12 +266,25 @@ dropping carrier mid-door kills the emulator and frees the node within 5 seconds
 
 ## Phase 5 — Heritage and networks
 
-- `lantern-import`: read original Searchlight user and message data files (layouts from the
-  Searchlight Programmer's Library reference, documented in `docs/sl-formats.md`) into SQLite
+**Status: in progress.** Searchlight import done (`crates/lantern-import`,
+`lantern-server import searchlight`, sysop guide in `docs/import.md`); QWK and FidoNet
+not started.
+
+- [x] `lantern-import`: read original Searchlight user and message data files (layouts from the
+  Searchlight Programmer's Library reference, documented in `docs/sl-formats.md`) into SQLite.
+  Users, message areas, messages and mail; compressed message text (per-line flags);
+  Searchlight's embedded colour codes now render in the message reader. Passwords can't be
+  carried over (3-byte hash, function unknown): imported accounts are locked until
+  `lantern-server passwd` sets one; the old hash is kept.
 - QWK offline mail packets (download/upload)
 - FidoNet echomail via an external mailer (binkd) with JAM or Squish packet import/export
 
 **Acceptance:** an archived Searchlight board's users and messages import and are browsable.
+
+- [x] The 4.5 demo board (8 subboards, 103 messages, users) imports, re-imports with
+      nothing duplicated, and reads over telnet: area list with counts, messages with
+      their 1991 dates, read counts and colour codes, imported mail at login. The 5.1
+      reference board reads with its seeded messages (`lantern-import` tests).
 
 ## Later / maybe
 

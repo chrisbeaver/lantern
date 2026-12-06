@@ -76,9 +76,15 @@ assets/
   screens/          # our own original ANSI screens (CP437 .ans files)
   menus/            # menu definitions (TOML)
   doors/            # catalog.toml (generated: facts + links, no game files) and recipes/
+packaging/          # install.sh, lantern.service (systemd unit), default lantern.toml
+dev/                # local-run config (lantern.toml) and sample door configs
+site/               # GitHub Pages site: build.py renders PLAN.md, docs/ and CLAUDE.md into pages
+.github/workflows/  # ci.yml (fmt, clippy, tests), doors.yml + door-triage.yml, pages.yml
 tools/
+  art/              # welcome.py: generates our own welcome screen into assets/screens/
   capture/          # TCP keystroke-script capture -> .ans + PNG renders (committed)
-  doors/            # catalog.py: rebuilds assets/doors/catalog.toml from public door archives
+  doors/            # catalog.py: rebuilds assets/doors/catalog.toml from public door archives;
+                    # sre-setup.sh: builds and sets up the Solar Realms Elite native door
   searchlight/      # DOSBox-X config and run.sh for the reference install (committed)
 vendor/searchlight/ # downloaded Searchlight demos + extracted installs (GITIGNORED)
 docs/reference/     # captures, manual, behavior/palette notes (GITIGNORED)

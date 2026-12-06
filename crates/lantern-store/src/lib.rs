@@ -4,6 +4,7 @@
 //! `.sqlx/` at the workspace root (regenerate with `make sqlx-prepare`).
 
 mod files;
+mod import;
 mod messages;
 mod password;
 
@@ -16,6 +17,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, S
 use sqlx::SqlitePool;
 
 pub use files::{DiskFile, FileAreaConfig};
+pub use import::{ImportMessage, ImportUser, UserImport, LOCKED_PASSWORD};
 pub use messages::{AreaConfig, NewCount};
 pub use password::{hash_password, verify_password};
 
@@ -41,6 +43,9 @@ pub enum Login {
     Ok(User),
     BadPassword,
     NoSuchUser,
+    /// The account has no usable password yet (imported from another BBS); the sysop
+    /// has to set one.
+    Locked,
 }
 
 /// Identifies a row in the call log.
@@ -255,6 +260,10 @@ impl Store {
             let _ = verify_password(password, password::DUMMY_HASH).await;
             return Ok(Login::NoSuchUser);
         };
+        if row.password_hash == LOCKED_PASSWORD {
+            let _ = verify_password(password, password::DUMMY_HASH).await;
+            return Ok(Login::Locked);
+        }
         if !verify_password(password, &row.password_hash).await? {
             return Ok(Login::BadPassword);
         }

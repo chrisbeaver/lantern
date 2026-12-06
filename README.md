@@ -13,6 +13,8 @@
   <a href="https://blog.chrisbeaver.net/lantern/roadmap.html">Roadmap</a>
   ·
   <a href="https://blog.chrisbeaver.net/lantern/doors.html">Doors</a>
+  ·
+  <a href="https://blog.chrisbeaver.net/lantern/import.html">Import</a>
 </p>
 
 <p align="center">
@@ -41,6 +43,8 @@ recreates the experience, not the code: no original code, text or artwork ships 
   tests a door game. Browse a catalog of about 300 classic doors, or add any door from a
   .zip or URL. Native Linux versions are preferred; DOS doors run under DOSEMU2.
 - **Multi-node**: who's online, paging and split-screen chat
+- **Bring your old board**: `lantern-server import searchlight` carries an original Searchlight
+  4.5 or 5.1 board's users, message areas, messages and mail over, colour codes and all
 - **Sysop console**: a local terminal UI to watch nodes, chat, kick and edit users
 - **Runs like a modern service**: unprivileged user, FHS paths, journald logging, SQLite and argon2
 
@@ -70,8 +74,10 @@ The [doors guide](https://blog.chrisbeaver.net/lantern/doors.html) covers every 
 
 ## Status
 
-Phases 0–3 are done: reference captures, login and menus, messages and files, and multi-node chat
-with the sysop console and systemd packaging. Phase 4 (transfers and doors) is in progress. See the
+Phases 0–4 are done: reference captures, login, new-user registration and menus, messages and
+files, multi-node chat with the sysop console and systemd packaging, and Zmodem transfers with
+native and DOS doors (LORD and Trade Wars 2002 run end to end, two nodes at once). Phase 5 is in
+progress: importing an original Searchlight board works; QWK and FidoNet are next. See the
 [roadmap](https://blog.chrisbeaver.net/lantern/roadmap.html).
 
 ## Contributing
