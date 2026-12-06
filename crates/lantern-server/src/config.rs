@@ -453,13 +453,29 @@ impl Config {
             path: path.to_owned(),
             source,
         })?;
-        Config::parse(&text).map_err(|e| match e {
+        let mut cfg = Config::parse(&text).map_err(|e| match e {
             ConfigError::Parse { source, .. } => ConfigError::Parse {
                 path: path.to_owned(),
                 source,
             },
             other => other,
-        })
+        })?;
+        cfg.absolutize_paths()?;
+        Ok(cfg)
+    }
+
+    /// Make relative top-level paths (`./dev/data`) absolute against the current
+    /// directory. Everything else resolves under them, and child processes such as
+    /// DOSEMU run in other directories, so a relative base would point somewhere else.
+    fn absolutize_paths(&mut self) -> Result<(), ConfigError> {
+        for p in [&mut self.paths.data_dir, &mut self.paths.assets_dir] {
+            if p.is_relative() {
+                *p = std::path::absolute(&*p).map_err(|e| {
+                    ConfigError::Invalid(format!("can't resolve path {}: {e}", p.display()))
+                })?;
+            }
+        }
+        Ok(())
     }
 
     pub fn parse(text: &str) -> Result<Config, ConfigError> {
@@ -617,5 +633,26 @@ mod tests {
             "[bbs]\nname = \"x\"\n[telnet]\nenabled=false\n[ssh]\nenabled=false\n"
         )
         .is_err());
+    }
+
+    #[test]
+    fn load_makes_relative_base_dirs_absolute() {
+        // DOSEMU and setup programs run in other directories, so a relative
+        // data_dir (as in dev/lantern.toml) must be resolved when the config loads.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("lantern.toml");
+        std::fs::write(
+            &path,
+            "[bbs]\nname = \"x\"\n[paths]\ndata_dir = \"./dev/data\"\nassets_dir = \"/srv/assets\"\n",
+        )
+        .unwrap();
+        let c = Config::load(&path).unwrap();
+        assert!(
+            c.paths.data_dir.is_absolute(),
+            "{}",
+            c.paths.data_dir.display()
+        );
+        assert!(c.paths.data_dir.ends_with("dev/data"));
+        assert_eq!(c.paths.assets_dir, PathBuf::from("/srv/assets"));
     }
 }

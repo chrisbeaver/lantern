@@ -184,12 +184,13 @@ online; service survives a reboot.
 
 ## Phase 4 — Transfers and doors
 
-**Status: in progress.** Transfers done (`crates/lantern-xfer`, `session/transfer.rs`,
+**Status: done.** Transfers done (`crates/lantern-xfer`, `session/transfer.rs`,
 tests in `lantern-xfer/tests/roundtrip.rs` and `lantern-server/tests/transfers.rs`).
 Native doors done (`crates/lantern-doors`, `session/doors.rs`, `tests/doors.rs`, sysop
 docs in `docs/doors.md`). DOS door launcher written (DOSEMU2, COM1 on a pseudo-terminal,
-FOSSIL; tested with a stand-in emulator); LORD 4.06 runs through Lantern, two nodes at
-once with shared data, hang-up kills the emulator. Still to check: TradeWars.
+FOSSIL; tested with a stand-in emulator); LORD 4.06 and Trade Wars 2002 run end to end
+through Lantern, LORD with two nodes at once on shared data, and hang-up kills the
+emulator. SyncTERM ZMODEM upload and download checked by hand.
 
 - [x] ZMODEM upload/download through `lrzsz` (`sz`/`rz`) bridged to the session socket
       (also Xmodem, Xmodem/CRC, Xmodem/1K; telnet BINARY now passes CR/NUL through untouched)
@@ -252,10 +253,14 @@ at least two classic DOS doors (one single-player, one multi-player with shared 
 end-to-end, with two nodes in the multi-player door at the same time without data corruption;
 dropping carrier mid-door kills the emulator and frees the node within 5 seconds.
 
-- [ ] **TODO (manual):** download and upload with SyncTERM's ZMODEM (automated tests use
-      lrzsz on the caller's side over a BINARY telnet connection)
+- [x] Download and upload with SyncTERM's ZMODEM (SyncTERM 1.9 on Windows, by hand; the
+      automated tests use lrzsz on the caller's side over a BINARY telnet connection).
+      Downloaded files keep their date on the board: ZMODEM sends the modification time.
 - [x] A native Linux door works (`tests/doors.rs`)
-- [ ] Two classic DOS doors end to end; two nodes in the multi-player one at once
+- [x] Two classic DOS doors end to end; two nodes in the multi-player one at once
+      (Trade Wars 2002 single-player: menu, new character, exit back to the board; LORD:
+      two callers on nodes 1 and 2 created characters at the same time, each saw the
+      other in "Warriors in the Realm now", and the rankings list both afterwards)
 - [x] Dropping carrier mid-door kills it and frees the node within 5 s (native door,
       `tests/doors.rs`; LORD under DOSEMU2 checked by hand: no dosemu left afterwards)
 
