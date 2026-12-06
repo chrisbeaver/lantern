@@ -33,7 +33,9 @@ Side findings to keep:
 
 ### 4.5 demo is local-only
 `demo450.zip` installs a RIP-graphics local showcase (auto-login as SYSOP on the console);
-it does not appear to answer calls. Usable for local screenshots only.
+it does not appear to answer calls. Usable for local screenshots only. After Goodbye →
+Reset it reaches the waiting-for-call screen, and ENTER gives a normal local login (name
+prompt, NEW, GUEST). Set "Local RIP for Local Logins" = No in CONFIG for ANSI.
 
 ### Captures come from the local console
 Because of the remote-session problem, reference screens are captured from the sysop
@@ -47,14 +49,24 @@ caller sees, except:
   whether it clears with ESC[2J, line-by-line redraws). The decoded .ans files describe the
   final screen, not the byte stream.
 
-### New-user registration hangs
-At the New User Menu, `R` does nothing visible on this install; answering Yes to "Name not
-on file. Do you want to register as a new user?" does the same. In both cases the program
-keeps reading keys (Enter moves the cursor) but draws nothing. This happens although Allow New Users = Yes
-and only SYSOP + GUEST exist (Info says the demo allows one more account). The full new-user
-application (every prompt in order) is therefore not captured. The prompt wording and order
-are in the language file / manual (Name, Location, System Type, Phone, Password, retype,
-ANSI terminal type 1–3). Theory: the registration form is drawn only to the remote side, or is blocked by the demo. To try: the 4.5 demo, or a working remote session.
+### New-user registration on the 5.1 demo (resolved: use the 4.5 demo)
+On the 5.1 demo, `R` at the New User Menu (and Yes to "Name not on file. Do you want to
+register as a new user?") never registers anyone. This is the demo build, not our setup.
+In LOGIN.EXE (file offset ~0x715E) the Register choice checks a demo flag. A registered
+copy calls the registration routine. The demo copy only calls the "maximum number of new
+user entries for this DEMO version" message, when the user file holds 3 or more records
+(it always does: USER.SL2 is preallocated to 16), and then returns. The message goes
+through a plain Pascal `Write`, which doesn't reach the local console, so locally nothing
+seems to happen. Ruled out along the way: DOSBox 0.74 vs DOSBox-X with SHARE, a hidden
+black-on-black form, and the USER.SL2 header counts (patched on a scratch copy: no
+change). We did not patch the binary or use an activation code.
+
+The **4.5 demo** (`vendor/searchlight/4.5`, `SLDEMO\LOGIN.EXE`) refuses only once the user
+file reaches 22 records, so registration works. With CONFIG → RIP General Setup → "Local
+RIP for Local Logins" = No it runs in ANSI locally. The full flow (form, retype, errors,
+terminal selection, first logon) was captured there as `newuser45-*`. The setup is in
+`docs/reference/setup.md`; the flow is in `behavior.md` §5a. 4.5 and 5.1 share the strings
+and the new-user menu layout, so we treat 4.5 as the reference for this screen.
 
 ### Node-to-node chat and paging another node
 Needs a second node running at the same time (the demo allows 2). Not attempted yet: it
@@ -74,6 +86,16 @@ so a detected caller was probably asked about colour. Lantern detects with `ESC[
 goes straight to colour; revisit if a remote session can be captured.
 
 ### The new-user application form
-Not observed (registration hangs on the demo). Lantern uses the options-editor form style
-for it. Field order follows the language file: name, location, system type, phone,
-password, password again, terminal type.
+Now observed on the 4.5 demo (see "New-user registration on the 5.1 demo" above). Lantern's
+form (`session/register.rs`) differs from it as follows. These are open, not yet changed:
+- Searchlight's form has only Real Name, [Alias, if alias prompting is on], Location, System
+  Type, Phone No., Password (`<not shown>`). Lantern has the same order but no alias.
+- Searchlight asks for the password again *after* the form, on a `>` line under it, not as
+  a form field. A wrong retype offers retry (blank Enter quits to the re-enter question).
+- Terminal type is a separate cleared page (1 Generic / 2 ProComm / 3 Full,
+  `Enter Terminal Type [1-3]:`) after validation, not a form field.
+- Every validation error prints under the form, followed by a `re-enter your registration
+  information? Yes/No` lightbar. Yes keeps the typed values; No → New User Menu.
+- Real Name and Alias are upper-cased while typing.
+- After saving: a "registration information has been saved, use Options to change it"
+  notice and `Press [ENTER]:`, then the normal logon sequence as the new user.
