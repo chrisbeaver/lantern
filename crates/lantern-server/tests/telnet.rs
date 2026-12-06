@@ -36,13 +36,15 @@ async fn new_user_registers_logs_off_and_logs_back_in() {
     c.send("NEW\r").await;
     c.expect("Your choice").await;
     c.send("r").await;
-    c.expect("Create Your Account").await;
-    // Fill the form: Enter moves to the next field; ESC finishes.
-    c.send("Test Caller\rSpringfield\rPC\r555-0100\rsecret1\rsecret1\r")
+    c.expect("New Caller Application").await;
+    // Fill the form: Enter moves to the next field and finishes on the last (password).
+    c.send("Test Caller\rSpringfield\rPC\r555-0100\rsecret1\r")
         .await;
-    tokio::time::sleep(Duration::from_millis(300)).await;
-    c.send("\x1b").await;
-    c.expect("Your account is ready").await;
+    c.expect("same password again").await;
+    c.send("secret1\r").await;
+    c.expect("Terminal type [1-2]").await;
+    c.send("2\r").await;
+    c.expect("account has been saved").await;
     c.send("\r").await;
     c.expect("TEST CALLER").await; // logon welcome uses the stored, upper-case name
     c.expect("first visit").await;
@@ -69,6 +71,45 @@ async fn new_user_registers_logs_off_and_logs_back_in() {
     c.expect("to go on").await;
     // The password never travels back to the caller.
     assert!(!c.text().contains("secret1"));
+}
+
+#[tokio::test]
+async fn registration_problems_go_back_to_the_form_or_the_menu() {
+    let server = Server::start("");
+    server.adduser("ALICE", "alice-pass", false);
+    let mut c = Caller::connect(server.telnet).await;
+    c.expect("to sign up").await;
+    // An unknown name offers the application with the name filled in.
+    c.send("new caller\r").await;
+    c.expect("No account named NEW CALLER").await;
+    c.send("y").await;
+    c.expect("New Caller Application").await;
+    c.expect("NEW CALLER").await;
+    // Finishing without a password: complaint, then the choice to go back.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    c.send("\x1b").await;
+    c.expect("needs a password").await;
+    c.expect("Go back and change").await;
+    c.send("y").await;
+    c.expect("New Caller Application").await;
+    // Answers are kept; walk to the password, then retype it wrongly and give up.
+    c.send("\r\r\r\rpw1234\r").await;
+    c.expect("same password again").await;
+    c.send("nope\r").await;
+    c.expect("didn't match").await;
+    c.send("\r").await;
+    c.expect("Go back and change").await;
+    // Giving up lands on the new-caller menu, not the name prompt.
+    c.send("n").await;
+    c.expect("Your choice").await;
+    // A name already on file is refused before the password is asked again.
+    c.send("r").await;
+    c.expect("New Caller Application").await;
+    c.send("alice\r\r\r\rpw1234\r").await;
+    c.expect("already taken").await;
+    let text = c.text();
+    let last_form = text.rfind("New Caller Application").unwrap();
+    assert!(!text[last_form..].contains("same password again"));
 }
 
 #[tokio::test]

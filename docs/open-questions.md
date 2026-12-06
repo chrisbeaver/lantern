@@ -85,17 +85,11 @@ to disable ANSI or Enter for RIP)." and "Do you have a Color Screen (Yes/No/Disa
 so a detected caller was probably asked about colour. Lantern detects with `ESC[6n` and
 goes straight to colour; revisit if a remote session can be captured.
 
-### The new-user application form
-Now observed on the 4.5 demo (see "New-user registration on the 5.1 demo" above). Lantern's
-form (`session/register.rs`) differs from it as follows. These are open, not yet changed:
-- Searchlight's form has only Real Name, [Alias, if alias prompting is on], Location, System
-  Type, Phone No., Password (`<not shown>`). Lantern has the same order but no alias.
-- Searchlight asks for the password again *after* the form, on a `>` line under it, not as
-  a form field. A wrong retype offers retry (blank Enter quits to the re-enter question).
-- Terminal type is a separate cleared page (1 Generic / 2 ProComm / 3 Full,
-  `Enter Terminal Type [1-3]:`) after validation, not a form field.
-- Every validation error prints under the form, followed by a `re-enter your registration
-  information? Yes/No` lightbar. Yes keeps the typed values; No → New User Menu.
-- Real Name and Alias are upper-cased while typing.
-- After saving: a "registration information has been saved, use Options to change it"
-  notice and `Press [ENTER]:`, then the normal logon sequence as the new user.
+### The new-user application form (resolved)
+Rebuilt to follow the 4.5 capture (see "New-user registration on the 5.1 demo" above): the
+password is asked again under the form, terminal type has its own page, errors print under
+the form and offer to go back with the answers kept, and No (or giving up) lands on the
+new-caller menu. Names are upper-cased as typed. `tools/capture/scripts/lantern/03-newuser.keys`
+captures our screens for the side-by-side check. The remaining differences are intentional
+(no aliases yet, 2 terminal types instead of 3, a 4-character minimum password) and are
+listed in `docs/reference/deviations.md`.
