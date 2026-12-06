@@ -335,6 +335,8 @@ h2 {
   grid-template-columns: repeat(3, 1fr);
   gap: 1.1rem;
 }
+/* A lone card on the last row of three sits in the middle. */
+.features > .feature:last-child:nth-child(3n + 1) { grid-column: 2; }
 .feature {
   position: relative;
   padding: 1.6rem 1.5rem 1.5rem;
@@ -671,6 +673,7 @@ footer a:hover { color: var(--amber); }
   .lantern-stage::before { width: 380px; height: 380px; }
   .timeline, .quick, .pillars { grid-template-columns: 1fr; }
   .features { grid-template-columns: repeat(2, 1fr); }
+  .features > .feature:last-child:nth-child(3n + 1) { grid-column: auto; }
   .doc-shell { grid-template-columns: 1fr; gap: 1.5rem; }
   .doc-nav { position: static; flex-direction: row; flex-wrap: wrap; }
   .doc-nav .toc-label { width: 100%; margin-bottom: .3rem; }

@@ -32,6 +32,10 @@ DOCS = [
      "Every phase from capturing the original to FidoNet, with acceptance checks.", "map"),
     ("doors", "Doors", "docs/doors.md",
      "Install door games in one command: the catalog, automatic setup, your own .zip.", "door"),
+    ("import", "Import a Searchlight board", "docs/import.md",
+     "Bring an original Searchlight board's users, message areas and mail over.", "archive"),
+    ("sl-formats", "Searchlight file formats", "docs/sl-formats.md",
+     "The record layouts of Searchlight's user and message files, as the importer reads them.", "files"),
     ("design", "Design & architecture", "CLAUDE.md",
      "Look-and-feel rules, workspace layout, crates and architecture.", "layers"),
     ("capture", "Capture tools", "tools/capture/README.md",
@@ -55,6 +59,7 @@ ICONS = {
     "map": '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
     "camera": '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    "archive": '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/>',
     "help": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
 }
 
@@ -105,6 +110,10 @@ def polish(body: str) -> str:
     # Link code-span mentions of other documented files.
     for path, target in PATH_LINKS.items():
         body = body.replace(f"<code>{path}</code>", f'<a href="{target}"><code>{path}</code></a>')
+    # Markdown links between files in docs/ (e.g. `[...](sl-formats.md)`) point at their pages.
+    for path, target in PATH_LINKS.items():
+        if path.startswith("docs/"):
+            body = body.replace(f'href="{path[len("docs/"):]}"', f'href="{target}"')
     # Wrap tables so wide ones scroll on small screens.
     body = body.replace("<table>", '<div class="table-wrap"><table>').replace(
         "</table>", "</table></div>"
