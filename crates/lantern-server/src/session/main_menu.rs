@@ -159,7 +159,7 @@ async fn dispatch(
     Ok(Next::Continue)
 }
 
-/// Two-column menu between dashed rules, printed below the prompt (no screen clear).
+/// The menu between dashed rules, printed below the prompt (no screen clear).
 pub(super) fn show_menu(c: &mut Caller, menu: &Menu, commands: &[&MenuCommand]) {
     let theme = c.app.theme.clone();
     c.term.newline();

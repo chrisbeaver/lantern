@@ -111,30 +111,60 @@ pub fn load_menus(dir: &Path) -> Result<HashMap<String, Menu>, MenuError> {
     Ok(menus)
 }
 
-/// Lay out the two-column menu body: `Label ....... Description` pairs, left column
-/// filled first, second column at column 40. Returns one string per row (no colour);
-/// callers colour the first letter. Each entry is (label, padded text).
 /// One cell of the menu layout: hotkey and text.
 pub type MenuCell = Option<(char, String)>;
 
+/// Widest entry in the left column, which must end before the right one at column 40.
+const LEFT_WIDTH: usize = 38;
+/// Widest entry in the right column (stops short of column 80, so it can't wrap).
+const RIGHT_WIDTH: usize = 40;
+/// Widest entry when the menu is a single column.
+const FULL_WIDTH: usize = 79;
+/// Most entries in a single column: with the header, rules and prompt, this fills 24 rows.
+const MAX_SINGLE: usize = 15;
+
+/// Lay out the menu body for an 80x24 screen: `Label ....... Description` pairs, left
+/// column filled first, second column at column 40. When an entry is too wide for that,
+/// the menu becomes a single column; a menu too long for one keeps two columns and cuts
+/// its entries to fit. Returns one pair of cells per row (no colour); callers colour the
+/// hotkey letter.
 pub fn layout(commands: &[&MenuCommand]) -> Vec<(MenuCell, MenuCell)> {
     const NAME_WIDTH: usize = 13;
-    let entry = |c: &MenuCommand| {
+    let entry = |c: &MenuCommand, name_width: usize| {
         let label_len = c.label.chars().count();
-        let dots = NAME_WIDTH.saturating_sub(label_len + 1).max(1);
-        (
-            c.key,
-            format!("{} {} {}", c.label, ".".repeat(dots), c.desc),
-        )
+        let dots = name_width.saturating_sub(label_len + 1).max(1);
+        format!("{} {} {}", c.label, ".".repeat(dots), c.desc)
     };
+    let cut = |text: String, width: usize| {
+        let text: String = text.chars().take(width).collect();
+        text.trim_end().to_owned()
+    };
+
     let half = commands.len().div_ceil(2);
+    let fits = commands.iter().enumerate().all(|(i, c)| {
+        let width = if i < half { LEFT_WIDTH } else { RIGHT_WIDTH };
+        entry(c, NAME_WIDTH).chars().count() <= width
+    });
+    if !fits && commands.len() <= MAX_SINGLE {
+        // Line the descriptions up after the longest name, but leave them some room.
+        let name_width = commands
+            .iter()
+            .map(|c| c.label.chars().count() + 3)
+            .max()
+            .unwrap_or(0)
+            .clamp(NAME_WIDTH, LEFT_WIDTH);
+        return commands
+            .iter()
+            .map(|c| (Some((c.key, cut(entry(c, name_width), FULL_WIDTH))), None))
+            .collect();
+    }
+    let cell = |i: usize, width: usize| {
+        commands
+            .get(i)
+            .map(|c| (c.key, cut(entry(c, NAME_WIDTH), width)))
+    };
     (0..half)
-        .map(|i| {
-            (
-                commands.get(i).map(|c| entry(c)),
-                commands.get(half + i).map(|c| entry(c)),
-            )
-        })
+        .map(|i| (cell(i, LEFT_WIDTH), cell(half + i, RIGHT_WIDTH)))
         .collect()
 }
 
@@ -177,6 +207,62 @@ mod tests {
             if let Some((_, t)) = right {
                 assert!(t.chars().count() <= 40, "right column too wide: {t:?}");
             }
+        }
+    }
+
+    fn command(key: char, label: &str, desc: &str) -> MenuCommand {
+        MenuCommand {
+            key,
+            label: label.into(),
+            desc: desc.into(),
+            action: String::new(),
+            help: String::new(),
+            access: 0,
+        }
+    }
+
+    #[test]
+    fn wide_entries_go_in_a_single_aligned_column() {
+        let cmds = [
+            command('Q', "Quit", "Back to the previous menu"),
+            command(
+                'L',
+                "Legend of the Red Dragon",
+                "Slay the dragon, woo the barmaid",
+            ),
+            command(
+                'T',
+                "Trade Wars 2002",
+                "Trade, fight and colonize across the galaxy",
+            ),
+            command('X', "Long", &"x".repeat(200)),
+        ];
+        let rows = layout(&cmds.iter().collect::<Vec<_>>());
+        assert_eq!(rows.len(), cmds.len());
+        for ((left, right), c) in rows.iter().zip(&cmds) {
+            let (_, text) = left.as_ref().unwrap();
+            assert!(right.is_none());
+            assert!(text.chars().count() <= FULL_WIDTH, "too wide: {text:?}");
+            assert_eq!(
+                text.find(&format!(". {}", &c.desc[..4])),
+                Some(26),
+                "{text:?}"
+            );
+        }
+        // The real descriptions aren't cut.
+        assert!(rows[2].0.as_ref().unwrap().1.ends_with("galaxy"));
+    }
+
+    #[test]
+    fn long_menus_keep_two_columns_cut_to_fit() {
+        let cmds: Vec<_> = ('A'..='P')
+            .map(|k| command(k, "Legend of the Red Dragon", "Slay the dragon, woo"))
+            .collect();
+        let rows = layout(&cmds.iter().collect::<Vec<_>>());
+        assert_eq!(rows.len(), 8);
+        for (left, right) in &rows {
+            assert!(left.as_ref().unwrap().1.chars().count() <= LEFT_WIDTH);
+            assert!(right.as_ref().unwrap().1.chars().count() <= RIGHT_WIDTH);
         }
     }
 }
