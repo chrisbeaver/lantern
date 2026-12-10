@@ -61,7 +61,8 @@ fn draw(c: &mut Caller, menu: &Menu, area: &str) {
     show_menu(c, menu, &commands);
 }
 
-/// The Doors command: framed menu (for novices), then single keys at the prompt.
+/// The Doors command: framed menu (for novices), then single keys at the prompt. Enter,
+/// `?` or F1 draws the menu again, and so does coming back from a door.
 pub async fn run(c: &mut Caller, area: &str) -> FlowResult<()> {
     let doors = visible(c)?;
     if doors.is_empty() {
@@ -79,7 +80,7 @@ pub async fn run(c: &mut Caller, area: &str) -> FlowResult<()> {
         c.say(&prompt);
         let door = loop {
             match c.term.read_key().await? {
-                Key::Enter => break None,
+                Key::Enter | Key::Char('?') | Key::F(1) => break None,
                 Key::Esc => return Ok(()),
                 Key::Char(ch) => {
                     let ch = ch.to_ascii_uppercase();
@@ -101,15 +102,31 @@ pub async fn run(c: &mut Caller, area: &str) -> FlowResult<()> {
         let theme = c.app.theme.clone();
         c.term.put(theme.command, &door.name);
         c.term.newline();
-        let ran = launch(c, &door).await?;
-        if ran && door.pause_after {
+        let outcome = launch(c, &door).await?;
+        if outcome == Outcome::NotStarted {
+            // Leave the reason on screen.
+            continue;
+        }
+        // Redrawing clears the screen, so a time-up notice always waits for a key.
+        if door.pause_after || outcome == Outcome::TimedOut {
             c.term.newline();
             let pause = c.s("doors.pause");
             c.say(&pause);
             c.term.read_key().await?;
             c.term.newline();
         }
+        draw(c, &menu, area);
     }
+}
+
+/// How a door launch went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Outcome {
+    /// It didn't start (busy, unavailable, error); the caller has been told why.
+    NotStarted,
+    Finished,
+    /// Stopped by its time limit; the caller has been told.
+    TimedOut,
 }
 
 /// Empty (and create) a node's scratch directory.
@@ -122,16 +139,15 @@ fn fresh_dir(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)
 }
 
-/// Run one door. Returns false if it didn't start (busy, unavailable, error), having
-/// told the caller why. Hang-ups and server interrupts end the call.
-async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
+/// Run one door. Hang-ups and server interrupts end the call.
+async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<Outcome> {
     let dos = door.kind == DoorKind::Dos;
     let dosemu = c.app.config.resolve(&c.app.config.dos.dosemu);
     if dos && !dosemu.exists() {
         tracing::warn!(door = %door.id, dosemu = %dosemu.display(), "DOSEMU not installed");
         let msg = c.f("doors.dos_unavailable", &[("name", &door.name)]);
         c.sayln(&msg);
-        return Ok(false);
+        return Ok(Outcome::NotStarted);
     }
     let node = c.lease.number().0;
     let run_dir = c.app.config.resolve(&c.app.config.paths.run_dir);
@@ -143,7 +159,7 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
             Ok(None) => {
                 let msg = c.f("doors.busy", &[("name", &door.name)]);
                 c.sayln(&msg);
-                return Ok(false);
+                return Ok(Outcome::NotStarted);
             }
             Err(e) => return failed(c, door, &e.to_string()),
         }
@@ -281,15 +297,16 @@ async fn launch(c: &mut Caller, door: &DoorConfig) -> FlowResult<bool> {
             c.term.newline();
             let msg = c.f("doors.time_up", &[("name", &door.name)]);
             c.sayln(&msg);
+            return Ok(Outcome::TimedOut);
         }
         _ => {}
     }
-    Ok(true)
+    Ok(Outcome::Finished)
 }
 
-fn failed(c: &mut Caller, door: &DoorConfig, error: &str) -> FlowResult<bool> {
+fn failed(c: &mut Caller, door: &DoorConfig, error: &str) -> FlowResult<Outcome> {
     tracing::error!(door = %door.id, error, "door failed to start");
     let msg = c.f("doors.failed", &[("name", &door.name)]);
     c.sayln(&msg);
-    Ok(false)
+    Ok(Outcome::NotStarted)
 }
