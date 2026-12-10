@@ -1,7 +1,7 @@
 # systemd unit for Lantern BBS. Installed by packaging/install.sh.
 [Unit]
 Description=Lantern BBS
-Documentation=https://github.com/lantern-bbs/lantern
+Documentation=https://github.com/chrisbeaver/lantern
 After=network-online.target
 Wants=network-online.target
 
@@ -26,10 +26,12 @@ ConfigurationDirectory=lantern
 ConfigurationDirectoryMode=0750
 UMask=0007
 
-# To listen on ports 23/22 instead of 2323/2222, uncomment (never run as root):
+# No capabilities. To listen on ports 23/22 instead of 2323/2222 (never run as root), put
+# these in a drop-in with "systemctl edit lantern", which upgrades don't overwrite. If you
+# set them here, keep them below the empty line, which clears everything before it.
+CapabilityBoundingSet=
 #AmbientCapabilities=CAP_NET_BIND_SERVICE
 #CapabilityBoundingSet=CAP_NET_BIND_SERVICE
-CapabilityBoundingSet=
 
 NoNewPrivileges=yes
 ProtectSystem=strict

@@ -105,8 +105,17 @@ See [Import a Searchlight board](import.html) for what carries over.
 ### Ports 23 and 22
 
 Lantern listens on 2323 (telnet) and 2222 (SSH) by default. To answer on the classic ports,
-change `telnet.listen` / `ssh.listen` and give the unit
-`AmbientCapabilities=CAP_NET_BIND_SERVICE`. The server still runs as `lantern`, never as root.
+change `telnet.listen` / `ssh.listen`, then run `sudo systemctl edit lantern` and add:
+
+```ini
+[Service]
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+```
+
+Restart with `sudo systemctl restart lantern`. The server still runs as `lantern`, never as
+root, and upgrades keep this setting. If the machine's own SSH server is on port 22, move one
+of them first.
 
 ### Behind nginx
 
