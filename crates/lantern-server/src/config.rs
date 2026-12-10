@@ -112,6 +112,10 @@ pub struct TelnetConfig {
     pub enabled: bool,
     #[serde(default = "default_telnet_listen")]
     pub listen: SocketAddr,
+    /// Connections come through a TCP proxy that names the caller in a PROXY protocol
+    /// (v1) header. `listen` must then be a loopback address.
+    #[serde(default)]
+    pub proxy_protocol: bool,
 }
 
 impl Default for TelnetConfig {
@@ -119,6 +123,7 @@ impl Default for TelnetConfig {
         TelnetConfig {
             enabled: true,
             listen: default_telnet_listen(),
+            proxy_protocol: false,
         }
     }
 }
@@ -134,6 +139,9 @@ pub struct SshConfig {
     pub enabled: bool,
     #[serde(default = "default_ssh_listen")]
     pub listen: SocketAddr,
+    /// As for telnet.
+    #[serde(default)]
+    pub proxy_protocol: bool,
     /// Host key file; relative paths are under `paths.data_dir`. Generated if missing.
     #[serde(default = "default_host_key")]
     pub host_key: PathBuf,
@@ -148,6 +156,7 @@ impl Default for SshConfig {
         SshConfig {
             enabled: true,
             listen: default_ssh_listen(),
+            proxy_protocol: false,
             host_key: default_host_key(),
             anonymous_users: default_anonymous(),
         }
@@ -497,6 +506,19 @@ impl Config {
         if !self.telnet.enabled && !self.ssh.enabled {
             return Err(ConfigError::Invalid("enable telnet, ssh or both".into()));
         }
+        // Whoever can connect can claim any address, so only take the proxy's word for it
+        // where nobody outside this machine can reach us directly.
+        for (name, listen, proxied) in [
+            ("telnet", self.telnet.listen, self.telnet.proxy_protocol),
+            ("ssh", self.ssh.listen, self.ssh.proxy_protocol),
+        ] {
+            if proxied && !listen.ip().is_loopback() {
+                return Err(ConfigError::Invalid(format!(
+                    "{name}.proxy_protocol needs {name}.listen on a loopback address \
+                     such as 127.0.0.1, not {listen}"
+                )));
+            }
+        }
         if self.message_areas.is_empty() {
             return Err(ConfigError::Invalid(
                 "configure at least one [[message_area]]".into(),
@@ -633,6 +655,20 @@ mod tests {
             "[bbs]\nname = \"x\"\n[telnet]\nenabled=false\n[ssh]\nenabled=false\n"
         )
         .is_err());
+    }
+
+    #[test]
+    fn proxy_protocol_needs_a_loopback_listener() {
+        let with = |section: &str, listen: &str| {
+            Config::parse(&format!(
+                "[bbs]\nname = \"x\"\n[{section}]\nlisten = \"{listen}\"\nproxy_protocol = true\n"
+            ))
+        };
+        for section in ["telnet", "ssh"] {
+            assert!(with(section, "127.0.0.1:9000").is_ok());
+            assert!(with(section, "[::1]:9000").is_ok());
+            assert!(with(section, "0.0.0.0:9000").is_err());
+        }
     }
 
     #[test]

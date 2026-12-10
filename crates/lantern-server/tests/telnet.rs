@@ -205,3 +205,24 @@ async fn hostile_input_doesnt_crash_the_server() {
     let mut c = Caller::connect(server.telnet).await;
     c.expect("to sign up").await;
 }
+
+#[tokio::test]
+async fn proxied_caller_is_logged_by_real_address() {
+    let server = Server::start_proxied();
+    let header = "PROXY TCP4 203.0.113.7 198.51.100.1 50123 23\r\n";
+    let mut c = Caller::connect_proxied(server.telnet, header).await;
+    c.expect("to sign up").await;
+    assert!(
+        server.log().contains("203.0.113.7:50123"),
+        "{}",
+        server.log()
+    );
+}
+
+#[tokio::test]
+async fn proxied_telnet_refuses_a_caller_without_a_header() {
+    let server = Server::start_proxied();
+    let mut c = Caller::connect_proxied(server.telnet, "hello\r\n").await;
+    c.expect_closed(Duration::from_secs(5)).await;
+    assert!(c.seen.is_empty());
+}

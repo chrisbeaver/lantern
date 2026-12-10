@@ -79,9 +79,48 @@ impl Server {
         let mut factory = Factory {
             app: self.app.clone(),
         };
+        if self.app.config.ssh.proxy_protocol {
+            return run_proxied(factory, self.config, listener).await;
+        }
         if let Err(e) = factory.run_on_socket(self.config, &listener).await {
             tracing::error!(error = %e, "ssh listener stopped");
         }
+    }
+}
+
+/// Accept connections that start with a PROXY protocol header (see [`crate::proxy`]).
+/// russh's own accept loop would take the header for a broken SSH greeting.
+async fn run_proxied(factory: Factory, config: Arc<russh::server::Config>, listener: TcpListener) {
+    use russh::server::Server as _;
+    loop {
+        let (mut stream, addr) = match listener.accept().await {
+            Ok(x) => x,
+            Err(e) => {
+                tracing::warn!(error = %e, "ssh accept failed");
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                continue;
+            }
+        };
+        let _ = stream.set_nodelay(true);
+        let mut factory = factory.clone();
+        let config = config.clone();
+        tokio::spawn(async move {
+            let caller = match crate::proxy::read_header(&mut stream, addr).await {
+                Ok(caller) => caller,
+                Err(e) => {
+                    tracing::debug!(%addr, error = %e, "ssh: no usable PROXY header");
+                    return;
+                }
+            };
+            let conn = factory.new_client(Some(caller));
+            let result = match russh::server::run_stream(config, stream, conn).await {
+                Ok(session) => session.await,
+                Err(e) => Err(e),
+            };
+            if let Err(e) = result {
+                factory.handle_session_error(e);
+            }
+        });
     }
 }
 

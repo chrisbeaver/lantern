@@ -5,9 +5,13 @@ name = "My Lantern BBS"
 
 [telnet]
 listen = "0.0.0.0:2323"
+# Behind a TCP proxy such as nginx (packaging/nginx-stream.conf), listen on 127.0.0.1 and
+# turn this on so callers' real addresses reach the log. Same for [ssh].
+#proxy_protocol = true
 
 [ssh]
 listen = "0.0.0.0:2222"
+#proxy_protocol = true
 # Generated on first start if missing (relative to data_dir).
 host_key = "ssh_host_ed25519_key"
 # SSH user names that get the BBS login prompt without a password (for new callers).

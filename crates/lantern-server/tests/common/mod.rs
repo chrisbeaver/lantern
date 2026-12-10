@@ -38,14 +38,25 @@ impl Server {
     /// Like [`Server::start`], first running `setup` on the data directory (for files
     /// the server reads at startup, such as door configs).
     pub fn start_with(extra: &str, setup: impl FnOnce(&Path)) -> Server {
+        Server::launch("", extra, setup)
+    }
+
+    /// Start a server whose listeners expect a PROXY protocol header, logging to
+    /// [`Server::log`].
+    pub fn start_proxied() -> Server {
+        Server::launch("proxy_protocol = true\n", "", |_| {})
+    }
+
+    /// `listener` is added to both the telnet and ssh sections of the config.
+    fn launch(listener: &str, extra: &str, setup: impl FnOnce(&Path)) -> Server {
         let dir = tempfile::tempdir().unwrap();
         setup(dir.path());
         let telnet = free_port();
         let ssh = free_port();
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let config = format!(
-            "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n\n\
-             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\ndoors_dir = \"doors\"\n\n{extra}",
+            "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n{listener}\n\
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n{listener}\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\ndoors_dir = \"doors\"\n\n{extra}",
             dir.path().display(),
             assets.display()
         );
@@ -54,8 +65,8 @@ impl Server {
         let child = Command::new(env!("CARGO_BIN_EXE_lantern-server"))
             .arg("--config")
             .arg(&cfg_path)
-            .env("RUST_LOG", "warn")
-            .stdout(Stdio::null())
+            .env("RUST_LOG", "info")
+            .stdout(std::fs::File::create(dir.path().join("server.log")).unwrap())
             .stderr(Stdio::null())
             .spawn()
             .unwrap();
@@ -67,6 +78,11 @@ impl Server {
         };
         server.wait_listening();
         server
+    }
+
+    /// What the server has logged so far.
+    pub fn log(&self) -> String {
+        std::fs::read_to_string(self.dir.path().join("server.log")).unwrap()
     }
 
     pub fn socket_path(&self) -> PathBuf {
@@ -145,6 +161,13 @@ pub struct Caller {
 impl Caller {
     pub async fn connect(port: u16) -> Caller {
         let stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        Caller::over(Box::new(stream))
+    }
+
+    /// Connect the way a TCP proxy does, opening with `header`.
+    pub async fn connect_proxied(port: u16, header: &str) -> Caller {
+        let mut stream = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        stream.write_all(header.as_bytes()).await.unwrap();
         Caller::over(Box::new(stream))
     }
 

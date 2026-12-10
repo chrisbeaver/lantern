@@ -8,6 +8,7 @@ mod filescan;
 mod import;
 mod menu;
 mod nodes;
+mod proxy;
 mod session;
 mod ssh;
 mod strings;
@@ -246,7 +247,7 @@ async fn wait_for_signal() {
 
 async fn telnet_loop(app: Arc<App>, listener: TcpListener) {
     loop {
-        let (stream, addr) = match listener.accept().await {
+        let (mut stream, addr) = match listener.accept().await {
             Ok(x) => x,
             Err(e) => {
                 tracing::warn!(error = %e, "telnet accept failed");
@@ -257,6 +258,17 @@ async fn telnet_loop(app: Arc<App>, listener: TcpListener) {
         let _ = stream.set_nodelay(true);
         let app = app.clone();
         tokio::spawn(async move {
+            let addr = if app.config.telnet.proxy_protocol {
+                match proxy::read_header(&mut stream, addr).await {
+                    Ok(caller) => caller,
+                    Err(e) => {
+                        tracing::debug!(%addr, error = %e, "telnet: no usable PROXY header");
+                        return;
+                    }
+                }
+            } else {
+                addr
+            };
             match lantern_telnet::accept(stream, addr.to_string()).await {
                 Ok(session) => session::run(app, session, "telnet").await,
                 Err(e) => tracing::debug!(%addr, error = %e, "telnet negotiation failed"),

@@ -103,6 +103,45 @@ Lantern listens on 2323 (telnet) and 2222 (SSH) by default. To answer on the cla
 change `telnet.listen` / `ssh.listen` and give the unit
 `AmbientCapabilities=CAP_NET_BIND_SERVICE`. The server still runs as `lantern`, never as root.
 
+### Behind nginx
+
+nginx can answer on ports 23 and 22 for Lantern, which then needs no extra privileges and
+listens only on this machine. Telnet and SSH aren't HTTP, so this uses nginx's stream module,
+and callers are routed by port rather than by host name.
+
+```bash
+sudo apt install libnginx-mod-stream
+sudo install -D -m 0644 packaging/nginx-stream.conf /etc/nginx/streams-enabled/lantern.conf
+```
+
+Add this to the end of `/etc/nginx/nginx.conf`, outside the `http` block:
+
+```nginx
+stream {
+    include /etc/nginx/streams-enabled/*.conf;
+}
+```
+
+In `/etc/lantern/lantern.toml`, move Lantern to the ports nginx forwards to and turn on
+`proxy_protocol`, so the log shows callers' own addresses instead of nginx's:
+
+```toml
+[telnet]
+listen = "127.0.0.1:12323"
+proxy_protocol = true
+
+[ssh]
+listen = "127.0.0.1:12222"
+proxy_protocol = true
+```
+
+If the machine's own SSH server is on port 22, move one of them first. Then apply both:
+
+```bash
+sudo systemctl restart lantern
+sudo nginx -t && sudo systemctl reload nginx
+```
+
 ## Runtime dependencies
 
 ```bash

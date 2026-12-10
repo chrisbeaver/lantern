@@ -173,3 +173,41 @@ async fn ssh_and_telnet_callers_share_the_node_table() {
     sh.expect("(signing in)").await;
     sh.expect("ERIN").await;
 }
+
+#[tokio::test]
+async fn proxied_ssh_caller_is_logged_by_real_address() {
+    let server = Server::start_proxied();
+    let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", server.ssh))
+        .await
+        .unwrap();
+    stream
+        .write_all(b"PROXY TCP6 2001:db8::7 2001:db8::1 50123 22\r\n")
+        .await
+        .unwrap();
+    let mut session = client::connect_stream(Arc::new(client::Config::default()), stream, Client)
+        .await
+        .unwrap();
+    assert!(session.authenticate_none("new").await.unwrap().success());
+    let mut sh = Shell::open(&session, "ansi").await;
+    sh.expect("to sign up").await;
+    assert!(
+        server.log().contains("[2001:db8::7]:50123"),
+        "{}",
+        server.log()
+    );
+}
+
+#[tokio::test]
+async fn proxied_ssh_refuses_a_caller_without_a_header() {
+    let server = Server::start_proxied();
+    let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", server.ssh))
+        .await
+        .unwrap();
+    stream.write_all(b"SSH-2.0-test\r\n").await.unwrap();
+    let mut got = Vec::new();
+    let read = stream.read_to_end(&mut got);
+    let _ = tokio::time::timeout(Duration::from_secs(5), read)
+        .await
+        .expect("server didn't hang up");
+    assert!(got.is_empty(), "{}", String::from_utf8_lossy(&got));
+}
