@@ -198,7 +198,14 @@ async fn native_door_runs_and_returns() {
     c.expect("You pressed x").await;
     c.expect("Press any key to go on").await;
     c.send(" ").await;
+    // The menu is drawn again on the way back, and on request at the prompt.
+    c.expect("Door Games").await;
     c.expect("Which door?").await;
+    for key in ["?", "\r", "\x1bOP"] {
+        c.send(key).await;
+        c.expect("Door Games").await;
+        c.expect("Which door?").await;
+    }
     // The drop file was cleaned up.
     let node_dir = server.dir.path().join("run/node1");
     assert_eq!(std::fs::read_dir(&node_dir).unwrap().count(), 0);

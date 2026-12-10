@@ -423,7 +423,7 @@ error = "{error}The transfer couldn't start. The sysop has been told."
 
 [doors]
 title = "Door Games"
-prompt = "Which door? "
+prompt = "Which door? [? for menu] "
 quit = "Quit"
 quit_desc = "Back to the previous menu"
 none = "{error}No doors are set up on this board yet."
