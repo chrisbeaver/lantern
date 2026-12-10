@@ -25,6 +25,11 @@ ssh -p 2222 new@localhost             # SSH callers get the same screens
 
 SSH users named in `ssh.anonymous_users` (by default `new`, `bbs` and `guest`) skip the
 SSH password and land at the board's own login prompt, which is how new callers sign up.
+Everyone else, `SYSOP` included, signs in over SSH with their board name and password.
+
+Lantern makes its SSH host keys on first start: Ed25519, and RSA for BBS terminals that can't
+use Ed25519. They live in the data directory; keep them when you move the board to another
+machine, or callers will be warned that the host key changed.
 
 ### Checks before a commit
 

@@ -43,7 +43,8 @@ Rules:
 - **Linux only** (Debian/Ubuntu x86_64 and arm64 are the reference targets).
 - Runs as an unprivileged `lantern` user under systemd. Never require root.
 - Default listen ports: telnet `2323`, SSH `2222`. Binding to 23/22 is done with
-  `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the unit file, not by running as root.
+  `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the unit file, or by nginx's stream module in
+  front (`packaging/nginx-stream.conf`, with `proxy_protocol = true`), not by running as root.
 - All paths come from config; default layout follows FHS:
   - config: `/etc/lantern/lantern.toml`
   - data (SQLite, uploads, message attachments): `/var/lib/lantern/`
@@ -76,7 +77,8 @@ assets/
   screens/          # our own original ANSI screens (CP437 .ans files)
   menus/            # menu definitions (TOML)
   doors/            # catalog.toml (generated: facts + links, no game files) and recipes/
-packaging/          # install.sh, lantern.service (systemd unit), default lantern.toml
+packaging/          # install.sh, lantern.service (systemd unit), default lantern.toml,
+                    # nginx-stream.conf (nginx in front on ports 23/22)
 dev/                # local-run config (lantern.toml) and sample door configs
 site/               # GitHub Pages site: build.py renders PLAN.md, docs/ and CLAUDE.md into pages
 .github/workflows/  # ci.yml (fmt, clippy, tests), doors.yml + door-triage.yml, pages.yml

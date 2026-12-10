@@ -132,7 +132,7 @@ Goal: a caller can connect, sign up, log in, see a main menu, and log off.
 - [x] `lantern-telnet`: IAC parsing/escaping, negotiate ECHO, SGA, BINARY, NAWS, TTYPE
 - [x] `lantern-term`: ANSI color/cursor helpers, CP437 output, `.ans` file display, lightbar menu widget
 - [x] `lantern-store`: initial migration (users, nodes, call log), argon2 password hashing
-- [x] `lantern-server`: TOML config, telnet listener, SSH listener (`russh`, host key generated on
+- [x] `lantern-server`: TOML config, telnet listener, SSH listener (`russh`, host keys generated on
   first run under the data dir; password auth checked against the user table, and an optional
   "login at the BBS prompt" mode for anonymous `ssh new@host`), node allocation (max nodes
   from config),
