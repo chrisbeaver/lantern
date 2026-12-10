@@ -12,6 +12,7 @@ use std::time::Duration;
 use anyhow::Context;
 use lantern_store::Login;
 use lantern_term::session::{charset_for_term, Session, TermInfo};
+use russh::keys::ssh_key::private::RsaKeypair;
 use russh::keys::ssh_key::LineEnding;
 use russh::keys::{Algorithm, PrivateKey};
 use russh::server::{Auth, Handler, Msg, Session as SshSession};
@@ -27,14 +28,27 @@ pub struct Server {
     config: Arc<russh::server::Config>,
 }
 
-/// Load the host key, generating and saving a new Ed25519 key on first run.
-fn host_key(path: &Path) -> anyhow::Result<PrivateKey> {
+const RSA_BITS: usize = 3072;
+
+fn new_ed25519_key() -> anyhow::Result<PrivateKey> {
+    Ok(PrivateKey::random(&mut rand::rng(), Algorithm::Ed25519)?)
+}
+
+/// Takes a few seconds, but only on first run.
+fn new_rsa_key() -> anyhow::Result<PrivateKey> {
+    Ok(RsaKeypair::random(&mut rand::rng(), RSA_BITS)?.into())
+}
+
+/// Load a host key, making one with `generate` and saving it on first run.
+fn host_key(
+    path: &Path,
+    generate: fn() -> anyhow::Result<PrivateKey>,
+) -> anyhow::Result<PrivateKey> {
     if path.exists() {
         return russh::keys::load_secret_key(path, None)
             .with_context(|| format!("loading ssh host key {}", path.display()));
     }
-    let key = PrivateKey::random(&mut rand::rng(), Algorithm::Ed25519)
-        .context("generating ssh host key")?;
+    let key = generate().context("generating ssh host key")?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -50,12 +64,15 @@ fn host_key(path: &Path) -> anyhow::Result<PrivateKey> {
 
 impl Server {
     pub async fn new(app: Arc<App>) -> anyhow::Result<Server> {
-        let key = host_key(&app.config.host_key_path())?;
+        let mut keys = vec![host_key(&app.config.host_key_path(), new_ed25519_key)?];
+        if let Some(path) = app.config.rsa_host_key_path() {
+            keys.push(host_key(&path, new_rsa_key)?);
+        }
         let mut methods = MethodSet::empty();
         methods.push(MethodKind::None);
         methods.push(MethodKind::Password);
         let config = russh::server::Config {
-            keys: vec![key],
+            keys,
             methods,
             // Idle time is enforced by the session layer; this only catches dead links.
             inactivity_timeout: Some(Duration::from_secs(
@@ -194,7 +211,8 @@ impl Handler for Conn {
         if self.is_anonymous(user) {
             return Ok(Auth::Accept);
         }
-        let Ok(name) = lantern_core::validate_user_name(user) else {
+        // Reserved names (SYSOP) can log in; only registration refuses them.
+        let Ok(name) = lantern_core::normalize_user_name(user) else {
             return Ok(Auth::reject());
         };
         if self.app.is_guest(&name) {

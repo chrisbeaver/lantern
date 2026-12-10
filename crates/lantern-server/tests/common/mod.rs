@@ -51,12 +51,18 @@ impl Server {
     fn launch(listener: &str, extra: &str, setup: impl FnOnce(&Path)) -> Server {
         let dir = tempfile::tempdir().unwrap();
         setup(dir.path());
+        // Making an RSA key is slow in a debug build, so only tests that bring one use it.
+        let rsa_host_key = if dir.path().join("rsa_key").exists() {
+            "rsa_key"
+        } else {
+            ""
+        };
         let telnet = free_port();
         let ssh = free_port();
         let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         let config = format!(
             "[bbs]\nname = \"Test BBS\"\n\n[telnet]\nlisten = \"127.0.0.1:{telnet}\"\n{listener}\n\
-             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\n{listener}\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\ndoors_dir = \"doors\"\n\n{extra}",
+             [ssh]\nlisten = \"127.0.0.1:{ssh}\"\nrsa_host_key = \"{rsa_host_key}\"\n{listener}\n[paths]\ndata_dir = \"{}\"\nassets_dir = \"{}\"\nsysop_socket = \"sysop.sock\"\nrun_dir = \"run\"\ndoors_dir = \"doors\"\n\n{extra}",
             dir.path().display(),
             assets.display()
         );

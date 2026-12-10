@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use common::{strip_ansi, Server};
 use russh::client::{self, Handle};
-use russh::keys::PublicKeyOrCertificate;
+use russh::keys::{Algorithm, HashAlg, PublicKeyOrCertificate};
 use russh::ChannelStream;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -210,4 +210,55 @@ async fn proxied_ssh_refuses_a_caller_without_a_header() {
         .await
         .expect("server didn't hang up");
     assert!(got.is_empty(), "{}", String::from_utf8_lossy(&got));
+}
+
+#[tokio::test]
+async fn client_that_only_knows_rsa_can_connect() {
+    let server = Server::start_with("", |dir| {
+        let made = std::process::Command::new("ssh-keygen")
+            .args(["-q", "-t", "rsa", "-b", "2048", "-N", "", "-f"])
+            .arg(dir.join("rsa_key"))
+            .status()
+            .unwrap();
+        assert!(made.success());
+    });
+    // What SyncTERM's SSH library settles on.
+    let preferred = russh::Preferred {
+        kex: vec![russh::kex::DH_GEX_SHA256].into(),
+        key: vec![Algorithm::Rsa {
+            hash: Some(HashAlg::Sha256),
+        }]
+        .into(),
+        cipher: vec![russh::cipher::AES_128_CTR].into(),
+        mac: vec![russh::mac::HMAC_SHA256].into(),
+        ..Default::default()
+    };
+    let config = Arc::new(client::Config {
+        preferred,
+        ..Default::default()
+    });
+    let mut session = client::connect(config, ("127.0.0.1", server.ssh), Client)
+        .await
+        .unwrap();
+    assert!(session
+        .authenticate_password("new", "")
+        .await
+        .unwrap()
+        .success());
+    let mut sh = Shell::open(&session, "syncterm").await;
+    sh.expect("to sign up").await;
+}
+
+#[tokio::test]
+async fn sysop_logs_in_with_an_ssh_password() {
+    let server = Server::start("");
+    server.adduser("SYSOP", "sysop-pass", true);
+    let mut session = connect(server.ssh).await;
+    assert!(session
+        .authenticate_password("sysop", "sysop-pass")
+        .await
+        .unwrap()
+        .success());
+    let mut sh = Shell::open(&session, "ansi").await;
+    sh.expect("glad to see you, SYSOP").await;
 }

@@ -145,6 +145,10 @@ pub struct SshConfig {
     /// Host key file; relative paths are under `paths.data_dir`. Generated if missing.
     #[serde(default = "default_host_key")]
     pub host_key: PathBuf,
+    /// RSA host key file, as `host_key`, for BBS terminals that don't know Ed25519
+    /// (SyncTERM among them). Empty for none.
+    #[serde(default = "default_rsa_host_key")]
+    pub rsa_host_key: PathBuf,
     /// SSH user names that are let in without a password and get the BBS login prompt
     /// (for callers without an account yet). Compared case-insensitively.
     #[serde(default = "default_anonymous")]
@@ -158,6 +162,7 @@ impl Default for SshConfig {
             listen: default_ssh_listen(),
             proxy_protocol: false,
             host_key: default_host_key(),
+            rsa_host_key: default_rsa_host_key(),
             anonymous_users: default_anonymous(),
         }
     }
@@ -169,6 +174,10 @@ fn default_ssh_listen() -> SocketAddr {
 
 fn default_host_key() -> PathBuf {
     PathBuf::from("ssh_host_ed25519_key")
+}
+
+fn default_rsa_host_key() -> PathBuf {
+    PathBuf::from("ssh_host_rsa_key")
 }
 
 fn default_anonymous() -> Vec<String> {
@@ -611,11 +620,12 @@ impl Config {
     }
 
     pub fn host_key_path(&self) -> PathBuf {
-        if self.ssh.host_key.is_absolute() {
-            self.ssh.host_key.clone()
-        } else {
-            self.paths.data_dir.join(&self.ssh.host_key)
-        }
+        self.resolve(&self.ssh.host_key)
+    }
+
+    pub fn rsa_host_key_path(&self) -> Option<PathBuf> {
+        let path = &self.ssh.rsa_host_key;
+        (!path.as_os_str().is_empty()).then(|| self.resolve(path))
     }
 }
 
@@ -634,6 +644,12 @@ mod tests {
             c.host_key_path(),
             PathBuf::from("/var/lib/lantern/ssh_host_ed25519_key")
         );
+        assert_eq!(
+            c.rsa_host_key_path(),
+            Some(PathBuf::from("/var/lib/lantern/ssh_host_rsa_key"))
+        );
+        let c = Config::parse("[bbs]\nname = \"x\"\n[ssh]\nrsa_host_key = \"\"\n").unwrap();
+        assert_eq!(c.rsa_host_key_path(), None);
     }
 
     #[test]
