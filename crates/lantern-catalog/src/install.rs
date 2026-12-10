@@ -170,11 +170,13 @@ fn unzip_nested(dir: &Path, id: &str, log: Log) -> Result<Detection> {
 }
 
 /// Start a DOS program in `dir` (drive H:) under DOSEMU2's terminal mode on a new
-/// pseudo-terminal. `scratch` holds DOSEMU's own files for this run.
+/// pseudo-terminal. `scratch` holds DOSEMU's own files for this run. `years_back` sets
+/// DOS's clock back, as the door's `dos_years_back` does when callers play.
 pub fn dos_session(
     paths: &Paths,
     dir: &Path,
     program: &str,
+    years_back: u16,
     scratch: &Path,
 ) -> Result<expect::Session> {
     need_dosemu(paths)?;
@@ -182,7 +184,10 @@ pub fn dos_session(
     let local = scratch.join("dosemu");
     std::fs::create_dir_all(&k)?;
     std::fs::create_dir_all(&local)?;
-    let batch = format!("@echo off\r\nH:\r\ncd \\\r\n{program}\r\n");
+    let date = lantern_doors::dos_date(years_back, chrono::Local::now().date_naive())
+        .ok_or_else(|| CatalogError::Invalid("dos_years_back goes before 1980".into()))?;
+    let date = if date.is_empty() { date } else { date + "\r\n" };
+    let batch = format!("@echo off\r\n{date}H:\r\ncd \\\r\n{program}\r\n");
     std::fs::write(k.join("SETUP.BAT"), batch)?;
     let cmd: Vec<String> = vec![
         paths.dosemu.display().to_string(),
@@ -206,11 +211,12 @@ pub fn run_dos(
     paths: &Paths,
     dir: &Path,
     program: &str,
+    years_back: u16,
     script: &[expect::Step],
     per_step: Duration,
     scratch: &Path,
 ) -> Result<Vec<u8>> {
-    let mut s = dos_session(paths, dir, program, scratch)?;
+    let mut s = dos_session(paths, dir, program, years_back, scratch)?;
     let r = s.driver.run(script, per_step);
     // Let the program finish writing its files and DOS exit.
     s.finish(Duration::from_secs(60));
@@ -471,6 +477,13 @@ fn run_steps(
     log: Log,
 ) -> Result<()> {
     let base = vars(paths, &stage.tmp);
+    // Setup programs see the same (possibly turned back) DOS clock as callers will.
+    let years_back = build
+        .door
+        .get("dos_years_back")
+        .and_then(toml::Value::as_integer)
+        .and_then(|y| u16::try_from(y).ok())
+        .unwrap_or(0);
     let file = |name: &str| {
         files
             .iter()
@@ -545,6 +558,7 @@ fn run_steps(
                         paths,
                         &stage.tmp,
                         &fill(run, &v),
+                        years_back,
                         &script,
                         Duration::from_secs(*timeout_secs),
                         &stage.scratch,

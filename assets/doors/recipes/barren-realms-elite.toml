@@ -1,0 +1,77 @@
+# Barren Realms Elite 0.969b1: installs, unpacks its data and starts a game with no
+# questions.
+#
+# BRE stops at 1999: its date prompts only go up to 1999 and new players can't join
+# after the game's join date, so it runs with DOS's clock 36 years back (1990 for
+# 2026, which BRE accepts; leap years stay in step). That lasts until the end of 2035.
+# Its earliest start date is 12/30/1989, so going further back doesn't work.
+#
+# BREDATA -Y is what UNPACK.BAT runs: it unpacks the game texts, help and docs. BRE
+# RESET then creates the game; its configuration editor opens with the cursor on the
+# start/join dates, Enter edits them (start today, join until 12/31/1999; BRE shows that
+# as 01/00/2000), and ESC saves. INSTALL.EXE isn't needed: it only writes a BRE.BAT
+# that runs SRDOOR to turn the BBS's drop file into DOORFILE.SR, and Lantern writes
+# DOORFILE.SR itself.
+
+id = "barren-realms-elite"
+title = "Barren Realms Elite"
+aliases = ["bre"]
+
+[[build]]
+id = "dos"
+platform = "dos"
+version = "0.969b1"
+note = "The original DOS door under DOSEMU2, with DOS's clock turned back. One player at a time."
+
+[[build.download]]
+name = "bre969b1.zip"
+sha256 = "3797010ed91f44989c88bb86043a8baaed40aec776f8eaa91746fafe728edbe4"
+urls = ["http://breakintochat.com/files/doors/SRGames/BRE/distributions/bre969b1.zip"]
+
+[[build.step]]
+action = "unzip"
+file = "bre969b1.zip"
+
+[[build.step]]
+action = "dos"
+run = "BREDATA -Y"
+creates = ["BREINS.TXT", "RESET.HLP"]
+
+[[build.step]]
+action = "dos"
+run = "BRE RESET"
+script = [
+  { expect = "reset the Game", send = "Y" },
+  { expect = "Attack Rewards", send = "\r" },
+  { expect = "Day", send = "\r" },
+  { expect = "Month", send = "\r" },
+  { expect = "Year", send = "\r" },
+  { expect = "Day", send = "31\r" },
+  { expect = "Month", send = "12\r" },
+  { expect = "Year", send = "1999\r" },
+  { expect = "Attack Rewards", send = "\u001b" },
+  { expect = "has been reset" },
+]
+creates = ["GAME.DAT", "PLANET.BRE"]
+
+# BRE reads DOORFILE.SR from its own directory. It can't run on two nodes at once, and
+# a caller who hangs up leaves INUSE.FLG behind, which keeps everyone out afterwards; with
+# multi_node = false only one caller is ever inside, so the flag is always stale here.
+[build.door]
+name = "Barren Realms Elite"
+key = "B"
+description = "Build an empire on a barren planet"
+kind = "dos"
+command = [
+  "IF EXIST INUSE.FLG DEL INUSE.FLG",
+  "COPY {drop_dir}DOORFILE.SR DOORFILE.SR >NUL",
+  "BRE",
+]
+drop_files = ["doorfile.sr"]
+multi_node = false
+dos_years_back = 36
+
+[build.verify]
+script = [
+  { expect = "Name your Realm" },
+]

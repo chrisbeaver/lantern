@@ -54,13 +54,15 @@ no need. Add `--yes` to accept every suggested answer.
 Doors with a recipe (`assets/doors/recipes/`) install with no questions at all. The recipe
 knows where to download the game (several mirrors, each file checked against a pinned
 SHA-256), how to unpack it, and which keys to press in its setup programs. For example,
-it creates LORD's data file with `LORDCFG`, and for Trade Wars 2002 it builds the universe
-with `BIGBANG` and defines its node in `TEDIT`.
+it creates LORD's data file with `LORDCFG`, for Trade Wars 2002 it builds the universe
+with `BIGBANG` and defines its node in `TEDIT`, and for Barren Realms Elite it unpacks the
+game data and starts a game with `BRE RESET`.
 
 ```bash
 lantern-server door browse --auto          # doors that install with no questions
 sudo -u lantern lantern-server door install lord      # Legend of the Red Dragon
 sudo -u lantern lantern-server door install tw2002    # Trade Wars 2002
+sudo -u lantern lantern-server door install bre       # Barren Realms Elite
 sudo -u lantern lantern-server door install sre       # Solar Realms Elite (native Linux)
 ```
 
@@ -234,6 +236,7 @@ max_minutes = 30                   # optional cap per visit
 multi_node = true                  # false: one node at a time ("in use on another node")
 pause_after = true                 # "Press any key" before returning to the menu
 charset = "cp437"                  # what the door writes: "cp437" (default) or "utf8"
+dos_years_back = 36                # DOS doors only: run with DOS's clock this many years back
 env = { TRIVIA_CHARSET = "{charset}" }   # extra environment variables (optional)
 ```
 
@@ -322,6 +325,36 @@ The caller's bytes go to and from COM1 unchanged. Configure the door for a FOSSI
 on COM1 (or "read the port from the drop file") and a drop file in `G:\`. Doors that keep
 per-node settings in their own files get them from `[[node_file]]` entries, written into
 the door's directory before each run.
+
+**Doors that stop at 1999.** Some games refuse to start, or won't let new players in,
+on a clock past 1999. `dos_years_back = N` runs the door with DOS's date set N years
+before today (a `DATE` line at the top of `RUN.BAT`), so days still change at midnight
+and daily turns still come round. The same date is used for the recipe's setup steps and
+for `door dos`. Pick N so today lands in a year the game accepts; a multiple of 4 keeps
+leap years in step. Only DOS's clock moves: the host's clock and Lantern's own dates
+don't.
+
+### Barren Realms Elite
+
+`door install bre` sets it up completely. Mehul Patel's 0.969b1 (1994) is a Solar Realms
+game like SRE and has the same year 2000 problem, so it runs with `dos_years_back = 36`
+(1990 for 2026). That works until the end of 2035: BRE's dates go no later than 1999,
+and no earlier than 12/30/1989, so that's the most this offset can give. After that
+the offset has to grow, and BRE needs a new `BRE RESET` (the game starts over).
+
+What the recipe does, if you set it up by hand:
+
+- `BREDATA -Y` (what `UNPACK.BAT` runs) unpacks the game texts, help files and docs.
+  Without it BRE has nothing to show.
+- `BRE RESET` creates the game. In its configuration editor, Enter on the first line
+  edits the start date (today) and the last date new players can join (12/31/1999, which
+  BRE shows as 01/00/2000); ESC saves.
+- `INSTALL.EXE` isn't needed: it writes a `BRE.BAT` that runs `SRDOOR` to turn the BBS's
+  drop file into `DOORFILE.SR`, and Lantern writes `DOORFILE.SR` itself. BRE reads it
+  from its own directory, so the door's command copies it there from `G:\`.
+- BRE allows one player at a time (`multi_node = false`). A caller who drops carrier
+  leaves `INUSE.FLG` behind, after which BRE quietly exits for everyone, so the command
+  deletes it first.
 
 Settings in `lantern.toml`:
 
